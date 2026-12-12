@@ -1,6 +1,6 @@
 -- Dauntless Forever - Dauntless 1.14.7 package
 -- Licence: AGPL-3.0-only. Keep this notice: the licence requires it.
--- ShieldWatch for Dauntless 1.14.7 (UE4SS Lua mod) - version 1 - TEST BUILD, LOG ONLY
+-- ShieldWatch for Dauntless 1.14.7 (UE4SS Lua mod) - version 2 - TEST BUILD, LOG ONLY
 --
 -- Nothing in the game is changed. This mod only writes down what the game does with shields, so the "full shield
 -- stacks at the start of a trial" feature can be built on the game's own effects and stack limits:
@@ -15,10 +15,9 @@
 --   <package>\logs\shieldwatch-game.log
 --   <package>\logs\shieldwatch-server-<port>.log
 -- (or in this mod's own folder, ShieldWatch, when the package folder is not known).
--- Key in the game window: F8 writes a MARK line into shieldwatch-game.log (press it right before you do something,
--- e.g. "now I use the lantern on the platform"), with the time, so it can be matched with the server log.
+-- No keys to press: every line has the time, and the platform shows up in the position lines.
 
-local VERSION = "ShieldWatch v1"
+local VERSION = "ShieldWatch v2"
 local SCAN_MS = 250                 -- how often the players' effects and shield are compared (game thread only)
 local POS_EVERY = 3                 -- seconds between position lines (only when the player moved)
 local INTERESTING = { "hield", "barrier", "absorb", "rock", "skarn", "frost", "wolf", "conserv", "ms_down", "lantern", "galvan" }
@@ -572,12 +571,4 @@ LoopAsync(SCAN_MS, function()
         Log("ExecuteInGameThread did not run: scans only while the movement hooks fire")
     end
     return false
-end)
-
-local MarkN = 0
-pcall(function()
-    RegisterKeyBind(Key.F8, function()
-        MarkN = MarkN + 1
-        Log("==== MARK %d (F8 pressed in the game)", MarkN)
-    end)
 end)
