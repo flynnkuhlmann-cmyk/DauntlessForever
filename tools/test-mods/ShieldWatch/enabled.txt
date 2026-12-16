@@ -1,0 +1,1 @@
+UE4SS starts this mod while this file is here. Delete it to switch ShieldWatch off.

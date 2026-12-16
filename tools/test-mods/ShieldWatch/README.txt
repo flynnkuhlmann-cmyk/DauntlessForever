@@ -8,9 +8,10 @@ Not part of the launcher's bundled mods: you put it in by hand. No keys to press
 INSTALL
   1. Launcher, 1.14.7, Mods page: "Get UE4SS" (once), then Modded mode: On,
      and "Also run mods on my servers": On   <- needed: the server copy is the one that decides shields.
-  2. "Open the mods folder" and copy this whole ShieldWatch folder into it
-     (so you get ...\ue4ss\Mods\ShieldWatch\Scripts\main.lua).
-  3. Back on the Mods page, switch ShieldWatch on.
+  2. "Open the mods folder" and copy this whole ShieldWatch folder into it, so you get:
+       ...\ue4ss\Mods\ShieldWatch\Scripts\main.lua
+       ...\ue4ss\Mods\ShieldWatch\enabled.txt   <- this file is what switches the mod on
+  3. Check: after starting the game, ...\ue4ss\UE4SS.log has a line "Starting Lua mod 'ShieldWatch'".
 
 THE TEST RUN (one trial, solo is fine)
   Wear the Conservation cell, Skarn's Defiance (lantern) and a Frostwulf weapon (its unique effect).
@@ -24,4 +25,4 @@ WHAT TO SEND
   If they are not there, look in ...\ue4ss\Mods\ShieldWatch\ instead.
   If neither has them: ...\ue4ss\UE4SS.log.
 
-TURN IT OFF afterwards on the Mods page (it writes a line for every effect change).
+TURN IT OFF afterwards: delete ShieldWatch\enabled.txt (it writes a line for every effect change).
