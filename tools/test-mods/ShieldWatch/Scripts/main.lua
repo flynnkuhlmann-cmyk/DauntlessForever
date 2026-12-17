@@ -1,6 +1,6 @@
 -- Dauntless Forever - Dauntless 1.14.7 package
 -- Licence: AGPL-3.0-only. Keep this notice: the licence requires it.
--- ShieldWatch for Dauntless 1.14.7 (UE4SS Lua mod) - version 3 - TEST BUILD, LOG ONLY
+-- ShieldWatch for Dauntless 1.14.7 (UE4SS Lua mod) - version 4 - TEST BUILD, LOG ONLY
 --
 -- Nothing in the game is changed. This mod only writes down what the game does with shields, so the "full shield
 -- stacks at the start of a trial" feature can be built on the game's own effects and stack limits:
@@ -17,8 +17,8 @@
 -- (or in this mod's own folder, ShieldWatch, when the package folder is not known).
 -- No keys to press: every line has the time, and the platform shows up in the position lines.
 
-local VERSION = "ShieldWatch v3"
-local SCAN_MS = 250                 -- how often the players' effects and shield are compared (game thread only)
+local VERSION = "ShieldWatch v4"
+local SCAN_MS = 500                 -- how often the players' effects and shield are compared (game thread only)
 local POS_EVERY = 3                 -- seconds between position lines (only when the player moved)
 local INTERESTING = { "hield", "barrier", "absorb", "rock", "skarn", "frost", "wolf", "conserv", "ms_down", "lantern", "galvan" }
 
@@ -59,7 +59,7 @@ end
 local LastLine, Repeats = nil, 0
 local function Write(s)
     local line = Stamp() .. " " .. s
-    if LogFile then LogFile:write(line, "\n"); LogFile:flush() end
+    if LogFile then LogFile:write(line, "\n") end
     print("[ShieldWatch] " .. s .. "\n")
 end
 local function Log(fmt, ...)
@@ -143,7 +143,7 @@ local function PlayerName(pawn)
     return "Slayer"
 end
 
-local AscList = nil
+local AscList, AscSearchAt = nil, nil
 local function AscOf(pawn)
     for _, field in ipairs({ "AbilitySystemComponent", "AbilitySystem", "ASC" }) do
         local a = Get(function() return pawn[field] end)
@@ -162,7 +162,8 @@ local function AscOf(pawn)
     end
     -- last resort: every ability system component, matched by its avatar
     local addr = pawn:GetAddress()
-    if AscList == nil then
+    if AscList == nil or os.clock() - AscSearchAt >= 10 then   -- the search walks every object: at most every 10 s
+        AscSearchAt = os.clock()
         AscList = {}
         for _, cls in ipairs(ASC_CLASSES) do
             for _, a in ipairs(Get(function() return FindAllOf(cls) end) or {}) do if Live(a) then AscList[#AscList + 1] = a end end
@@ -179,18 +180,18 @@ local function AscOf(pawn)
     return nil
 end
 
+-- v4: the player characters tell us themselves (their tick hook passes them in), so nothing is searched for.
+local Ticking = {}   -- address -> { obj, at }
+local function SawPawn(pawn)
+    local a = Get(function() return pawn:GetAddress() end)
+    if not a then return end
+    local e = Ticking[a]
+    if e then e.at = os.clock() else Ticking[a] = { obj = pawn, at = os.clock() } end
+end
 local function FindPawns()
-    local out, seen = {}, {}
-    for _, cls in ipairs(CONTROLLERS) do
-        for _, pc in ipairs(Get(function() return FindAllOf(cls) end) or {}) do
-            if Live(pc) then
-                local pawn = Get(function() return pc.Pawn end)
-                if Live(pawn) then
-                    local a = pawn:GetAddress()
-                    if not seen[a] then seen[a] = true; out[#out + 1] = pawn end
-                end
-            end
-        end
+    local out, now = {}, os.clock()
+    for a, e in pairs(Ticking) do
+        if now - e.at > 2 or not Live(e.obj) then Ticking[a] = nil else out[#out + 1] = e.obj end
     end
     return out
 end
@@ -277,17 +278,19 @@ local function AttributeNames(set)
     return names
 end
 
-local function ReadAttributes(asc)
+local function ReadAttributes(asc, onlyFollowed)
     local out = {}
     local sets = Get(function() return asc.SpawnedAttributes end)
     if not sets then return out end
     ForEachArray(sets, function(i, set)
         if Valid(set) then
             for _, n in ipairs(AttributeNames(set)) do
+                if onlyFollowed and not Interesting(n) then goto continue end
                 local d = Get(function() return set[n] end)
                 if d then
                     out[n] = { cur = Get(function() return d.CurrentValue end), base = Get(function() return d.BaseValue end) }
                 end
+                ::continue::
             end
         end
     end)
@@ -326,7 +329,7 @@ local function EffectText(it)
 end
 
 ---------------------------------------------------------------- the scan (game thread)
-local MapName = nil
+local MapName, MapAt = nil, nil
 local LastScan = 0
 local Scanning = false
 local ScanCount = 0
@@ -342,7 +345,8 @@ local function ScanPlayer(pawn)
         Players[addr] = p
         Log("PLAYER %s seen (pawn %s, %s)", who, NameOf(pawn), ClassName(pawn))
     end
-    local asc = AscOf(pawn)
+    local asc = p.asc
+    if not Live(asc) then asc = AscOf(pawn); p.asc = asc end
     if not asc then
         if p.first then Log("PLAYER %s: no ability system component found yet", who) end
         p.first = false
@@ -371,7 +375,7 @@ local function ScanPlayer(pawn)
     p.effects = now
 
     -- attributes: every one is listed once at first look; shield-like ones are followed
-    local attrs = ReadAttributes(asc)
+    local attrs = ReadAttributes(asc, not p.first)
     if p.first then
         local names = {}
         for n, v in pairs(attrs) do names[#names + 1] = n end
@@ -410,13 +414,13 @@ local function Scan()
     if Scanning then return end
     Scanning = true
     local ok, err = pcall(function()
-        AscList = nil
         local pawns = FindPawns()
         local alive = {}
         for _, pawn in ipairs(pawns) do alive[pawn:GetAddress()] = true end
         PlayerPawns = alive
         -- map change: everything starts over
-        local map = pawns[1] and MapOf(pawns[1]) or nil
+        local map = nil
+        if pawns[1] and os.clock() - (MapAt or -100) >= 2 then MapAt = os.clock(); map = MapOf(pawns[1]) end
         if map and map ~= MapName then
             local m = map:lower()
             Log("==== MAP %s%s", map, (m:find("trial") or m:find("gauntlet")) and "   <-- trial?" or "")
@@ -429,13 +433,14 @@ local function Scan()
         for _, pawn in ipairs(pawns) do pcall(ScanPlayer, pawn) end
     end)
     ScanCount = ScanCount + 1
+    if LogFile then pcall(function() LogFile:flush() end) end
     if not ok then Log("scan failed: %s", tostring(err)) end
     Scanning = false
 end
 
 local function Tick()
-    local t = os.clock()
-    if (t - LastScan) * 1000 >= SCAN_MS then LastScan = t; Scan() end
+    LastScan = os.clock()
+    Scan()
 end
 
 ---------------------------------------------------------------- who applied what (hooks, game thread)
@@ -538,7 +543,14 @@ LoopAsync(2000, function()
     local pc = Get(function() return FindFirstOf("BP_PlayerCharacter_C") end)
     if not Live(pc) then return false end
     local ok = pcall(function()
-        RegisterHook(TICK, function() pcall(Tick) end)
+        RegisterHook(TICK, function(self)
+            -- every character, every frame: only this check. In the last 150 ms before a scan every ticking
+            -- character is noted, so the scan knows all of them.
+            local ms = (os.clock() - LastScan) * 1000
+            if ms < SCAN_MS - 150 then return end
+            pcall(function() SawPawn(self:get()) end)
+            if ms >= SCAN_MS then pcall(Tick) end
+        end)
     end)
     if not ok then
         if Tries % 15 == 0 then Log("player tick hook not ready yet (try %d)", Tries) end
