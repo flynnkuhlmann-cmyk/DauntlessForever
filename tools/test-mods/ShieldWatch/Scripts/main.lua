@@ -1,6 +1,6 @@
 -- Dauntless Forever - Dauntless 1.14.7 package
 -- Licence: AGPL-3.0-only. Keep this notice: the licence requires it.
--- ShieldWatch for Dauntless 1.14.7 (UE4SS Lua mod) - version 9 - TEST BUILD, LOG ONLY
+-- ShieldWatch for Dauntless 1.14.7 (UE4SS Lua mod) - version 10 - TEST BUILD, LOG ONLY
 --
 -- Nothing in the game is changed. This mod only writes down what the game does with shields, so the "full shield
 -- stacks at the start of a trial" feature can be built on the game's own effects and stack limits:
@@ -17,7 +17,7 @@
 -- (or in this mod's own folder, ShieldWatch, when the package folder is not known).
 -- No keys to press: every line has the time, and the platform shows up in the position lines.
 
-local VERSION = "ShieldWatch v9"
+local VERSION = "ShieldWatch v10"
 local SCAN_MS = 500                 -- how often the players' effects and shield are compared (game thread only)
 local POS_EVERY = 3                 -- seconds between position lines (only when the player moved)
 local INTERESTING = { "hield", "barrier", "absorb", "rock", "skarn", "frost", "wolf", "conserv", "ms_down", "lantern", "galvan" }
@@ -52,11 +52,8 @@ end
 
 -- v6: hunt servers failed to start with this mod in them (Dec 17). In a server copy it now does nothing at all;
 -- the game sees its own player's effects, stacks and shield too.
-if IsServer then
-    print("[ShieldWatch] server copy: off here (it runs in the game only)\n")
-    if LogFile then LogFile:close() end
-    return
-end
+-- v10: in a server copy only the shield component's own functions are hooked (script hooks on one blueprint, like the
+-- player tick other mods hook in servers); none of the v5 hooks, no scans. v6-v9 did nothing in server copies.
 
 local T0 = os.clock()
 local function Stamp()
@@ -406,6 +403,12 @@ end
 local function FieldText(v)
     if type(v) == "number" then return Num(v) end
     if type(v) == "boolean" or v == nil then return tostring(v) end
+    local tags = Get(function() return v.GameplayTags end)              -- FGameplayTagContainer
+    if tags then
+        local names = {}
+        ForEachArray(tags, function(i, tg) names[#names + 1] = Get(function() return tg.TagName:ToString() end) or "?" end)
+        return "{" .. table.concat(names, ",") .. "}"
+    end
     local t = Get(function() return v:ToString() end)                    -- FName, FString, FText
     if t ~= nil then return tostring(t) end
     t = Get(function() return v.TagName:ToString() end)                 -- FGameplayTag
@@ -677,10 +680,63 @@ end
 ---------------------------------------------------------------- start
 -- The scan runs from the player character's own tick (the same hook other mods use in this game), so it is always on
 -- the game thread. The hook is put in once a player character exists; until then this mod does nothing at all.
+---------------------------------------------------------------- v10: who gives shields, and with what
+local SHIELD_FNS = { "AddShield", "AddShieldValueToExisingShield", "InternalAdjustShield", "RefreshShieldsWithTags",
+                     "TryRemoveShieldsByTagQuery", "TryRemoveShieldByGUID", "InternalRemoveShieldByIndex", "UpdateShieldDataFromAbilitySystem" }
+local function ArgText(p)
+    local v = Get(function() return p:get() end)
+    if v == nil then return "nil" end
+    if type(v) ~= "userdata" then return tostring(v) end
+    return FieldText(v)
+end
+local ShieldHooked, ShieldTries = false, 0
+local function ShieldHooks()
+    if ShieldHooked then return true end
+    ShieldTries = ShieldTries + 1
+    local obj = Get(function() return FindFirstOf("shieldable_bpc_C") end)   -- the class default is enough here
+    if not Valid(obj) then
+        if ShieldTries % 15 == 0 then Log("shield component class not loaded yet (try %d)", ShieldTries) end
+        return false
+    end
+    local full = Get(function() return obj:GetClass():GetFullName() end) or ""
+    local path = full:match("%s(/%S+)$")
+    if not path then Log("shield component class path not readable: %s", full); ShieldHooked = true; return true end
+    ShieldHooked = true
+    Log("shield component class: %s", path)
+    for _, fn in ipairs(SHIELD_FNS) do
+        local fpath = path .. ":" .. fn
+        -- parameter names, from the function object itself
+        local params = {}
+        pcall(function()
+            local f = StaticFindObject(fpath)
+            f:ForEachProperty(function(pp) params[#params + 1] = pp:GetFName():ToString():gsub("_%d+_%x+$", "") end)
+        end)
+        local ok, err = pcall(function()
+            RegisterHook(fpath, function(ctx, ...)
+                local args = { ... }
+                pcall(function()
+                    local comp = ctx:get()
+                    local owner = Get(function() return comp:GetOuter() end)
+                    local parts = {}
+                    for i, a in ipairs(args) do parts[#parts + 1] = (params[i] or ("arg" .. i)) .. "=" .. ArgText(a) end
+                    local cv = Get(function() return comp.CachedShieldValue end)
+                    Log("SHIELD %s on %s: %s   (shield now %s)", fn, Valid(owner) and PlayerName(owner) or "?", table.concat(parts, " "), Num(cv))
+                end)
+            end)
+        end)
+        Log("hook %s %s (%s)%s", ok and "ok  " or "FAIL", fn, #params > 0 and table.concat(params, ", ") or "params not readable", ok and "" or (" " .. tostring(err)))
+    end
+    return true
+end
+
 local TICK = "/Game/Blueprints/BP_PlayerCharacter.BP_PlayerCharacter_C:ReceiveTick"
 local Ready, Tries = false, 0
 
 Log("==== %s loaded in the %s (%s), file %s. Waiting for a player character.", VERSION, IsServer and "server copy" or "game", Role, tostring(LogPath))
+
+LoopAsync(2000, function() return ShieldHooks() end)
+
+if IsServer then return end                 -- server copy: the shield hooks above are all
 
 LoopAsync(2000, function()
     if Ready then return true end            -- done: stop this loop
