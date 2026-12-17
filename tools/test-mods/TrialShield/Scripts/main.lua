@@ -12,7 +12,7 @@
 -- Runs in the game and in the server copy (the server decides shields, the game shows them). It does nothing until
 -- a trial's state changes, then it touches only the players' shield component. No hotkeys.
 
-local VERSION = "TrialShield v2"
+local VERSION = "TrialShield v3"
 
 local SOURCES = {
     { name = "Skarn lantern",     tag = "Shield.Source.SkarnLantern",     priority = 10, duration = 25, max = 600 },
@@ -61,38 +61,69 @@ local function NumbersOf(args)
     return nums
 end
 
--- The tag container AddShield takes. v1 passed it as a Lua table and the call came back without an error but added
--- nothing (shield and entry count unchanged, Dec 17). v2 tries, one after the other, until a call adds an entry:
---   1. the container made by the engine itself (BlueprintGameplayTagLibrary:MakeGameplayTagContainerFromTag)
---   2. the Lua table again, 7 arguments
---   3. the Lua table with the Guid argument too
--- Each form is checked by the shield entry count; the first one that works is kept for the rest of the session.
+-- The tag container AddShield takes.
+-- v1: a Lua table, 7 arguments: no error, nothing added.
+-- v2 (Dec 17): every 7-argument call failed (the error came back as a function, not a message); the Lua table with
+--   all 8 arguments ran but added nothing, so the table most likely arrives as an empty container.
+-- v3: always all 8 arguments (the last is the shield's Guid). Tried in order until a call adds an entry:
+--   1. the container made by the engine (BlueprintGameplayTagLibrary:MakeGameplayTagContainerFromTag)
+--   2. the Lua table with the tag name as plain text
+-- Before the first grant it writes down, once, what the engine and the table container hold (their tag count).
 local TagLib = nil
-local function EngineTags(tag)
+local function Lib()
     if not Valid(TagLib) then
         TagLib = Get(function() return StaticFindObject("/Script/GameplayTags.Default__BlueprintGameplayTagLibrary") end)
     end
     if not Valid(TagLib) then error("BlueprintGameplayTagLibrary not found") end
-    local c = TagLib:MakeGameplayTagContainerFromTag({ TagName = FName(tag) })
+    return TagLib
+end
+local function EngineTags(tag)
+    local c = Lib():MakeGameplayTagContainerFromTag({ TagName = FName(tag) })
     if c == nil then error("no container came back") end
     return c
 end
 local function TableTags(tag)
-    return { GameplayTags = { { TagName = FName(tag) } }, ParentTags = {} }
+    return { GameplayTags = { { TagName = tag } }, ParentTags = {} }
+end
+local function Guid() return { A = 0, B = 0, C = 0, D = 0 } end
+
+local function ErrText(e)
+    if type(e) == "string" then return e end
+    if type(e) == "function" then
+        local info = Get(function() return debug.getinfo(e, "S") end)
+        return "error came back as a function" .. (info and (" (" .. tostring(info.short_src) .. ":" .. tostring(info.linedefined) .. ")") or "")
+    end
+    return tostring(e)
+end
+
+local Diagnosed = false
+local function Diagnose()
+    if Diagnosed then return end
+    Diagnosed = true
+    local tag = SOURCES[1].tag
+    local ok, lib = pcall(Lib)
+    Log("  check: tag library %s", ok and "found" or ErrText(lib))
+    if not ok then return end
+    local ok2, c = pcall(EngineTags, tag)
+    Log("  check: engine container %s", ok2 and ("made (" .. type(c) .. ")") or ErrText(c))
+    if ok2 then
+        local okn, n = pcall(function() return lib:GetNumGameplayTagsInContainer(c) end)
+        Log("  check: engine container holds %s tag(s)", okn and tostring(n) or ErrText(n))
+    end
+    local okt, nt = pcall(function() return lib:GetNumGameplayTagsInContainer(TableTags(tag)) end)
+    Log("  check: table container holds %s tag(s)", okt and tostring(nt) or ErrText(nt))
 end
 
 local FORMS = {
-    { name = "engine tags", call = function(comp, s) comp:AddShield(s.max, s.priority, EngineTags(s.tag), s.duration, s.max, false, true) end },
-    { name = "table tags", call = function(comp, s) comp:AddShield(s.max, s.priority, TableTags(s.tag), s.duration, s.max, false, true) end },
-    { name = "table tags + guid", call = function(comp, s) comp:AddShield(s.max, s.priority, TableTags(s.tag), s.duration, s.max, false, true, { A = 0, B = 0, C = 0, D = 0 }) end },
+    { name = "engine tags", call = function(comp, s) comp:AddShield(s.max, s.priority, EngineTags(s.tag), s.duration, s.max, false, true, Guid()) end },
+    { name = "table tags", call = function(comp, s) comp:AddShield(s.max, s.priority, TableTags(s.tag), s.duration, s.max, false, true, Guid()) end },
 }
 local Method = nil   -- index of the form that worked
-local FormLogged = false
 
 local function Entries(comp) return Count(Get(function() return comp.ShieldData end)) or -1 end
 
 local function AddShield(comp, s)
-    local order = Method and { Method } or { 1, 2, 3 }
+    local order = Method and { Method } or { 1, 2 }
     local notes = {}
     for _, i in ipairs(order) do
         local before = Entries(comp)
@@ -104,14 +135,15 @@ local function AddShield(comp, s)
             Method = i
             return true
         end
-        notes[#notes + 1] = string.format("%s: %s", FORMS[i].name, ok and string.format("no entry added (%d -> %d)", before, after) or tostring(err))
+        notes[#notes + 1] = string.format("%s: %s", FORMS[i].name, ok and string.format("no entry added (%d -> %d)", before, after) or ErrText(err))
     end
     return false, table.concat(notes, " | ")
 end
 
 local function GrantAll(why)
+    pcall(Diagnose)
     local pawns = Get(function() return FindAllOf("BP_PlayerCharacter_C") end) or {}
-    local n = 0
+    local n, given = 0, 0
     for _, pawn in ipairs(pawns) do
         if Live(pawn) then
             local comp = Get(function() return pawn.shieldable_bpc end)
@@ -122,6 +154,7 @@ local function GrantAll(why)
                 for _, s in ipairs(SOURCES) do
                     local ok, info = AddShield(comp, s)
                     if ok then
+                        given = given + 1
                         Log("  %s: %s shield given (up to its %d)", Get(function() return pawn:GetFName():ToString() end) or "?", s.name, s.max)
                     else
                         Log("  %s: %s FAILED: %s", Get(function() return pawn:GetFName():ToString() end) or "?", s.name, tostring(info))
@@ -133,7 +166,7 @@ local function GrantAll(why)
             end
         end
     end
-    Log("%s: %d player(s) given full shield (%s)", why, n, Role)
+    Log("%s: %d player(s), %d of %d source shields given (%s)", why, n, given, n * #SOURCES, Role)
 end
 
 local HOOK = "/Script/Archon.ArenaGameStateComponent:MulticastArenaStateChanged"
