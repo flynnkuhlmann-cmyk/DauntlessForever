@@ -9,10 +9,16 @@
 -- the game uses, so using the lantern, the cell or the weapon on the platform tops a source up to its limit and
 -- never past it: the game clamps each source to its own maximum (ShieldWatch v10 log, Dec 17).
 --
+-- v4: v3 showed the tag containers the mod builds arrive empty (0 tags, Dec 17), so a direct grant adds nothing.
+-- Until that is solved there is a second way, on the start platform only: the first time the game itself gives
+-- shield from one of the three sources (one lantern tick, one geyser, one Conservation tick), that one gift is
+-- raised to the source's limit, using the game's own tag. The game still caps the source, so it can never go over.
+-- v4 also writes down why the containers are empty (tag name check, what the engine's container holds).
+--
 -- Runs in the game and in the server copy (the server decides shields, the game shows them). It does nothing until
 -- a trial's state changes, then it touches only the players' shield component. No hotkeys.
 
-local VERSION = "TrialShield v3"
+local VERSION = "TrialShield v4"
 
 local SOURCES = {
     { name = "Skarn lantern",     tag = "Shield.Source.SkarnLantern",     priority = 10, duration = 25, max = 600 },
@@ -104,8 +110,18 @@ local function Diagnose()
     local ok, lib = pcall(Lib)
     Log("  check: tag library %s", ok and "found" or ErrText(lib))
     if not ok then return end
+    local okn1, nm = pcall(function() return lib:GetTagName({ TagName = FName(tag) }) end)
+    Log("  check: tag name read back: %s", okn1 and Get(function() return nm:ToString() end) or tostring(okn1 and nm or ErrText(nm)))
+    local okv, valid = pcall(function() return lib:IsGameplayTagValid({ TagName = FName(tag) }) end)
+    Log("  check: tag valid: %s", okv and tostring(valid) or ErrText(valid))
     local ok2, c = pcall(EngineTags, tag)
     Log("  check: engine container %s", ok2 and ("made (" .. type(c) .. ")") or ErrText(c))
+    if ok2 and type(c) == "table" then
+        for k, v in pairs(c) do
+            local n = Get(function() return v:GetArrayNum() end)
+            Log("  check:   field %s = %s%s", tostring(k), type(v), n and (" with " .. n .. " item(s)") or (type(v) == "table" and (" with " .. #v .. " item(s)") or ""))
+        end
+    end
     if ok2 then
         local okn, n = pcall(function() return lib:GetNumGameplayTagsInContainer(c) end)
         Log("  check: engine container holds %s tag(s)", okn and tostring(n) or ErrText(n))
@@ -169,6 +185,58 @@ local function GrantAll(why)
     Log("%s: %d player(s), %d of %d source shields given (%s)", why, n, given, n * #SOURCES, Role)
 end
 
+
+-- The platform boost (v4). A pre-hook on the game's own AddShield: while the trial is on the start platform, the
+-- first gift of each source per player is raised to that source's limit. Registered from the trial hook (game thread).
+local ADDSHIELD = "/Game/_shared/blueprints/components/shieldable_bpc.shieldable_bpc_C:AddShield"
+local OnPlatform = false
+local Boosted = {}            -- component name .. source tag -> true (per trial)
+local BoostHooked = false
+local RealChecked = false
+local function TagNames(v)
+    local names = {}
+    pcall(function()
+        local tags = v.GameplayTags
+        tags:ForEach(function(i, e) names[#names + 1] = Get(function() return e:get().TagName:ToString() end) or "?" end)
+    end)
+    return names
+end
+local function SourceOf(names)
+    for _, n in ipairs(names) do
+        for _, s in ipairs(SOURCES) do if n == s.tag then return s end end
+    end
+    return nil
+end
+local function BoostHook()
+    if BoostHooked then return end
+    local ok, err = pcall(function()
+        RegisterHook(ADDSHIELD, function(ctx, value, priority, tags, duration, maxv, b6, b7, guid)
+            if not OnPlatform then return end
+            pcall(function()
+                local tv = tags:get()
+                if not RealChecked then
+                    RealChecked = true
+                    local okn, n = pcall(function() return Lib():GetNumGameplayTagsInContainer(tv) end)
+                    Log("  check: the game's own container, passed back by the mod, holds %s tag(s)", okn and tostring(n) or ErrText(n))
+                end
+                local s = SourceOf(TagNames(tv))
+                if not s then return end
+                local comp = ctx:get()
+                local key = (Get(function() return comp:GetFullName() end) or "?") .. "|" .. s.tag
+                if Boosted[key] then return end
+                local v = value:get()
+                local mx = maxv:get()
+                if type(v) ~= "number" or type(mx) ~= "number" or v <= 0 or v >= mx then return end
+                value:set(mx)
+                Boosted[key] = true
+                Log("  platform: %s +%s raised to +%s (its limit) (%s)", s.name, Num(v), Num(mx), Role)
+            end)
+        end)
+    end)
+    BoostHooked = ok
+    Log("platform boost hook %s%s", ok and "ready" or "FAILED: ", ok and "" or ErrText(err))
+end
+
 local HOOK = "/Script/Archon.ArenaGameStateComponent:MulticastArenaStateChanged"
 local Hooked, Tries = false, 0
 local LastArena, Changes = nil, 0   -- per trial (arena state component): how many state changes so far
@@ -181,7 +249,7 @@ LoopAsync(2000, function()
             pcall(function()
                 local nums = NumbersOf(args)
                 local arena = Get(function() return self:get():GetFullName() end) or "?"
-                if arena ~= LastArena then LastArena, Changes = arena, 0 end
+                if arena ~= LastArena then LastArena, Changes, Boosted = arena, 0, {} end
                 Changes = Changes + 1
                 local grant, ended = false, false
                 for _, v in ipairs(nums) do
@@ -191,6 +259,11 @@ LoopAsync(2000, function()
                 local txt = {}
                 for i, v in ipairs(nums) do txt[i] = tostring(v) end
                 if #nums == 0 then grant = Changes <= 3 end   -- states not readable: the first changes are platform and fight start
+                -- on the platform: a change that names 2 but not 3, 4 or 5 (old and new state both come with it)
+                local has = {}
+                for _, v in ipairs(nums) do has[v] = true end
+                OnPlatform = has[2] == true and not has[3] and not has[4] and not has[5]
+                if OnPlatform then BoostHook() end
                 Log("trial state change %d (%s): %s", Changes, Role, #txt > 0 and table.concat(txt, ", ") or "state not readable")
                 if grant and not ended then GrantAll(#txt > 0 and ("trial state " .. table.concat(txt, " -> ")) or ("trial state change " .. Changes)) end
             end)
