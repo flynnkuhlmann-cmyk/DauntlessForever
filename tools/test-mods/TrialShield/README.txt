@@ -13,4 +13,6 @@ INSTALL
        ...\ue4ss\Mods\TrialShield\enabled.txt
   3. Start a trial. UE4SS.log shows lines starting with [TrialShield].
 
+Do not run it together with ShieldWatch v10: that test mod's shield hooks crashed the game mid-trial (Dec 17).
+
 TURN IT OFF: delete TrialShield\enabled.txt.

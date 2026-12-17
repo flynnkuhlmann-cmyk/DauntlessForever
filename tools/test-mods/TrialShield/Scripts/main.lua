@@ -12,7 +12,7 @@
 -- Runs in the game and in the server copy (the server decides shields, the game shows them). It does nothing until
 -- a trial's state changes, then it touches only the players' shield component. No hotkeys.
 
-local VERSION = "TrialShield v1"
+local VERSION = "TrialShield v2"
 
 local SOURCES = {
     { name = "Skarn lantern",     tag = "Shield.Source.SkarnLantern",     priority = 10, duration = 25, max = 600 },
@@ -61,25 +61,52 @@ local function NumbersOf(args)
     return nums
 end
 
--- The tag container that AddShield takes, as a Lua table (struct fields by name).
-local function Tags(tag)
+-- The tag container AddShield takes. v1 passed it as a Lua table and the call came back without an error but added
+-- nothing (shield and entry count unchanged, Dec 17). v2 tries, one after the other, until a call adds an entry:
+--   1. the container made by the engine itself (BlueprintGameplayTagLibrary:MakeGameplayTagContainerFromTag)
+--   2. the Lua table again, 7 arguments
+--   3. the Lua table with the Guid argument too
+-- Each form is checked by the shield entry count; the first one that works is kept for the rest of the session.
+local TagLib = nil
+local function EngineTags(tag)
+    if not Valid(TagLib) then
+        TagLib = Get(function() return StaticFindObject("/Script/GameplayTags.Default__BlueprintGameplayTagLibrary") end)
+    end
+    if not Valid(TagLib) then error("BlueprintGameplayTagLibrary not found") end
+    local c = TagLib:MakeGameplayTagContainerFromTag({ TagName = FName(tag) })
+    if c == nil then error("no container came back") end
+    return c
+end
+local function TableTags(tag)
     return { GameplayTags = { { TagName = FName(tag) } }, ParentTags = {} }
 end
 
-local Method = nil   -- the AddShield call form that worked, once one has
+local FORMS = {
+    { name = "engine tags", call = function(comp, s) comp:AddShield(s.max, s.priority, EngineTags(s.tag), s.duration, s.max, false, true) end },
+    { name = "table tags", call = function(comp, s) comp:AddShield(s.max, s.priority, TableTags(s.tag), s.duration, s.max, false, true) end },
+    { name = "table tags + guid", call = function(comp, s) comp:AddShield(s.max, s.priority, TableTags(s.tag), s.duration, s.max, false, true, { A = 0, B = 0, C = 0, D = 0 }) end },
+}
+local Method = nil   -- index of the form that worked
+local FormLogged = false
+
+local function Entries(comp) return Count(Get(function() return comp.ShieldData end)) or -1 end
+
 local function AddShield(comp, s)
-    local forms = {
-        function() comp:AddShield(s.max, s.priority, Tags(s.tag), s.duration, s.max, false, true) end,
-        function() comp:AddShield(s.max, s.priority, Tags(s.tag), s.duration, s.max, false, true, { A = 0, B = 0, C = 0, D = 0 }) end,
-    }
-    local errs = {}
-    local order = Method and { Method } or { 1, 2 }
+    local order = Method and { Method } or { 1, 2, 3 }
+    local notes = {}
     for _, i in ipairs(order) do
-        local ok, err = pcall(forms[i])
-        if ok then Method = i; return true, i end
-        errs[#errs + 1] = string.format("form %d: %s", i, tostring(err))
+        local before = Entries(comp)
+        local ok, err = pcall(FORMS[i].call, comp, s)
+        local after = Entries(comp)
+        if ok and Method then return true end   -- the form is known to work; no new entry = that source was already full
+        if ok and after > before then
+            if not Method then Log("  AddShield works with: %s", FORMS[i].name) end
+            Method = i
+            return true
+        end
+        notes[#notes + 1] = string.format("%s: %s", FORMS[i].name, ok and string.format("no entry added (%d -> %d)", before, after) or tostring(err))
     end
-    return false, table.concat(errs, " | ")
+    return false, table.concat(notes, " | ")
 end
 
 local function GrantAll(why)
@@ -102,7 +129,7 @@ local function GrantAll(why)
                 end
                 local after = Get(function() return comp.CachedShieldValue end)
                 local entriesAfter = Count(Get(function() return comp.ShieldData end))
-                Log("  shield %s -> %s, entries %s -> %s (call form %s)", Num(before), Num(after), Num(entriesBefore), Num(entriesAfter), tostring(Method))
+                Log("  shield %s -> %s, entries %s -> %s (%s)", Num(before), Num(after), Num(entriesBefore), Num(entriesAfter), Method and FORMS[Method].name or "no form worked")
             end
         end
     end
