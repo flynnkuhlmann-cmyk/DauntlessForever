@@ -1,6 +1,6 @@
 -- Dauntless Forever - Dauntless 1.14.7 package
 -- Licence: AGPL-3.0-only. Keep this notice: the licence requires it.
--- ShieldWatch for Dauntless 1.14.7 (UE4SS Lua mod) - version 8 - TEST BUILD, LOG ONLY
+-- ShieldWatch for Dauntless 1.14.7 (UE4SS Lua mod) - version 9 - TEST BUILD, LOG ONLY
 --
 -- Nothing in the game is changed. This mod only writes down what the game does with shields, so the "full shield
 -- stacks at the start of a trial" feature can be built on the game's own effects and stack limits:
@@ -17,7 +17,7 @@
 -- (or in this mod's own folder, ShieldWatch, when the package folder is not known).
 -- No keys to press: every line has the time, and the platform shows up in the position lines.
 
-local VERSION = "ShieldWatch v8"
+local VERSION = "ShieldWatch v9"
 local SCAN_MS = 500                 -- how often the players' effects and shield are compared (game thread only)
 local POS_EVERY = 3                 -- seconds between position lines (only when the player moved)
 local INTERESTING = { "hield", "barrier", "absorb", "rock", "skarn", "frost", "wolf", "conserv", "ms_down", "lantern", "galvan" }
@@ -383,6 +383,63 @@ end
 -- CachedShieldValue and ShieldActive. Walking every property of the character crashed the game right after that, so
 -- only this one component is looked at now: its property names and types are listed once (no values read except
 -- numbers and true/false), every number is followed, and every list's length is followed (shield stacks may be a list).
+-- v9: what one shield entry holds (ShieldData is a list of blueprint structs) and what the component can do
+local function StructFields(c, arrName)
+    local fields = {}
+    pcall(function()
+        local cls, guard = c:GetClass(), 0
+        while Valid(cls) and guard < 12 and #fields == 0 do
+            guard = guard + 1
+            cls:ForEachProperty(function(prop)
+                if prop:GetFName():ToString() == arrName then
+                    local st = prop:GetInner():GetStruct()
+                    st:ForEachProperty(function(f)
+                        fields[#fields + 1] = { name = f:GetFName():ToString(), type = Get(function() return f:GetClass():GetFName():ToString() end) or "?" }
+                    end)
+                end
+            end)
+            cls = Get(function() return cls:GetSuperStruct() end)
+        end
+    end)
+    return fields
+end
+local function FieldText(v)
+    if type(v) == "number" then return Num(v) end
+    if type(v) == "boolean" or v == nil then return tostring(v) end
+    local t = Get(function() return v:ToString() end)                    -- FName, FString, FText
+    if t ~= nil then return tostring(t) end
+    t = Get(function() return v.TagName:ToString() end)                 -- FGameplayTag
+    if t ~= nil then return tostring(t) end
+    local n = Get(function() return v:GetFName():ToString() end)        -- an object or class
+    if n then return n end
+    return "?"
+end
+local function DumpShieldData(c, who, fields)
+    local list = Get(function() return c.ShieldData end)
+    if not list then return end
+    ForEachArray(list, function(i, e)
+        local parts = {}
+        for _, f in ipairs(fields) do
+            local v = Get(function() return e[f.name] end)
+            parts[#parts + 1] = (f.name:gsub("_%d+_%x+$", "")) .. "=" .. FieldText(v)
+        end
+        Log("%s   entry %d: %s", who, i, table.concat(parts, " "))
+    end)
+end
+local function ListFunctions(c)
+    pcall(function()
+        local cls = c:GetClass()
+        local names = {}
+        cls:ForEachFunction(function(fn)
+            local params = {}
+            pcall(function() fn:ForEachProperty(function(pp) params[#params + 1] = pp:GetFName():ToString() end) end)
+            names[#names + 1] = fn:GetFName():ToString() .. "(" .. table.concat(params, ", ") .. ")"
+        end)
+        Log("shield component functions (%d):", #names)
+        for _, n in ipairs(names) do Log("   fn %s", n) end
+    end)
+end
+
 local function FindShieldValues(pawn, who)
     local follow = {}
     local c = Get(function() return pawn.shieldable_bpc end)
@@ -403,6 +460,12 @@ local function FindShieldValues(pawn, who)
         end
     end
     Log("%s: following %d shield value(s)", who, #follow)
+    ListFunctions(c)
+    local fields = StructFields(c, "ShieldData")
+    local fn = {}
+    for _, f in ipairs(fields) do fn[#fn + 1] = f.name .. " [" .. f.type .. "]" end
+    Log("shield entry fields: %s", #fn > 0 and table.concat(fn, ", ") or "(could not be read)")
+    follow.comp, follow.fields = c, fields
     return follow
 end
 
@@ -422,6 +485,7 @@ local function ScanPlayer(pawn)
         else v = Get(function() return f.obj[f.name] end) end
         if v ~= p.vals[i] then
             if p.vals[i] ~= nil then Log("%s VALUE  %s %s -> %s", who, f.label, Num(p.vals[i]), Num(v)) end
+            if f.count and f.name == "ShieldData" and #(p.follow.fields or {}) > 0 then DumpShieldData(p.follow.comp, who, p.follow.fields) end
             p.vals[i] = v
         end
     end
