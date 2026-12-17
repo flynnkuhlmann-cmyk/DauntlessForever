@@ -1,6 +1,6 @@
 -- Dauntless Forever - Dauntless 1.14.7 package
 -- Licence: AGPL-3.0-only. Keep this notice: the licence requires it.
--- ShieldWatch for Dauntless 1.14.7 (UE4SS Lua mod) - version 4 - TEST BUILD, LOG ONLY
+-- ShieldWatch for Dauntless 1.14.7 (UE4SS Lua mod) - version 5 - TEST BUILD, LOG ONLY
 --
 -- Nothing in the game is changed. This mod only writes down what the game does with shields, so the "full shield
 -- stacks at the start of a trial" feature can be built on the game's own effects and stack limits:
@@ -17,7 +17,7 @@
 -- (or in this mod's own folder, ShieldWatch, when the package folder is not known).
 -- No keys to press: every line has the time, and the platform shows up in the position lines.
 
-local VERSION = "ShieldWatch v4"
+local VERSION = "ShieldWatch v5"
 local SCAN_MS = 500                 -- how often the players' effects and shield are compared (game thread only)
 local POS_EVERY = 3                 -- seconds between position lines (only when the player moved)
 local INTERESTING = { "hield", "barrier", "absorb", "rock", "skarn", "frost", "wolf", "conserv", "ms_down", "lantern", "galvan" }
@@ -540,9 +540,9 @@ Log("==== %s loaded in the %s (%s), file %s. Waiting for a player character.", V
 LoopAsync(2000, function()
     if Ready then return true end            -- done: stop this loop
     Tries = Tries + 1
-    local pc = Get(function() return FindFirstOf("BP_PlayerCharacter_C") end)
-    if not Live(pc) then return false end
-    local ok = pcall(function()
+    -- v5: no object lookup here (FindFirstOf can hand back the class default and never a live character); the hook
+    -- itself is simply tried until the player character's blueprint is loaded
+    local ok, err = pcall(function()
         RegisterHook(TICK, function(self)
             -- every character, every frame: only this check. In the last 150 ms before a scan every ticking
             -- character is noted, so the scan knows all of them.
@@ -553,11 +553,11 @@ LoopAsync(2000, function()
         end)
     end)
     if not ok then
-        if Tries % 15 == 0 then Log("player tick hook not ready yet (try %d)", Tries) end
+        if Tries % 15 == 0 then Log("player tick hook not ready yet (try %d): %s", Tries, tostring(err)) end
         return false
     end
     Ready = true
-    Log("player character found: scans every %d ms from its tick", SCAN_MS)
+    Log("player tick hooked: scans every %d ms from its tick", SCAN_MS)
     EffectHooks()
     return true
 end)
