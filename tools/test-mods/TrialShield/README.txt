@@ -1,0 +1,16 @@
+TrialShield (Dauntless 1.14.7, UE4SS Lua mod) - TEST BUILD
+==========================================================
+
+In a trial you get the full shield of Skarn's Defiance (600), the Frostwulf weapon unique (600) and the
+Conservation cell (500) as soon as you are on the start platform, and it is topped up again when the fight starts.
+Each source stays at its normal limit: using the lantern, cell or weapon on the platform gives no extra shield.
+No keys to press.
+
+INSTALL
+  1. Launcher, 1.14.7, Mods page: Modded mode On, and "Also run mods on my servers" On.
+  2. Copy this TrialShield folder into the mods folder, so you get:
+       ...\ue4ss\Mods\TrialShield\Scripts\main.lua
+       ...\ue4ss\Mods\TrialShield\enabled.txt
+  3. Start a trial. UE4SS.log shows lines starting with [TrialShield].
+
+TURN IT OFF: delete TrialShield\enabled.txt.

@@ -1,0 +1,146 @@
+-- TrialShield (Dauntless 1.14.7, UE4SS Lua mod) - TEST BUILD
+--
+-- In a trial, every player gets the full shield of these three sources when they reach the start platform, and
+-- once more when the fight starts:
+--   Skarn's Defiance (lantern)   600   (the game: +30 per tick, priority 10, 25 s, at most 600)
+--   Frostwulf weapon unique      600   (the game: +125 per geyser, priority 50, 25 s, at most 600)
+--   Conservation cell            500   (the game: +40 per tick, priority 50, 60 s, at most 500)
+-- The shield is given through the game's own shieldable_bpc:AddShield with the same source tag and the same limit
+-- the game uses, so using the lantern, the cell or the weapon on the platform tops a source up to its limit and
+-- never past it: the game clamps each source to its own maximum (ShieldWatch v10 log, Dec 17).
+--
+-- Runs in the game and in the server copy (the server decides shields, the game shows them). It does nothing until
+-- a trial's state changes, then it touches only the players' shield component. No hotkeys.
+
+local VERSION = "TrialShield v1"
+
+local SOURCES = {
+    { name = "Skarn lantern",     tag = "Shield.Source.SkarnLantern",     priority = 10, duration = 25, max = 600 },
+    { name = "Frostwulf unique",  tag = "Shield.Source.FrostwolfWeapons", priority = 50, duration = 25, max = 600 },
+    { name = "Conservation cell", tag = "Shield.Source.ConservationCell", priority = 50, duration = 60, max = 500 },
+}
+local GRANT_STATES = { [2] = true, [3] = true }   -- 2 = control on the start platform, 3 = the fight starts
+local END_STATES = { [4] = true, [5] = true }
+
+local IsServer = os.getenv("D1147_SERVER") == "1"
+local Role = IsServer and ("server-" .. (os.getenv("D1147_PORT") or "?")) or "game"
+
+local function Log(fmt, ...)
+    local ok, s = pcall(string.format, fmt, ...)
+    if not ok then s = fmt end
+    print("[TrialShield] " .. s .. "\n")
+end
+
+local function Get(f) local ok, v = pcall(f); if ok then return v end; return nil end
+local function Valid(o)
+    if o == nil then return false end
+    local ok, v = pcall(function() return o:IsValid() end)
+    return ok and v == true
+end
+local function Live(o)
+    if not Valid(o) then return false end
+    local n = Get(function() return o:GetFName():ToString() end)
+    return not (n and n:find("^Default__"))
+end
+local function Num(v)
+    if type(v) == "number" then return string.format("%g", v) end
+    return tostring(v)
+end
+local function Count(arr)
+    return Get(function() return arr:GetArrayNum() end) or Get(function() return #arr end)
+end
+
+-- What the game sends with a trial state change: its numbers (the old and/or new state).
+local function NumbersOf(args)
+    local nums = {}
+    for _, p in ipairs(args) do
+        local v = Get(function() return p:get() end)
+        if type(v) == "userdata" then v = Get(function() return v:GetValue() end) or v end
+        if type(v) == "number" then nums[#nums + 1] = math.floor(v + 0.5) end
+    end
+    return nums
+end
+
+-- The tag container that AddShield takes, as a Lua table (struct fields by name).
+local function Tags(tag)
+    return { GameplayTags = { { TagName = FName(tag) } }, ParentTags = {} }
+end
+
+local Method = nil   -- the AddShield call form that worked, once one has
+local function AddShield(comp, s)
+    local forms = {
+        function() comp:AddShield(s.max, s.priority, Tags(s.tag), s.duration, s.max, false, true) end,
+        function() comp:AddShield(s.max, s.priority, Tags(s.tag), s.duration, s.max, false, true, { A = 0, B = 0, C = 0, D = 0 }) end,
+    }
+    local errs = {}
+    local order = Method and { Method } or { 1, 2 }
+    for _, i in ipairs(order) do
+        local ok, err = pcall(forms[i])
+        if ok then Method = i; return true, i end
+        errs[#errs + 1] = string.format("form %d: %s", i, tostring(err))
+    end
+    return false, table.concat(errs, " | ")
+end
+
+local function GrantAll(why)
+    local pawns = Get(function() return FindAllOf("BP_PlayerCharacter_C") end) or {}
+    local n = 0
+    for _, pawn in ipairs(pawns) do
+        if Live(pawn) then
+            local comp = Get(function() return pawn.shieldable_bpc end)
+            if Live(comp) then
+                n = n + 1
+                local before = Get(function() return comp.CachedShieldValue end)
+                local entriesBefore = Count(Get(function() return comp.ShieldData end))
+                for _, s in ipairs(SOURCES) do
+                    local ok, info = AddShield(comp, s)
+                    if ok then
+                        Log("  %s: %s shield given (up to its %d)", Get(function() return pawn:GetFName():ToString() end) or "?", s.name, s.max)
+                    else
+                        Log("  %s: %s FAILED: %s", Get(function() return pawn:GetFName():ToString() end) or "?", s.name, tostring(info))
+                    end
+                end
+                local after = Get(function() return comp.CachedShieldValue end)
+                local entriesAfter = Count(Get(function() return comp.ShieldData end))
+                Log("  shield %s -> %s, entries %s -> %s (call form %s)", Num(before), Num(after), Num(entriesBefore), Num(entriesAfter), tostring(Method))
+            end
+        end
+    end
+    Log("%s: %d player(s) given full shield (%s)", why, n, Role)
+end
+
+local HOOK = "/Script/Archon.ArenaGameStateComponent:MulticastArenaStateChanged"
+local Hooked, Tries = false, 0
+local LastArena, Changes = nil, 0   -- per trial (arena state component): how many state changes so far
+LoopAsync(2000, function()
+    if Hooked then return true end
+    Tries = Tries + 1
+    local ok, err = pcall(function()
+        RegisterHook(HOOK, function(self, ...)
+            local args = { ... }
+            pcall(function()
+                local nums = NumbersOf(args)
+                local arena = Get(function() return self:get():GetFullName() end) or "?"
+                if arena ~= LastArena then LastArena, Changes = arena, 0 end
+                Changes = Changes + 1
+                local grant, ended = false, false
+                for _, v in ipairs(nums) do
+                    if END_STATES[v] then ended = true end
+                    if GRANT_STATES[v] then grant = true end
+                end
+                local txt = {}
+                for i, v in ipairs(nums) do txt[i] = tostring(v) end
+                if #nums == 0 then grant = Changes <= 3 end   -- states not readable: the first changes are platform and fight start
+                Log("trial state change %d (%s): %s", Changes, Role, #txt > 0 and table.concat(txt, ", ") or "state not readable")
+                if grant and not ended then GrantAll(#txt > 0 and ("trial state " .. table.concat(txt, " -> ")) or ("trial state change " .. Changes)) end
+            end)
+        end)
+    end)
+    if not ok then
+        if Tries % 15 == 0 then Log("trial hook not ready yet (try %d): %s", Tries, tostring(err)) end
+        return false
+    end
+    Hooked = true
+    Log("%s ready in the %s (%s): full shield on the trial platform and at the fight start", VERSION, IsServer and "server copy" or "game", Role)
+    return true
+end)
