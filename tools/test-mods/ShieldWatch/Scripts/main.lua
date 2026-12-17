@@ -1,6 +1,6 @@
 -- Dauntless Forever - Dauntless 1.14.7 package
 -- Licence: AGPL-3.0-only. Keep this notice: the licence requires it.
--- ShieldWatch for Dauntless 1.14.7 (UE4SS Lua mod) - version 2 - TEST BUILD, LOG ONLY
+-- ShieldWatch for Dauntless 1.14.7 (UE4SS Lua mod) - version 3 - TEST BUILD, LOG ONLY
 --
 -- Nothing in the game is changed. This mod only writes down what the game does with shields, so the "full shield
 -- stacks at the start of a trial" feature can be built on the game's own effects and stack limits:
@@ -17,7 +17,7 @@
 -- (or in this mod's own folder, ShieldWatch, when the package folder is not known).
 -- No keys to press: every line has the time, and the platform shows up in the position lines.
 
-local VERSION = "ShieldWatch v2"
+local VERSION = "ShieldWatch v3"
 local SCAN_MS = 250                 -- how often the players' effects and shield are compared (game thread only)
 local POS_EVERY = 3                 -- seconds between position lines (only when the player moved)
 local INTERESTING = { "hield", "barrier", "absorb", "rock", "skarn", "frost", "wolf", "conserv", "ms_down", "lantern", "galvan" }
@@ -439,6 +439,8 @@ local function Tick()
 end
 
 ---------------------------------------------------------------- who applied what (hooks, game thread)
+-- v3: nothing is hooked while the game starts. The hooks below are put in only once a player character is in the
+-- world, and they only read: no game functions are called from inside them.
 local function IsPlayerActor(a)
     if not Valid(a) then return false end
     local addr = Get(function() return a:GetAddress() end)
@@ -450,125 +452,100 @@ local function ClassArg(p)
     local c = Get(function() return p:get() end)
     return NameOf(c)
 end
-local function AbilityAvatar(ab)
-    return Get(function() return ab:GetAvatarActorFromActorInfo() end)
+-- an ability object lives inside the actor that owns it
+local function AbilityOwner(ab)
+    local o = Get(function() return ab:GetOuter() end)
+    if Valid(o) and not IsPlayerActor(o) then
+        local oo = Get(function() return o:GetOuter() end)
+        if IsPlayerActor(oo) then return oo end
+    end
+    return o
 end
 local function AbilityText(ab)
-    local av = AbilityAvatar(ab)
-    return string.format("%s (on %s)", ClassName(ab), IsPlayerActor(av) and PlayerName(av) or NameOf(av))
+    local o = AbilityOwner(ab)
+    return string.format("%s (on %s)", ClassName(ab), IsPlayerActor(o) and PlayerName(o) or NameOf(o))
+end
+local function KeepAbility(ab, cls)
+    return IsPlayerActor(AbilityOwner(ab)) or Interesting(cls) or Interesting(ClassName(ab))
+end
+local function AscOwnerText(asc)
+    local av = Get(function() return asc.AvatarActor end)
+    if not Valid(av) then av = Get(function() return asc.OwnerActor end) end
+    if not Valid(av) then av = Get(function() return asc:GetOuter() end) end
+    return (IsPlayerActor(av) and PlayerName(av) or NameOf(av)), IsPlayerActor(av)
 end
 
-local Hooks = {}
 local function Hook(path, fn)
     local ok, err = pcall(function()
         RegisterHook(path, function(...)
             local args = { ... }
             pcall(fn, table.unpack(args))
-            pcall(Tick)
         end)
     end)
-    Hooks[#Hooks + 1] = (ok and "ok   " or "FAIL ") .. path:gsub("^/Script/", "") .. (ok and "" or (" (" .. tostring(err) .. ")"))
+    Log("hook %s %s%s", ok and "ok  " or "FAIL", path:gsub("^/Script/", ""), ok and "" or (" (" .. tostring(err) .. ")"))
+    return ok
 end
 
 local GA = "/Script/GameplayAbilities.GameplayAbility:"
 local ASCF = "/Script/GameplayAbilities.AbilitySystemComponent:"
 local LIB = "/Script/GameplayAbilities.AbilitySystemBlueprintLibrary:"
 
-local function KeepAbility(ab, cls)
-    return IsPlayerActor(AbilityAvatar(ab)) or Interesting(cls) or Interesting(ClassName(ab))
-end
-
-Hook(GA .. "BP_ApplyGameplayEffectToOwner", function(self, cls, level, stacks)
-    local ab, c = self:get(), ClassArg(cls)
-    if KeepAbility(ab, c) then
-        Log("APPLY  %s -> owner: %s level=%s stacks=%s", AbilityText(ab), c, Num(Get(function() return level:get() end)), Num(Get(function() return stacks:get() end)))
-    end
-end)
-Hook(GA .. "BP_ApplyGameplayEffectToTarget", function(self, target, cls, level, stacks)
-    local ab, c = self:get(), ClassArg(cls)
-    if KeepAbility(ab, c) then
-        Log("APPLY  %s -> target data: %s level=%s stacks=%s", AbilityText(ab), c, Num(Get(function() return level:get() end)), Num(Get(function() return stacks:get() end)))
-    end
-end)
-Hook(GA .. "MakeOutgoingGameplayEffectSpec", function(self, cls, level)
-    local ab, c = self:get(), ClassArg(cls)
-    if KeepAbility(ab, c) then
-        Log("SPEC   %s makes %s level=%s", AbilityText(ab), c, Num(Get(function() return level:get() end)))
-    end
-end)
-Hook(GA .. "K2_ApplyGameplayEffectSpecToOwner", function(self)
-    local ab = self:get()
-    if KeepAbility(ab, "") then Log("APPLY  %s -> owner: (spec made above)", AbilityText(ab)) end
-end)
-Hook(GA .. "K2_ApplyGameplayEffectSpecToTarget", function(self)
-    local ab = self:get()
-    if KeepAbility(ab, "") then Log("APPLY  %s -> target data: (spec made above)", AbilityText(ab)) end
-end)
-local function AscOwnerText(asc)
-    local av = Get(function() return asc.AvatarActor end)
-    if not Valid(av) then av = Get(function() return asc.OwnerActor end) end
-    return (IsPlayerActor(av) and PlayerName(av) or NameOf(av)), IsPlayerActor(av)
-end
-Hook(ASCF .. "BP_ApplyGameplayEffectToSelf", function(self, cls, level)
-    local who, pl = AscOwnerText(self:get()); local c = ClassArg(cls)
-    if pl or Interesting(c) then Log("APPLY  ability system of %s -> self: %s level=%s", who, c, Num(Get(function() return level:get() end))) end
-end)
-Hook(ASCF .. "BP_ApplyGameplayEffectToTarget", function(self, cls, target, level)
-    local who, pl = AscOwnerText(self:get()); local c = ClassArg(cls)
-    local tw, tpl = "?", false
-    local t = Get(function() return target:get() end)
-    if Valid(t) then tw, tpl = AscOwnerText(t) end
-    if pl or tpl or Interesting(c) then Log("APPLY  ability system of %s -> %s: %s level=%s", who, tw, c, Num(Get(function() return level:get() end))) end
-end)
-Hook(ASCF .. "MakeOutgoingSpec", function(self, cls, level)
-    local who, pl = AscOwnerText(self:get()); local c = ClassArg(cls)
-    if pl or Interesting(c) then Log("SPEC   ability system of %s makes %s level=%s", who, c, Num(Get(function() return level:get() end))) end
-end)
-Hook(ASCF .. "BP_ApplyGameplayEffectSpecToSelf", function(self)
-    local who, pl = AscOwnerText(self:get())
-    if pl then Log("APPLY  ability system of %s -> self: (spec made above)", who) end
-end)
-Hook(ASCF .. "BP_ApplyGameplayEffectSpecToTarget", function(self, spec, target)
-    local who, pl = AscOwnerText(self:get())
-    local tw, tpl = "?", false
-    local t = Get(function() return target:get() end)
-    if Valid(t) then tw, tpl = AscOwnerText(t) end
-    if pl or tpl then Log("APPLY  ability system of %s -> %s: (spec made above)", who, tw) end
-end)
-Hook(LIB .. "AssignTagSetByCallerMagnitude", function(ctx, spec, tag, mag)
-    local tn = Get(function() return tag:get().TagName:ToString() end) or "?"
-    local m = Get(function() return mag:get() end)
-    if Interesting(tn) or (tonumber(m) and tonumber(m) ~= 0) then Log("SETBYCALLER tag %s = %s", tn, Num(m)) end
-end)
-Hook(LIB .. "AssignSetByCallerMagnitude", function(ctx, spec, name, mag)
-    local n = Get(function() return name:get():ToString() end) or "?"
-    Log("SETBYCALLER name %s = %s", n, Num(Get(function() return mag:get() end)))
-end)
--- frequent calls on the game thread, only used to run the scan there
-for _, f in ipairs({ "/Script/Engine.Character:ServerMovePacked", "/Script/Engine.Character:ServerMove",
-                     "/Script/Engine.Character:ServerMoveNoBase", "/Script/Engine.PlayerController:ServerUpdateCamera",
-                     "/Script/Engine.Character:ClientAckGoodMove", "/Script/Engine.Character:ClientAdjustPosition" }) do
-    Hook(f, function() end)
+local function EffectHooks()
+    Hook(GA .. "BP_ApplyGameplayEffectToOwner", function(self, cls, level, stacks)
+        local ab, c = self:get(), ClassArg(cls)
+        if KeepAbility(ab, c) then
+            Log("APPLY  %s -> owner: %s level=%s stacks=%s", AbilityText(ab), c, Num(Get(function() return level:get() end)), Num(Get(function() return stacks:get() end)))
+        end
+    end)
+    Hook(GA .. "MakeOutgoingGameplayEffectSpec", function(self, cls, level)
+        local ab, c = self:get(), ClassArg(cls)
+        if KeepAbility(ab, c) then
+            Log("SPEC   %s makes %s level=%s", AbilityText(ab), c, Num(Get(function() return level:get() end)))
+        end
+    end)
+    Hook(ASCF .. "BP_ApplyGameplayEffectToSelf", function(self, cls, level)
+        local who, pl = AscOwnerText(self:get()); local c = ClassArg(cls)
+        if pl or Interesting(c) then Log("APPLY  ability system of %s -> self: %s level=%s", who, c, Num(Get(function() return level:get() end))) end
+    end)
+    Hook(ASCF .. "BP_ApplyGameplayEffectToTarget", function(self, cls, target, level)
+        local who, pl = AscOwnerText(self:get()); local c = ClassArg(cls)
+        local tw, tpl = "?", false
+        local t = Get(function() return target:get() end)
+        if Valid(t) then tw, tpl = AscOwnerText(t) end
+        if pl or tpl or Interesting(c) then Log("APPLY  ability system of %s -> %s: %s level=%s", who, tw, c, Num(Get(function() return level:get() end))) end
+    end)
+    Hook(ASCF .. "MakeOutgoingSpec", function(self, cls, level)
+        local who, pl = AscOwnerText(self:get()); local c = ClassArg(cls)
+        if pl or Interesting(c) then Log("SPEC   ability system of %s makes %s level=%s", who, c, Num(Get(function() return level:get() end))) end
+    end)
+    Hook(LIB .. "AssignTagSetByCallerMagnitude", function(ctx, spec, tag, mag)
+        local tn = Get(function() return tag:get().TagName:ToString() end) or "?"
+        if Interesting(tn) then Log("SETBYCALLER tag %s = %s", tn, Num(Get(function() return mag:get() end))) end
+    end)
 end
 
 ---------------------------------------------------------------- start
-Log("==== %s started in the %s (%s), file %s", VERSION, IsServer and "server copy" or "game", Role, tostring(LogPath))
-for _, h in ipairs(Hooks) do Log("hook %s", h) end
+-- The scan runs from the player character's own tick (the same hook other mods use in this game), so it is always on
+-- the game thread. The hook is put in once a player character exists; until then this mod does nothing at all.
+local TICK = "/Game/Blueprints/BP_PlayerCharacter.BP_PlayerCharacter_C:ReceiveTick"
+local Ready, Tries = false, 0
 
--- ExecuteInGameThread, if UE4SS can run it here; otherwise the hooks above drive the scan
-local GameThreadOk, GameThreadAsked = false, 0
-LoopAsync(SCAN_MS, function()
-    if GameThreadOk then
-        pcall(function() ExecuteInGameThread(function() pcall(Tick) end) end)
+Log("==== %s loaded in the %s (%s), file %s. Waiting for a player character.", VERSION, IsServer and "server copy" or "game", Role, tostring(LogPath))
+
+LoopAsync(2000, function()
+    if Ready then return true end            -- done: stop this loop
+    Tries = Tries + 1
+    local pc = Get(function() return FindFirstOf("BP_PlayerCharacter_C") end)
+    if not Live(pc) then return false end
+    local ok = pcall(function()
+        RegisterHook(TICK, function() pcall(Tick) end)
+    end)
+    if not ok then
+        if Tries % 15 == 0 then Log("player tick hook not ready yet (try %d)", Tries) end
         return false
     end
-    GameThreadAsked = GameThreadAsked + 1
-    if GameThreadAsked <= 20 then
-        pcall(function() ExecuteInGameThread(function()
-            if not GameThreadOk then GameThreadOk = true; Log("ExecuteInGameThread works: scans every %d ms", SCAN_MS) end
-        end) end)
-    elseif GameThreadAsked == 21 then
-        Log("ExecuteInGameThread did not run: scans only while the movement hooks fire")
-    end
-    return false
+    Ready = true
+    Log("player character found: scans every %d ms from its tick", SCAN_MS)
+    EffectHooks()
+    return true
 end)
