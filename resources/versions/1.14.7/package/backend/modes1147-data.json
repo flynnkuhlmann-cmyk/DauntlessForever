@@ -7,10 +7,9 @@
         "w": 1.0
       }
     ],
-    "behemoth": "/Game/Monsters/lerawr/lerawr_alpha_bp.lerawr_alpha_bp_C",
+    "behemoth": "",
     "max": 4,
-    "game": "",
-    "huntId": "CR19_MatchmakerHunt_Lerawr_Heroic"
+    "game": ""
   },
   "Arena_MatchmakerHunt_Hard_New_002": {
     "maps": [
@@ -104,10 +103,9 @@
         "w": 1.0
       }
     ],
-    "behemoth": "/Game/Monsters/sq/bullseye/bullseye_blaze_bp.bullseye_blaze_bp_C",
+    "behemoth": "",
     "max": 4,
-    "game": "",
-    "huntId": "CR19_MatchmakerHunt_Bullseye_Heroic"
+    "game": ""
   },
   "Arena_MatchmakerHunt_Hard_New_010": {
     "maps": [
@@ -273,10 +271,9 @@
         "w": 1.0
       }
     ],
-    "behemoth": "/Game/Monsters/lerawr/lerawr_alpha_bp.lerawr_alpha_bp_C",
+    "behemoth": "",
     "max": 4,
-    "game": "",
-    "huntId": "CR19_MatchmakerHunt_Lerawr_Heroic"
+    "game": ""
   },
   "Arena_MatchmakerHunt_Elite_New_002": {
     "maps": [
@@ -370,10 +367,9 @@
         "w": 1.0
       }
     ],
-    "behemoth": "/Game/Monsters/sq/bullseye/bullseye_blaze_bp.bullseye_blaze_bp_C",
+    "behemoth": "",
     "max": 4,
-    "game": "",
-    "huntId": "CR19_MatchmakerHunt_Bullseye_Heroic"
+    "game": ""
   },
   "Arena_MatchmakerHunt_Elite_New_010": {
     "maps": [
