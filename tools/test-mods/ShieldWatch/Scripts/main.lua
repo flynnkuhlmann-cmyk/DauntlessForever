@@ -1,6 +1,6 @@
 -- Dauntless Forever - Dauntless 1.14.7 package
 -- Licence: AGPL-3.0-only. Keep this notice: the licence requires it.
--- ShieldWatch for Dauntless 1.14.7 (UE4SS Lua mod) - version 5 - TEST BUILD, LOG ONLY
+-- ShieldWatch for Dauntless 1.14.7 (UE4SS Lua mod) - version 6 - TEST BUILD, LOG ONLY
 --
 -- Nothing in the game is changed. This mod only writes down what the game does with shields, so the "full shield
 -- stacks at the start of a trial" feature can be built on the game's own effects and stack limits:
@@ -17,7 +17,7 @@
 -- (or in this mod's own folder, ShieldWatch, when the package folder is not known).
 -- No keys to press: every line has the time, and the platform shows up in the position lines.
 
-local VERSION = "ShieldWatch v5"
+local VERSION = "ShieldWatch v6"
 local SCAN_MS = 500                 -- how often the players' effects and shield are compared (game thread only)
 local POS_EVERY = 3                 -- seconds between position lines (only when the player moved)
 local INTERESTING = { "hield", "barrier", "absorb", "rock", "skarn", "frost", "wolf", "conserv", "ms_down", "lantern", "galvan" }
@@ -48,6 +48,14 @@ do
         local f = io.open(p, "a")
         if f then LogFile, LogPath = f, p; break end
     end
+end
+
+-- v6: hunt servers failed to start with this mod in them (Dec 17). In a server copy it now does nothing at all;
+-- the game sees its own player's effects, stacks and shield too.
+if IsServer then
+    print("[ShieldWatch] server copy: off here (it runs in the game only)\n")
+    if LogFile then LogFile:close() end
+    return
 end
 
 local T0 = os.clock()
@@ -558,6 +566,6 @@ LoopAsync(2000, function()
     end
     Ready = true
     Log("player tick hooked: scans every %d ms from its tick", SCAN_MS)
-    EffectHooks()
+    -- v6: the effect hooks are left out (they are where the server trouble most likely was); the scan is enough
     return true
 end)
