@@ -1,6 +1,6 @@
 -- Dauntless Forever - Dauntless 1.14.7 package
 -- Licence: AGPL-3.0-only. Keep this notice: the licence requires it.
--- ShieldWatch for Dauntless 1.14.7 (UE4SS Lua mod) - version 6 - TEST BUILD, LOG ONLY
+-- ShieldWatch for Dauntless 1.14.7 (UE4SS Lua mod) - version 7 - TEST BUILD, LOG ONLY
 --
 -- Nothing in the game is changed. This mod only writes down what the game does with shields, so the "full shield
 -- stacks at the start of a trial" feature can be built on the game's own effects and stack limits:
@@ -17,7 +17,7 @@
 -- (or in this mod's own folder, ShieldWatch, when the package folder is not known).
 -- No keys to press: every line has the time, and the platform shows up in the position lines.
 
-local VERSION = "ShieldWatch v6"
+local VERSION = "ShieldWatch v7"
 local SCAN_MS = 500                 -- how often the players' effects and shield are compared (game thread only)
 local POS_EVERY = 3                 -- seconds between position lines (only when the player moved)
 local INTERESTING = { "hield", "barrier", "absorb", "rock", "skarn", "frost", "wolf", "conserv", "ms_down", "lantern", "galvan" }
@@ -259,6 +259,7 @@ end
 
 ---------------------------------------------------------------- attributes
 -- attribute sets: every FGameplayAttributeData property, by name, found once per set class
+local AttrDiag = false
 local SetProps = {}   -- set class name -> { names }
 local function AttributeNames(set)
     local cn = ClassName(set)
@@ -289,6 +290,11 @@ end
 local function ReadAttributes(asc, onlyFollowed)
     local out = {}
     local sets = Get(function() return asc.SpawnedAttributes end)
+    if not AttrDiag then
+        AttrDiag = true
+        Log("attributes: SpawnedAttributes %s, %s set(s)", sets and "readable" or "NOT readable",
+            tostring(sets and Get(function() return sets:GetArrayNum() end)))
+    end
     if not sets then return out end
     ForEachArray(sets, function(i, set)
         if Valid(set) then
@@ -344,6 +350,85 @@ local ScanCount = 0
 
 local function AttrWatched(n) return Interesting(n) end
 
+---------------------------------------------------------------- v7: shield values on the character itself
+-- Dec 17 run: no shield effect showed up at all, so the shield is probably kept outside the effect list (a component
+-- or a plain number on the character). Once per player every property of the character (and of its components) whose
+-- name sounds like a shield is listed; the numbers among them are then followed.
+local ClassProps = {}   -- class name -> { {name, type} } (whole chain, once)
+local function PropsOf(obj)
+    local cn = ClassName(obj)
+    if ClassProps[cn] then return ClassProps[cn] end
+    local list = {}
+    pcall(function()
+        local cls, guard = obj:GetClass(), 0
+        while Valid(cls) and guard < 12 do
+            guard = guard + 1
+            cls:ForEachProperty(function(prop)
+                list[#list + 1] = { name = prop:GetFName():ToString(), type = Get(function() return prop:GetClass():GetFName():ToString() end) or "?" }
+            end)
+            cls = Get(function() return cls:GetSuperStruct() end)
+        end
+    end)
+    ClassProps[cn] = list
+    return list
+end
+local function ValueText(v)
+    if type(v) == "number" or type(v) == "boolean" then return tostring(v) end
+    if v == nil then return "nil" end
+    local n = Get(function() return v:GetFName():ToString() end)
+    if n then return n .. " (" .. ClassName(v) .. ")" end
+    return type(v)
+end
+local function FindShieldValues(pawn, who)
+    local follow = {}   -- { label, obj, name }
+    local function look(obj, label, depth)
+        local props = PropsOf(obj)
+        if depth == 0 then Log("%s: %s has %d properties", who, ClassName(obj), #props) end
+        for _, pr in ipairs(props) do
+            local hit = Interesting(pr.name)
+            local v = nil
+            if hit or pr.type == "ObjectProperty" then v = Get(function() return obj[pr.name] end) end   -- read only what is used
+            if hit then
+                Log("   prop   %s.%s [%s] = %s", label, pr.name, pr.type, ValueText(v))
+                if type(v) == "number" then follow[#follow + 1] = { label = label .. "." .. pr.name, obj = obj, name = pr.name } end
+            end
+            -- components and other objects whose class sounds like a shield: look inside once
+            if depth == 0 and pr.type == "ObjectProperty" and Valid(v) and (hit or Interesting(ClassName(v))) then
+                Log("   object %s.%s is %s: looking inside", label, pr.name, ClassName(v))
+                local inner = PropsOf(v)
+                for _, ip in ipairs(inner) do
+                    local iv = Get(function() return v[ip.name] end)
+                    if type(iv) == "number" or type(iv) == "boolean" then
+                        Log("      %s.%s [%s] = %s", pr.name, ip.name, ip.type, ValueText(iv))
+                        if type(iv) == "number" then follow[#follow + 1] = { label = pr.name .. "." .. ip.name, obj = v, name = ip.name } end
+                    end
+                end
+            end
+        end
+    end
+    look(pawn, "pawn", 0)
+    -- components the blueprint added
+    for _, arr in ipairs({ "BlueprintCreatedComponents", "InstanceComponents" }) do
+        local list = Get(function() return pawn[arr] end)
+        if list then
+            ForEachArray(list, function(i, c)
+                if Valid(c) and Interesting(ClassName(c)) then
+                    Log("   component %s (%s): looking inside", NameOf(c), ClassName(c))
+                    for _, ip in ipairs(PropsOf(c)) do
+                        local iv = Get(function() return c[ip.name] end)
+                        if type(iv) == "number" or type(iv) == "boolean" then
+                            Log("      %s.%s [%s] = %s", NameOf(c), ip.name, ip.type, ValueText(iv))
+                            if type(iv) == "number" then follow[#follow + 1] = { label = NameOf(c) .. "." .. ip.name, obj = c, name = ip.name } end
+                        end
+                    end
+                end
+            end)
+        end
+    end
+    Log("%s: following %d shield-like number(s)", who, #follow)
+    return follow
+end
+
 local function ScanPlayer(pawn)
     local addr = pawn:GetAddress()
     local p = Players[addr]
@@ -353,6 +438,15 @@ local function ScanPlayer(pawn)
         Players[addr] = p
         Log("PLAYER %s seen (pawn %s, %s)", who, NameOf(pawn), ClassName(pawn))
     end
+    if not p.follow then p.follow = FindShieldValues(pawn, who); p.vals = {} end
+    for i, f in ipairs(p.follow) do
+        local v = Get(function() return f.obj[f.name] end)
+        if v ~= p.vals[i] then
+            if p.vals[i] ~= nil then Log("%s VALUE  %s %s -> %s", who, f.label, Num(p.vals[i]), Num(v)) end
+            p.vals[i] = v
+        end
+    end
+
     local asc = p.asc
     if not Live(asc) then asc = AscOf(pawn); p.asc = asc end
     if not asc then
@@ -371,7 +465,7 @@ local function ScanPlayer(pawn)
             local a, b = p.effects[k], now[k]
             if not a then
                 Log("%s ADD    %s%s", who, EffectText(b), Interesting(b.name) and "   <--" or "")
-            elseif a.stacks ~= b.stacks or a.duration ~= b.duration or a.start ~= b.start or a.inhibited ~= b.inhibited then
+            elseif a.stacks ~= b.stacks or a.duration ~= b.duration or a.inhibited ~= b.inhibited then   -- v7: a refresh alone is not logged
                 Log("%s CHANGE %s (was stacks=%s duration=%s start=%s)%s", who, EffectText(b), Num(a.stacks), Num(a.duration),
                     Num(a.start), Interesting(b.name) and "   <--" or "")
             end
