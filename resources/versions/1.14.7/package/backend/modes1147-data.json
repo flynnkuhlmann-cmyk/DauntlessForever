@@ -7,7 +7,7 @@
         "w": 1.0
       }
     ],
-    "behemoth": "",
+    "behemoth": "/Game/Monsters/lerawr/lerawr_alpha_bp.lerawr_alpha_bp_C",
     "max": 4,
     "game": ""
   },
@@ -103,7 +103,7 @@
         "w": 1.0
       }
     ],
-    "behemoth": "",
+    "behemoth": "/Game/Monsters/sq/bullseye/bullseye_blaze_bp.bullseye_blaze_bp_C",
     "max": 4,
     "game": ""
   },
@@ -271,7 +271,7 @@
         "w": 1.0
       }
     ],
-    "behemoth": "",
+    "behemoth": "/Game/Monsters/lerawr/lerawr_alpha_bp.lerawr_alpha_bp_C",
     "max": 4,
     "game": ""
   },
@@ -367,7 +367,7 @@
         "w": 1.0
       }
     ],
-    "behemoth": "",
+    "behemoth": "/Game/Monsters/sq/bullseye/bullseye_blaze_bp.bullseye_blaze_bp_C",
     "max": 4,
     "game": ""
   },
