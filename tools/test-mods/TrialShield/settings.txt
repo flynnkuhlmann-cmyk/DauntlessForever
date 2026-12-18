@@ -1,8 +1,6 @@
 # TrialShield settings. Change the number, save, and the next trial uses it (no restart needed).
 #
-# How much Frostwulf shield to start a trial with:
-#   250 = 2 geysers   (with Skarn lantern + Conservation: 1350)
-#   375 = 3 geysers   (1475)
-#   500 = 4 geysers   (1600)
-#   600 = full        (1700)
-frostwulf = 600
+# Shield at the start of a trial (Skarn lantern + Conservation cell + Frostwulf):
+#   1350, 1475, 1600 or 1700
+# (Bastion adds its own 500 on top when you wear it.)
+start_shield = 1700

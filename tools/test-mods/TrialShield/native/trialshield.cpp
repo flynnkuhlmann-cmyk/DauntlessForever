@@ -78,27 +78,34 @@ static void flush_report() {
     fwrite(g_out, 1, g_outN, f); fclose(f);
 }
 
-// ---------------------------------------------------------------- settings.txt (v15)
+// ---------------------------------------------------------------- settings.txt (v15, v16)
 // One setting, read at every grant from settings.txt next to this DLL:
-//   frostwulf = 250 | 375 | 500 | 600    how much Frostwulf shield to start with (2, 3, 4 geysers, or full)
-// The amount is passed as the shield's limit too, so the game caps the start shield at it and the platform
-// rechecks and the fight-start grant never add more. Missing file or other value: 600 (full).
+//   start_shield = 1350 | 1475 | 1600 | 1700
+// the start shield of Skarn lantern + Conservation cell (600 + 500) + Frostwulf, so it sets the Frostwulf part:
+// 250, 375, 500 or 600 (2, 3, 4 geysers, or full). The Frostwulf amount is passed as the shield's limit too, so
+// the game caps it there and the platform rechecks and the fight-start grant never add more.
+// v15's "frostwulf = 250/375/500/600" is still understood. Missing file or other value: 1700 (full).
 static float frostwulf_setting(char* note, int n) {
     char path[MAX_PATH]; DWORD len = GetModuleFileNameA(g_self, path, MAX_PATH);
-    snprintf(note, n, "no settings.txt, full");
+    snprintf(note, n, "no settings.txt, 1700");
     if (!len || len >= MAX_PATH) return 600.f;
     char* slash = strrchr(path, '\\'); if (!slash) return 600.f; slash[1] = 0;
     char file[MAX_PATH + 40]; snprintf(file, sizeof(file), "%ssettings.txt", path);
     FILE* f = fopen(file, "rb"); if (!f) return 600.f;
     float v = 600.f; char line[256];
-    snprintf(note, n, "settings.txt has no frostwulf line, full");
+    snprintf(note, n, "settings.txt has no start_shield line, 1700");
     while (fgets(line, sizeof(line), f)) {
         char* p = line; while (*p == ' ' || *p == '\t') p++;
-        if (*p == '#' || _strnicmp(p, "frostwulf", 9)) continue;
-        p += 9; while (*p == ' ' || *p == '\t' || *p == '=' || *p == ':') p++;
+        if (*p == '#') continue;
+        int total = 0;
+        if (!_strnicmp(p, "start_shield", 12)) p += 12, total = 1;
+        else if (!_strnicmp(p, "frostwulf", 9)) p += 9;
+        else continue;
+        while (*p == ' ' || *p == '\t' || *p == '=' || *p == ':') p++;
         int x = atoi(p);
-        if (x == 250 || x == 375 || x == 500 || x == 600) { v = (float)x; snprintf(note, n, "settings.txt"); }
-        else snprintf(note, n, "settings.txt value %d not 250/375/500/600, full", x);
+        if (total) x -= 1100;                           // 1350 -> 250 ... 1700 -> 600
+        if (x == 250 || x == 375 || x == 500 || x == 600) { v = (float)x; snprintf(note, n, "settings.txt: %d", x + 1100); }
+        else snprintf(note, n, "settings.txt value not 1350/1475/1600/1700, using 1700");
         break;
     }
     fclose(f);
@@ -331,6 +338,15 @@ static float cached_of(void* comp) {        // CachedShieldValue, found by name 
 static void grant_all() {
     g_outN = 0; g_out[0] = 0;
     if (!g_base) g_base = (uintptr_t)GetModuleHandleW(NULL);
+    // v16: the addresses above only fit the Dauntless 1.14.7 exe (121407264 bytes): on any other exe, do nothing
+    static int exeOk = -1;
+    if (exeOk < 0) {
+        wchar_t exe[MAX_PATH]; WIN32_FILE_ATTRIBUTE_DATA fa;
+        DWORD n = GetModuleFileNameW(NULL, exe, MAX_PATH);
+        exeOk = (n && n < MAX_PATH && GetFileAttributesExW(exe, GetFileExInfoStandard, &fa) &&
+                 fa.nFileSizeHigh == 0 && fa.nFileSizeLow == 121407264u) ? 1 : 0;
+    }
+    if (!exeOk) { out("not the Dauntless 1.14.7 exe this was made for (size differs): nothing given"); return; }
     Found f; memset(&f, 0, sizeof(f));
     int num = for_each_object(scan_one, &f);
     out("objects scanned: %d, AddShield %s, string library %s, player shield components: %d",
@@ -368,7 +384,7 @@ static void grant_all() {
     }
 
     char frostNote[96]; float frost = frostwulf_setting(frostNote, sizeof(frostNote));
-    out("Frostwulf start shield: %.0f (%s)", frost, frostNote);
+    out("start shield setting: %s (Frostwulf part %.0f)", frostNote, frost);
     for (int c = 0; c < f.nComps; c++) {
         void* comp = f.comps[c];
         float before = cached_of(comp);

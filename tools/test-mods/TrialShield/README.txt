@@ -7,9 +7,13 @@ is topped up again when the fight starts:
 Gear you do not wear gives nothing. Each source stays at its normal limit: using the lantern, cell or weapon on the
 platform gives no extra shield. All four worn: 2200. No keys to press.
 
-FROSTWULF AMOUNT
-  settings.txt (next to trialshield.dll) sets how much Frostwulf shield you start with: 250, 375, 500 or 600.
-  With Skarn lantern and Conservation cell that makes 1350, 1475, 1600 or 1700. Read at every trial.
+START SHIELD
+  settings.txt (next to trialshield.dll): start_shield = 1350, 1475, 1600 or 1700 (Skarn lantern + Conservation
+  cell + 2, 3, 4 or all Frostwulf geysers). Bastion adds its own 500 on top. Read at every trial.
+
+PORTABLE
+  The TrialShield folder works wherever the ue4ss\Mods folder is (it finds its own files). It needs the 1.14.7
+  game from the launcher with UE4SS, and does nothing on any other game exe.
 
 INSTALL
   1. Launcher, 1.14.7, Mods page: Modded mode On, and "Also run mods on my servers" On.
