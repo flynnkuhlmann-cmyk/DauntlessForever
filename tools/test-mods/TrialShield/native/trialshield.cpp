@@ -57,7 +57,7 @@ static bool readable(uintptr_t p, size_t n) {
 }
 
 // ---------------------------------------------------------------- report file
-static char g_out[16384];
+static char g_out[65536];
 static int g_outN = 0;
 static void out(const char* fmt, ...) {
     if (g_outN >= (int)sizeof(g_out) - 300) return;
@@ -294,48 +294,44 @@ static float cached_of(void* comp) {        // CachedShieldValue, found by name 
     return off > 0 ? at<float>((uintptr_t)comp + off) : -1.f;
 }
 
-// ---------------------------------------------------------------- v8 test: what shows that Bastion or Revenant is worn
-// Lists every live object whose name or class name contains "bastion" or "revenant" (one line per class, with an
-// example object and the two objects that own it), so the next version can tell which one the player has equipped.
-struct Survey { int n; int total; wchar_t cls[48][96]; int count[48]; char line[48][400]; };
-static bool has_word(const wchar_t* w) {
-    wchar_t low[256]; int k = 0; for (; w[k] && k < 255; k++) low[k] = (wchar_t)towlower(w[k]); low[k] = 0;
-    return wcsstr(low, L"bastion") || wcsstr(low, L"revenant");
-}
-static void outer_text(void* o, char* buf, int n) {
-    buf[0] = 0; int k = 0;
-    for (int d = 0; d < 3 && o; d++) {
-        void* outer = at<void*>((uintptr_t)o + A::Object_Outer); if (!outer) break;
-        wchar_t on[96], oc[96]; char a[96], b[96];
-        fname_text((void*)((uintptr_t)outer + A::Object_Name), on, 96); narrow(on, a, 96);
-        void* ocl = at<void*>((uintptr_t)outer + A::Object_Class);
-        if (ocl) { fname_text((void*)((uintptr_t)ocl + A::Object_Name), oc, 96); narrow(oc, b, 96); } else strcpy(b, "?");
-        k += snprintf(buf + k, n - k, " < %s (%s)", a, b);
-        if (k >= n - 1) break;
-        o = outer;
-    }
+// ---------------------------------------------------------------- v10 test: what shows which gear is worn
+// Lists, one line per class, every live object that belongs to a player (its outer chain or, for an actor in the
+// level, its Owner chain leads to the player character, state or controller), plus actors in the level whose class
+// names a shield source or omnicell. Compared between a run with the shield gear and one without, it shows what
+// to look for to give each source only when its gear is worn.
+struct Survey { int n; int total; void* cls[160]; int count[160]; char line[160][260]; };
+static bool source_word(void* cls) {
+    wchar_t w[256]; fname_text((void*)((uintptr_t)cls + A::Object_Name), w, 256); lower(w);
+    static const wchar_t* words[] = { L"skarn", L"lantern", L"conserv", L"frost", L"wolf", L"bastion", L"revenant", L"shield", L"omnicell" };
+    for (const wchar_t* x : words) if (wcsstr(w, x)) return true;
+    return false;
 }
 static void survey_one(void* o, void* ctx) {
     Survey* sv = (Survey*)ctx;
     void* cls = at<void*>((uintptr_t)o + A::Object_Class); if (!cls) return;
-    wchar_t on[256], cn[96];
-    fname_text((void*)((uintptr_t)o + A::Object_Name), on, 256);
-    fname_text((void*)((uintptr_t)cls + A::Object_Name), cn, 96);
-    if (!has_word(on) && !has_word(cn)) return;
-    if (!wcsncmp(on, L"Default__", 9)) return;
+    uint8_t fl = class_flags(cls);
+    if (fl & C_LEVEL) return;
+    bool mine = belongs_to_player(o);
+    bool levelActor = actor_owner(o) != 0 || (at<void*>((uintptr_t)o + A::Object_Outer) &&
+                      (class_flags(at<void*>((uintptr_t)at<void*>((uintptr_t)o + A::Object_Outer) + A::Object_Class)) & C_LEVEL));
+    if (!mine && !(levelActor && source_word(cls))) return;
+    if (name_starts(o, L"Default__")) return;
     sv->total++;
-    for (int i = 0; i < sv->n; i++) if (!wcscmp(sv->cls[i], cn)) { sv->count[i]++; return; }
-    if (sv->n >= 48) return;
+    for (int i = 0; i < sv->n; i++) if (sv->cls[i] == cls) { sv->count[i]++; return; }
+    if (sv->n >= 160) return;
     int i = sv->n++;
-    wcsncpy(sv->cls[i], cn, 95); sv->cls[i][95] = 0; sv->count[i] = 1;
-    char a[256], b[96], ow[300];
-    narrow(on, a, 256); narrow(cn, b, 96); outer_text(o, ow, 300);
-    snprintf(sv->line[i], 400, "%s : %s%s", b, a, ow);
+    sv->cls[i] = cls; sv->count[i] = 1;
+    wchar_t w[128]; char cn[128], on[128], ow[128] = "";
+    fname_text((void*)((uintptr_t)cls + A::Object_Name), w, 128); narrow(w, cn, 128);
+    void* outer = at<void*>((uintptr_t)o + A::Object_Outer);
+    if (outer) { fname_text((void*)((uintptr_t)outer + A::Object_Name), w, 128); narrow(w, on, 128); } else strcpy(on, "-");
+    if (void* x = actor_owner(o)) { fname_text((void*)((uintptr_t)x + A::Object_Name), w, 128); narrow(w, ow, 128); }
+    snprintf(sv->line[i], 260, "%s%s in %s%s%s", mine ? "" : "(not the player's) ", cn, on, ow[0] ? " owner " : "", ow);
 }
 static void survey() {
     static Survey sv; memset(&sv, 0, sizeof(sv));
     for_each_object(survey_one, &sv);
-    out("worn-mod check: %d object(s) named bastion/revenant, %d kind(s)%s", sv.total, sv.n, sv.n >= 48 ? " (list cut at 48)" : "");
+    out("gear check: %d object(s) of the player, %d kind(s)%s", sv.total, sv.n, sv.n >= 160 ? " (list cut at 160)" : "");
     for (int i = 0; i < sv.n; i++) out("  x%d  %s", sv.count[i], sv.line[i]);
 }
 
@@ -437,7 +433,7 @@ extern "C" __declspec(dllexport) int ts_grant(void* L) {
     if (__builtin_setjmp(g_jmp) == 0) {
         g_guardThread = GetCurrentThreadId();
         grant_all();
-        survey();               // v8 test
+        survey();               // v10 test
         g_guardThread = 0;
     } else {
         uintptr_t b = g_base ? g_base : (uintptr_t)GetModuleHandleW(NULL);
