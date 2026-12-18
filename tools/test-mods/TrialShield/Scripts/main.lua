@@ -1,10 +1,12 @@
 -- TrialShield (Dauntless 1.14.7, UE4SS Lua mod + trialshield.dll) - TEST BUILD
 --
--- In a trial, every player gets the full shield of these three sources on the start platform, and it is topped up
+-- In a trial, every player gets the full shield of these four sources on the start platform, and it is topped up
 -- once more when the fight starts, without using anything:
 --   Skarn's Defiance (lantern)   600   (the game: +30 per tick, priority 10, 25 s, at most 600)
 --   Frostwulf weapon unique      600   (the game: +125 per geyser, priority 50, 25 s, at most 600)
 --   Conservation cell            500   (the game: +40 per tick, priority 50, 60 s, at most 500)
+--   Bastion                      500   (the game: +25 per proc, priority 50, 25 s, at most 500; v7, Dec 18)
+-- Bastion's +15% makes every gain bigger but does not raise any limit (ShieldWatch v11 log, Dec 18).
 --
 -- How (v6). The shield is given by the game's own shieldable_bpc_C:AddShield, called exactly as the game's
 -- abilities call it (ShieldWatch v10 logs, Dec 17), with the source's tag and its limit as the amount. The game
@@ -18,7 +20,7 @@
 -- Runs in the game and in the server copy (the server decides shields, the game shows them). It does nothing until
 -- a trial's state changes. No hotkeys.
 
-local VERSION = "TrialShield v6"
+local VERSION = "TrialShield v7"
 
 local GRANT_STATES = { [2] = true, [3] = true }   -- 2 = control on the start platform, 3 = the fight starts
 local END_STATES = { [4] = true, [5] = true }

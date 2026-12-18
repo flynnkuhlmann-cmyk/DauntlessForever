@@ -186,12 +186,14 @@ static bool make_name(void* stringLib, const wchar_t* text, FName8* outName) {
 
 // ---------------------------------------------------------------- sources
 struct Source { const char* name; const wchar_t* tag; float priority, duration, max; };
-static const Source kSources[3] = {
+static const int kN = 4;
+static const Source kSources[kN] = {
     { "Skarn lantern",     L"Shield.Source.SkarnLantern",     10.f, 25.f, 600.f },
     { "Frostwulf unique",  L"Shield.Source.FrostwolfWeapons", 50.f, 25.f, 600.f },
     { "Conservation cell", L"Shield.Source.ConservationCell", 50.f, 60.f, 500.f },
+    { "Bastion",           L"Shield.Source.Bastion",          50.f, 25.f, 500.f },   // ShieldWatch v11b, Dec 18
 };
-static FName8 g_tags[3][1];          // GameplayTags of each source's container
+static FName8 g_tags[kN][1];          // GameplayTags of each source's container
 static FName8 g_parents[2];          // ParentTags: Shield.Source, Shield
 static bool g_namesOk = false;
 static FnInfo g_add; static bool g_addOk = false;
@@ -232,7 +234,7 @@ static void grant_all() {
     }
     if (!g_namesOk) {
         bool ok = true;
-        for (int i = 0; i < 3; i++) ok = make_name(g_stringLib, kSources[i].tag, &g_tags[i][0]) && ok;
+        for (int i = 0; i < kN; i++) ok = make_name(g_stringLib, kSources[i].tag, &g_tags[i][0]) && ok;
         ok = make_name(g_stringLib, L"Shield.Source", &g_parents[0]) && ok;
         ok = make_name(g_stringLib, L"Shield", &g_parents[1]) && ok;
         if (!ok) { out("tag names could not be made: nothing given"); return; }
@@ -242,7 +244,7 @@ static void grant_all() {
     for (int c = 0; c < f.nComps; c++) {
         void* comp = f.comps[c];
         float before = cached_of(comp);
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < kN; i++) {
             const Source& s = kSources[i];
             alignas(16) uint8_t parms[0x400]; memset(parms, 0, sizeof(parms));
             TagContainer tc;
@@ -260,7 +262,7 @@ static void grant_all() {
         float after = cached_of(comp);
         wchar_t on[128]; fname_text((void*)((uintptr_t)at<void*>((uintptr_t)comp + A::Object_Outer) + A::Object_Name), on, 128);
         char o8[128]; narrow(on, o8, 128);
-        out("%s: AddShield called for Skarn lantern, Frostwulf unique, Conservation cell; shield %.0f -> %.0f", o8, before, after);
+        out("%s: AddShield called for Skarn lantern, Frostwulf unique, Conservation cell, Bastion; shield %.0f -> %.0f", o8, before, after);
     }
 }
 
