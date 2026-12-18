@@ -6,10 +6,7 @@ const clone=x=>JSON.parse(JSON.stringify(x));
 const fail=(status,message)=>{const e=Error(message);e.status=status;throw e;};
 const ok=payload=>({status:200,json:{code:null,message:'OK',payload},note:'modes1147: native season / saved progress'});
 function unpack(n){if(!Number.isSafeInteger(n)||n<=PACK||n>PACK+MAX_LEVEL)fail(400,'Invalid 1.14.7 Gauntlet season/level');return n-PACK;}
-// DF-TRIAL-AI-TEST-1147: an entry's optional "huntId" is sent as the HuntID instead of its own key. Test only:
-// Trial 001 (Embermane) sends the older 181-week Trial row (Arena_MatchmakerHunt_<Hard|Elite>_004, the row Mystic
-// Paradox launches) to see whether that row's settings bring back his opening interrupt.
-function huntUrl(id){const h=hunts[id];if(!h)return'';const m=h.maps[0];return m.map+'?MaxPlayers='+h.max+(h.behemoth?'?MonsterClass='+h.behemoth:'')+(m.tod?'?TODClass='+m.tod:'')+'?HuntID='+(h.huntId||id)+(h.game?'?game='+h.game:'');}
+function huntUrl(id){const h=hunts[id];if(!h)return'';const m=h.maps[0];return m.map+'?MaxPlayers='+h.max+(h.behemoth?'?MonsterClass='+h.behemoth:'')+(m.tod?'?TODClass='+m.tod:'')+'?HuntID='+id+(h.game?'?game='+h.game:'');}
 // DF-TRIAL-BOSS-1147: 1..22 from the Game Rule (game-rules1147 sets DF_TRIAL_BOSS); 0 = this week's boss
 function trialPick(){
  if(process.env.DF_VER==='forever'||/[\\/]versions[\\/]forever[\\/]/i.test(__dirname))return 0;
