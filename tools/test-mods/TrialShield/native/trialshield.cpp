@@ -158,9 +158,10 @@ struct Found {
     void* comps[16]; int nComps;      // live player shield components
     Worn worn[16]; int nWorn;         // per player character: which gear marks were seen
     int anyPlayer;                    // marks owned by a player state or controller (not tied to one character)
+    void* seen[16]; int nSeen;        // v12: every lantern, omnicell role and cell effect of a player (for the log)
 };
 
-enum { C_PLAYER = 4, C_SKIP = 8, C_LEVEL = 16, C_CHARACTER = 32, C_KNOWN = 128 };
+enum { C_PLAYER = 4, C_SKIP = 8, C_LEVEL = 16, C_CHARACTER = 32, C_GEARISH = 64, C_KNOWN = 128 };
 static const uintptr_t Actor_Owner = 0xE0;   // AActor::Owner (UE4SS member offsets, Dec 18 log)
 static const int kCache = 1 << 16;
 static void* g_cacheKey[kCache]; static uint16_t g_cacheVal[kCache];
@@ -176,6 +177,8 @@ static uint16_t class_flags(void* cls) {   // low byte: C_*, high byte: G_* gear
             if (wcsstr(w, L"playerstate") || wcsstr(w, L"playercontroller")) v |= C_PLAYER;
             if (!wcscmp(w, L"level")) v |= C_LEVEL;
             if (!wcsncmp(w, L"lantern_rock", 12)) v |= G_SKARN << 8;
+            if (!wcsncmp(w, L"lantern_", 8) || wcsstr(w, L"player_role_bp") || !wcsncmp(w, L"ce_", 3) ||
+                wcsstr(w, L"frostwolf") || wcsstr(w, L"conservation")) v |= C_GEARISH;
             if (wcsstr(w, L"ce_weapons_frostwolf")) v |= G_FROST << 8;
             if (wcsstr(w, L"ce_conservation")) v |= G_CONS << 8;
             if (wcsstr(w, L"bastion_player_role")) v |= G_BASTION << 8;
@@ -215,10 +218,13 @@ static void* player_of(void* o) {
     return 0;
 }
 static void check_gear(void* o, void* cls, Found* f) {
-    int g = class_flags(cls) >> 8;
-    if (!g || name_starts(o, L"Default__")) return;
+    uint16_t fl = class_flags(cls);
+    int g = fl >> 8;
+    if (!(fl & C_GEARISH) || name_starts(o, L"Default__")) return;
     void* pl = player_of(o);
     if (!pl) return;
+    if (f->nSeen < 16) f->seen[f->nSeen++] = o;
+    if (!g) return;
     if (pl == (void*)1) { f->anyPlayer |= g; return; }
     for (int i = 0; i < f->nWorn; i++) if (f->worn[i].player == pl) { f->worn[i].gear |= g; return; }
     if (f->nWorn < 16) { f->worn[f->nWorn].player = pl; f->worn[f->nWorn].gear = g; f->nWorn++; }
@@ -302,6 +308,16 @@ static void grant_all() {
     int num = for_each_object(scan_one, &f);
     out("objects scanned: %d, AddShield %s, string library %s, player shield components: %d",
         num, g_addShieldFn ? "found" : "NOT found", g_stringLib ? "found" : "NOT found", f.nComps);
+    {
+        char line[1200]; int k = snprintf(line, sizeof(line), "gear seen:");
+        for (int i = 0; i < f.nSeen && k < 1100; i++) {
+            wchar_t w[96]; char a[96];
+            fname_text((void*)((uintptr_t)at<void*>((uintptr_t)f.seen[i] + A::Object_Class) + A::Object_Name), w, 96); narrow(w, a, 96);
+            k += snprintf(line + k, sizeof(line) - k, " %s", a);
+        }
+        if (!f.nSeen) snprintf(line + k, sizeof(line) - k, " none");
+        out("%s", line);
+    }
     if (!g_addShieldFn || !g_stringLib) return;
 
     if (!g_addOk) {

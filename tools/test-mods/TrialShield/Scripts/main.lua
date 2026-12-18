@@ -22,7 +22,7 @@
 -- Runs in the game and in the server copy (the server decides shields, the game shows them). It does nothing until
 -- a trial's state changes. No hotkeys.
 
-local VERSION = "TrialShield v11"
+local VERSION = "TrialShield v12"
 
 local GRANT_STATES = { [2] = true, [3] = true }   -- 2 = control on the start platform, 3 = the fight starts
 local END_STATES = { [4] = true, [5] = true }
@@ -105,22 +105,32 @@ local function NumbersOf(args)
     return nums
 end
 
--- v11: the Conservation cell's and the Frostwulf weapon's effects are made a moment after control on the platform
--- (v10 gear check, Dec 18), so the platform grant is repeated 3 s and 8 s later, while the trial is still on the
--- platform. The wait runs in UE4SS's timer; the grant itself is handed to the game thread (ExecuteInGameThread), as
--- the helper must only run there. A repeat gives nothing that is already full.
-local Platform = nil   -- the state-change count of the current platform phase, nil once the fight starts
-function RecheckOnPlatform(id)
-    for _, ms in ipairs({ 3000, 8000 }) do
-        pcall(ExecuteWithDelay, ms, function()
-            if Platform ~= id then return end
-            pcall(ExecuteInGameThread, function()
-                if Platform ~= id then return end
-                local okG, errG = pcall(GrantAll, string.format("platform recheck after %d s", ms // 1000))
-                if not okG then Log("grant FAILED: %s", ErrText(errG)) end
-            end)
-        end)
-    end
+-- v11/v12: the Conservation cell's and the Frostwulf weapon's effects are made a moment after control on the
+-- platform (v10 gear check, Dec 18), so the platform grant is repeated 3 s and 8 s later, while the trial is still
+-- on the platform. v11 timed that with ExecuteWithDelay: its callback runs on UE4SS's own thread, at the same time
+-- as the game thread's Lua, and the game stopped right then (Dec 18 log ends 1 s after the platform grant). v12
+-- times it from the player character's tick, which runs on the game thread; this mod runs no Lua on UE4SS's
+-- thread once a trial has started.
+local Platform = nil        -- os.time() when the platform phase began, nil once the fight starts
+local Rechecks = { 3, 8 }   -- seconds after the platform grant
+local NextRecheck = 1
+local TICK = "/Game/Blueprints/BP_PlayerCharacter.BP_PlayerCharacter_C:ReceiveTick"
+local TickHooked = false
+local function OnTick()
+    if not Platform then return end
+    local at = Rechecks[NextRecheck]
+    if not at or os.time() - Platform < at then return end
+    NextRecheck = NextRecheck + 1
+    local okG, errG = pcall(GrantAll, string.format("platform recheck after %d s", at))
+    if not okG then Log("grant FAILED: %s", ErrText(errG)) end
+end
+local function StartRechecks()
+    Platform, NextRecheck = os.time(), 1
+    if TickHooked then return end
+    -- registered here, from the trial hook (game thread), the first time a platform is reached
+    local ok, err = pcall(function() RegisterHook(TICK, function() pcall(OnTick) end) end)
+    TickHooked = ok
+    if not ok then Log("platform rechecks off: player tick not hookable (%s)", ErrText(err)) end
 end
 
 local HOOK = "/Script/Archon.ArenaGameStateComponent:MulticastArenaStateChanged"
@@ -146,12 +156,13 @@ LoopAsync(2000, function()
                 for i, v in ipairs(nums) do txt[i] = tostring(v) end
                 if #nums == 0 then grant = Changes <= 3 end   -- states not readable: the first changes are platform and fight start
                 Log("trial state change %d (%s): %s", Changes, Role, #txt > 0 and table.concat(txt, ", ") or "state not readable")
-                Platform = (nums[#nums] == 2) and Changes or nil
+                local onPlatform = (nums[#nums] == 2)
+                if not onPlatform then Platform = nil end
                 if grant and not ended then
                     local okG, errG = pcall(GrantAll, #txt > 0 and ("trial state " .. table.concat(txt, " -> ")) or ("trial state change " .. Changes))
                     if not okG then Log("grant FAILED: %s", ErrText(errG)) end
                 end
-                if Platform then RecheckOnPlatform(Platform) end
+                if onPlatform and not ended then StartRechecks() end
             end)
         end)
     end)
