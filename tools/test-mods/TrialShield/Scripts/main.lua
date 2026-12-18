@@ -6,8 +6,9 @@
 --   Frostwulf weapon unique      600   (the game: +125 per geyser, priority 50, 25 s, at most 600)
 --   Conservation cell            500   (the game: +40 per tick, priority 50, 60 s, at most 500)
 --   Bastion                      500   (the game: +25 per proc, priority 50, 25 s, at most 500; v7, Dec 18)
---                                      only when the Bastion omnicell is equipped (v8: the helper looks for live
---                                      Bastion objects of the player; Revenant and others give no shield)
+--                                      only when the Bastion omnicell is equipped (v9: the helper looks for live
+--                                      Bastion objects of the player, on the platform its Bastion role
+--                                      actor; Revenant and others give no shield)
 -- Bastion's +15% makes every gain bigger but does not raise any limit (ShieldWatch v11 log, Dec 18).
 --
 -- How (v6). The shield is given by the game's own shieldable_bpc_C:AddShield, called exactly as the game's
@@ -22,7 +23,7 @@
 -- Runs in the game and in the server copy (the server decides shields, the game shows them). It does nothing until
 -- a trial's state changes. No hotkeys.
 
-local VERSION = "TrialShield v8"
+local VERSION = "TrialShield v9"
 
 local GRANT_STATES = { [2] = true, [3] = true }   -- 2 = control on the start platform, 3 = the fight starts
 local END_STATES = { [4] = true, [5] = true }

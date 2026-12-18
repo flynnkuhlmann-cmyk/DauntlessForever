@@ -153,11 +153,12 @@ struct Found {
     bool bastion;
 };
 
-// ---------------------------------------------------------------- which omnicell (v8)
+// ---------------------------------------------------------------- which omnicell (v8, v9)
 // The omnicell is not read from the loadout (its layout is unknown); instead the scan looks for live objects whose
 // class name says Bastion or Revenant (the omnicell's abilities and passives, made when it is equipped) and that
 // belong to a player character or player state. Class names are checked once per class (cached by pointer).
-enum { C_BASTION = 1, C_REVENANT = 2, C_PLAYER = 4, C_SKIP = 8, C_KNOWN = 128 };
+enum { C_BASTION = 1, C_REVENANT = 2, C_PLAYER = 4, C_SKIP = 8, C_LEVEL = 16, C_ROLE = 32, C_KNOWN = 128 };
+static const uintptr_t Actor_Owner = 0xE0;   // AActor::Owner (UE4SS member offsets, Dec 18 log)
 static const int kCache = 1 << 16;
 static void* g_cacheKey[kCache]; static uint8_t g_cacheVal[kCache];
 static void lower(wchar_t* w) { for (; *w; w++) if (*w >= L'A' && *w <= L'Z') *w += 32; }
@@ -170,7 +171,9 @@ static uint8_t class_flags(void* cls) {
             uint8_t v = C_KNOWN;
             if (wcsstr(w, L"bastion")) v |= C_BASTION;
             if (wcsstr(w, L"revenant")) v |= C_REVENANT;
-            if (wcsstr(w, L"playercharacter") || wcsstr(w, L"playerstate")) v |= C_PLAYER;
+            if (wcsstr(w, L"playercharacter") || wcsstr(w, L"playerstate") || wcsstr(w, L"playercontroller")) v |= C_PLAYER;
+            if (!wcscmp(w, L"level")) v |= C_LEVEL;
+            if (wcsstr(w, L"player_role_bp")) v |= C_ROLE;   // v9: the omnicell's role actor (bastion_player_role_bp_C)
             if (wcsstr(w, L"widget") || wcsstr(w, L"_ui") || wcsstr(w, L"ui_") || wcsstr(w, L"icon") || wcsstr(w, L"texture") ||
                 wcsstr(w, L"material") || wcsstr(w, L"sound") || wcsstr(w, L"niagara") || wcsstr(w, L"particle") ||
                 !wcscmp(w, L"class") || wcsstr(w, L"generatedclass") || wcscmp(w, L"function") == 0 || wcsstr(w, L"property"))
@@ -180,7 +183,7 @@ static uint8_t class_flags(void* cls) {
     }
     return C_KNOWN | C_SKIP;                       // table crowded here: treat as uninteresting
 }
-static bool belongs_to_player(void* o) {
+static bool outer_is_player(void* o) {
     void* x = at<void*>((uintptr_t)o + A::Object_Outer);
     for (int d = 0; x && d < 10; d++, x = at<void*>((uintptr_t)x + A::Object_Outer)) {
         void* c = at<void*>((uintptr_t)x + A::Object_Class);
@@ -188,11 +191,39 @@ static bool belongs_to_player(void* o) {
     }
     return false;
 }
+// v9: an actor placed in the level (outer = Level) belongs to whoever its Owner chain leads to. The Bastion role
+// actor (bastion_player_role_bp_C) is such an actor and is the only Bastion object there is on the start platform
+// (Dec 18 log); the player's Bastion ability only appears when the fight starts.
+static void* actor_owner(void* o) {
+    void* outer = at<void*>((uintptr_t)o + A::Object_Outer);
+    void* oc = outer ? at<void*>((uintptr_t)outer + A::Object_Class) : 0;
+    if (!oc || !(class_flags(oc) & C_LEVEL)) return 0;
+    void* ow = at<void*>((uintptr_t)o + Actor_Owner);
+    return readable((uintptr_t)ow, 0x28) ? ow : 0;
+}
+static bool owned_by_player(void* o) {
+    void* x = actor_owner(o);
+    for (int d = 0; x && d < 4; d++) {
+        void* c = at<void*>((uintptr_t)x + A::Object_Class);
+        if (!readable((uintptr_t)c, 0x28)) return false;
+        if (class_flags(c) & C_PLAYER) return true;
+        void* nx = at<void*>((uintptr_t)x + Actor_Owner);
+        if (!readable((uintptr_t)nx, 0x28)) return false;
+        x = nx;
+    }
+    return false;
+}
+static bool belongs_to_player(void* o) { return outer_is_player(o) || owned_by_player(o); }
 static void check_cell(void* o, void* cls, Found* f) {
     uint8_t fl = class_flags(cls);
     if (!(fl & (C_BASTION | C_REVENANT)) || (fl & C_SKIP)) return;
     if (name_starts(o, L"Default__")) return;
-    if (!belongs_to_player(o)) { if (f->nOther < 12) f->other[f->nOther++] = o; return; }
+    if (!belongs_to_player(o)) {
+        // a role actor with no readable owner still counts (solo: it is yours); listed so the log shows it
+        if ((fl & C_ROLE) && !actor_owner(o) && (fl & C_BASTION)) f->bastion = true;
+        if (f->nOther < 12) f->other[f->nOther++] = o;
+        return;
+    }
     if (fl & C_BASTION) f->bastion = true;
     if (f->nCell < 24) f->cell[f->nCell++] = o;
 }
@@ -319,9 +350,13 @@ static void grant_all() {
         void* ob = i < f.nCell ? f.cell[i] : f.other[i - f.nCell];
         char line[600]; int k = 0; wchar_t w[128]; char a[128];
         fname_text((void*)((uintptr_t)ob + A::Object_Name), w, 128); narrow(w, a, 128);
-        k += snprintf(line + k, sizeof(line) - k, "omnicell object%s: %s (", i < f.nCell ? "" : " (not the player's, not used)", a);
+        k += snprintf(line + k, sizeof(line) - k, "omnicell object%s: %s (", i < f.nCell ? "" : " (not found to be the player's)", a);
         fname_text((void*)((uintptr_t)at<void*>((uintptr_t)ob + A::Object_Class) + A::Object_Name), w, 128); narrow(w, a, 128);
         k += snprintf(line + k, sizeof(line) - k, "%s)", a);
+        if (void* ow = actor_owner(ob)) {
+            fname_text((void*)((uintptr_t)ow + A::Object_Name), w, 128); narrow(w, a, 128);
+            k += snprintf(line + k, sizeof(line) - k, " owner %s", a);
+        }
         void* x = at<void*>((uintptr_t)ob + A::Object_Outer);
         for (int d = 0; x && d < 4 && k < 500; d++, x = at<void*>((uintptr_t)x + A::Object_Outer)) {
             fname_text((void*)((uintptr_t)x + A::Object_Name), w, 128); narrow(w, a, 128);
