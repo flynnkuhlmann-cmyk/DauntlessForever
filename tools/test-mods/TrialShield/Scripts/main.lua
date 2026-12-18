@@ -6,6 +6,8 @@
 --   Frostwulf weapon unique      600   (the game: +125 per geyser, priority 50, 25 s, at most 600)
 --   Conservation cell            500   (the game: +40 per tick, priority 50, 60 s, at most 500)
 --   Bastion                      500   (the game: +25 per proc, priority 50, 25 s, at most 500; v7, Dec 18)
+--                                      only when the Bastion omnicell is equipped (v8: the helper looks for live
+--                                      Bastion objects of the player; Revenant and others give no shield)
 -- Bastion's +15% makes every gain bigger but does not raise any limit (ShieldWatch v11 log, Dec 18).
 --
 -- How (v6). The shield is given by the game's own shieldable_bpc_C:AddShield, called exactly as the game's

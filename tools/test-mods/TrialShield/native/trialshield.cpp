@@ -146,11 +146,61 @@ static void process_event(void* obj, void* fn, void* parms) {
 }
 
 // ---------------------------------------------------------------- the scan
-struct Found { void* comps[16]; int nComps; };   // live player shield components
+struct Found {
+    void* comps[16]; int nComps;      // live player shield components
+    void* cell[24]; int nCell;        // live objects of a Bastion / Revenant class that belong to a player
+    void* other[12]; int nOther;      // the same, not found to belong to a player (listed in the report, not used)
+    bool bastion;
+};
+
+// ---------------------------------------------------------------- which omnicell (v8)
+// The omnicell is not read from the loadout (its layout is unknown); instead the scan looks for live objects whose
+// class name says Bastion or Revenant (the omnicell's abilities and passives, made when it is equipped) and that
+// belong to a player character or player state. Class names are checked once per class (cached by pointer).
+enum { C_BASTION = 1, C_REVENANT = 2, C_PLAYER = 4, C_SKIP = 8, C_KNOWN = 128 };
+static const int kCache = 1 << 16;
+static void* g_cacheKey[kCache]; static uint8_t g_cacheVal[kCache];
+static void lower(wchar_t* w) { for (; *w; w++) if (*w >= L'A' && *w <= L'Z') *w += 32; }
+static uint8_t class_flags(void* cls) {
+    uintptr_t h = ((uintptr_t)cls >> 4) * 0x9E3779B97F4A7C15ull; int i = (int)(h >> 48) & (kCache - 1);
+    for (int n = 0; n < 64; n++, i = (i + 1) & (kCache - 1)) {
+        if (g_cacheKey[i] == cls) return g_cacheVal[i];
+        if (!g_cacheKey[i]) {
+            wchar_t w[256]; fname_text((void*)((uintptr_t)cls + A::Object_Name), w, 256); lower(w);
+            uint8_t v = C_KNOWN;
+            if (wcsstr(w, L"bastion")) v |= C_BASTION;
+            if (wcsstr(w, L"revenant")) v |= C_REVENANT;
+            if (wcsstr(w, L"playercharacter") || wcsstr(w, L"playerstate")) v |= C_PLAYER;
+            if (wcsstr(w, L"widget") || wcsstr(w, L"_ui") || wcsstr(w, L"ui_") || wcsstr(w, L"icon") || wcsstr(w, L"texture") ||
+                wcsstr(w, L"material") || wcsstr(w, L"sound") || wcsstr(w, L"niagara") || wcsstr(w, L"particle") ||
+                !wcscmp(w, L"class") || wcsstr(w, L"generatedclass") || wcscmp(w, L"function") == 0 || wcsstr(w, L"property"))
+                v |= C_SKIP;
+            g_cacheKey[i] = cls; g_cacheVal[i] = v; return v;
+        }
+    }
+    return C_KNOWN | C_SKIP;                       // table crowded here: treat as uninteresting
+}
+static bool belongs_to_player(void* o) {
+    void* x = at<void*>((uintptr_t)o + A::Object_Outer);
+    for (int d = 0; x && d < 10; d++, x = at<void*>((uintptr_t)x + A::Object_Outer)) {
+        void* c = at<void*>((uintptr_t)x + A::Object_Class);
+        if (c && (class_flags(c) & C_PLAYER)) return true;
+    }
+    return false;
+}
+static void check_cell(void* o, void* cls, Found* f) {
+    uint8_t fl = class_flags(cls);
+    if (!(fl & (C_BASTION | C_REVENANT)) || (fl & C_SKIP)) return;
+    if (name_starts(o, L"Default__")) return;
+    if (!belongs_to_player(o)) { if (f->nOther < 12) f->other[f->nOther++] = o; return; }
+    if (fl & C_BASTION) f->bastion = true;
+    if (f->nCell < 24) f->cell[f->nCell++] = o;
+}
 static void* g_addShieldFn = 0, *g_shieldClass = 0, *g_stringLib = 0;   // these live as long as the game: found once
 static void scan_one(void* o, void* ctx) {
     Found* f = (Found*)ctx;
     void* cls = at<void*>((uintptr_t)o + A::Object_Class); if (!cls) return;
+    check_cell(o, cls, f);
     if (!g_shieldClass || !g_stringLib) {           // first run only: compare names (slow), later runs compare pointers
         if (!g_addShieldFn && name_is(o, L"AddShield")) {
             void* outer = at<void*>((uintptr_t)o + A::Object_Outer);
@@ -186,13 +236,13 @@ static bool make_name(void* stringLib, const wchar_t* text, FName8* outName) {
 }
 
 // ---------------------------------------------------------------- sources
-struct Source { const char* name; const wchar_t* tag; float priority, duration, max; };
+struct Source { const char* name; const wchar_t* tag; float priority, duration, max; bool onlyWithBastion; };
 static const int kN = 4;
 static const Source kSources[kN] = {
     { "Skarn lantern",     L"Shield.Source.SkarnLantern",     10.f, 25.f, 600.f },
     { "Frostwulf unique",  L"Shield.Source.FrostwolfWeapons", 50.f, 25.f, 600.f },
     { "Conservation cell", L"Shield.Source.ConservationCell", 50.f, 60.f, 500.f },
-    { "Bastion",           L"Shield.Source.Bastion",          50.f, 25.f, 500.f },   // ShieldWatch v11b, Dec 18
+    { "Bastion",           L"Shield.Source.Bastion",          50.f, 25.f, 500.f, true },   // ShieldWatch v11b, Dec 18; only with Bastion equipped (v8)
 };
 static FName8 g_tags[kN][1];          // GameplayTags of each source's container
 static FName8 g_parents[2];          // ParentTags: Shield.Source, Shield
@@ -265,6 +315,21 @@ static void grant_all() {
     int num = for_each_object(scan_one, &f);
     out("objects scanned: %d, AddShield %s, string library %s, player shield components: %d",
         num, g_addShieldFn ? "found" : "NOT found", g_stringLib ? "found" : "NOT found", f.nComps);
+    for (int i = 0; i < f.nCell + f.nOther; i++) {
+        void* ob = i < f.nCell ? f.cell[i] : f.other[i - f.nCell];
+        char line[600]; int k = 0; wchar_t w[128]; char a[128];
+        fname_text((void*)((uintptr_t)ob + A::Object_Name), w, 128); narrow(w, a, 128);
+        k += snprintf(line + k, sizeof(line) - k, "omnicell object%s: %s (", i < f.nCell ? "" : " (not the player's, not used)", a);
+        fname_text((void*)((uintptr_t)at<void*>((uintptr_t)ob + A::Object_Class) + A::Object_Name), w, 128); narrow(w, a, 128);
+        k += snprintf(line + k, sizeof(line) - k, "%s)", a);
+        void* x = at<void*>((uintptr_t)ob + A::Object_Outer);
+        for (int d = 0; x && d < 4 && k < 500; d++, x = at<void*>((uintptr_t)x + A::Object_Outer)) {
+            fname_text((void*)((uintptr_t)x + A::Object_Name), w, 128); narrow(w, a, 128);
+            k += snprintf(line + k, sizeof(line) - k, " in %s", a);
+        }
+        out("%s", line);
+    }
+    out("Bastion equipped: %s", f.bastion ? "yes (Bastion's 500 is given too)" : "no (Bastion's 500 is left out)");
     if (!g_addShieldFn || !g_stringLib) return;
 
     if (!g_addOk) {
@@ -292,6 +357,7 @@ static void grant_all() {
         float before = cached_of(comp);
         for (int i = 0; i < kN; i++) {
             const Source& s = kSources[i];
+            if (s.onlyWithBastion && !f.bastion) continue;
             alignas(16) uint8_t parms[0x400]; memset(parms, 0, sizeof(parms));
             TagContainer tc;
             tc.GameplayTags.Data = g_tags[i]; tc.GameplayTags.Num = 1; tc.GameplayTags.Max = 1;
@@ -308,7 +374,7 @@ static void grant_all() {
         float after = cached_of(comp);
         wchar_t on[128]; fname_text((void*)((uintptr_t)at<void*>((uintptr_t)comp + A::Object_Outer) + A::Object_Name), on, 128);
         char o8[128]; narrow(on, o8, 128);
-        out("%s: AddShield called for Skarn lantern, Frostwulf unique, Conservation cell, Bastion; shield %.0f -> %.0f", o8, before, after);
+        out("%s: AddShield called for Skarn lantern, Frostwulf unique, Conservation cell%s; shield %.0f -> %.0f", o8, f.bastion ? ", Bastion" : "", before, after);
     }
 }
 

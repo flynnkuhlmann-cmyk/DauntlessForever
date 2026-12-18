@@ -5,7 +5,7 @@ In a trial you get the full shield of Skarn's Defiance (600), the Frostwulf weap
 Conservation cell (500) and Bastion (500) as soon as you are on the start platform, and it is topped up again when
 the fight starts.
 Each source stays at its normal limit: using the lantern, cell or weapon on the platform gives no extra shield.
-Total at the start: 2200.
+Bastion's 500 only when you have the Bastion omnicell equipped. Total at the start: 2200 with Bastion, 1700 without.
 No keys to press.
 
 INSTALL
