@@ -1,6 +1,6 @@
 -- Dauntless Forever - Dauntless 1.14.7 package
 -- Licence: AGPL-3.0-only. Keep this notice: the licence requires it.
--- ShieldWatch for Dauntless 1.14.7 (UE4SS Lua mod) - version 11 - TEST BUILD, LOG ONLY
+-- ShieldWatch for Dauntless 1.14.7 (UE4SS Lua mod) - version 11b - TEST BUILD, LOG ONLY
 --
 -- Nothing in the game is changed. Writes into UE4SS.log every shield the game gives or adjusts, with its source tag:
 --   SHIELD AddShield ...            what was asked: amount, priority, tags, duration, limit (MaxShields)
@@ -11,7 +11,7 @@
 -- background thread); that thread ran FindFirstOf every 2 s and the per-frame player scan. v11 has neither: it only
 -- tries RegisterHook on the known class path until the class is loaded, the same way TrialShield hooks the trial.
 
-local VERSION = "ShieldWatch v11"
+local VERSION = "ShieldWatch v11b"
 local CLASS = "/Game/_shared/blueprints/components/shieldable_bpc.shieldable_bpc_C"
 local FNS = { "AddShield", "InternalAdjustShield" }
 
@@ -43,7 +43,9 @@ local function ArgText(name, p)
     local v = Get(function() return p:get() end)
     if v == nil then return "nil" end
     if type(v) ~= "userdata" and type(v) ~= "table" then return Num(v) end
-    if name:find("Tags") then return TagsText(v) end
+    -- v11b: the parameter names were not readable in the game (Dec 18 log), so any struct that has a tag list is
+    -- printed as tags
+    if Get(function() return v.GameplayTags:GetArrayNum() end) ~= nil then return TagsText(v) end
     return "(struct)"
 end
 
