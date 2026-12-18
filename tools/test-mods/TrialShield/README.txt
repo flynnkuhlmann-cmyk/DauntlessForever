@@ -1,12 +1,11 @@
 TrialShield (Dauntless 1.14.7, UE4SS Lua mod + trialshield.dll) - TEST BUILD
 ============================================================================
 
-In a trial you get the full shield of Skarn's Defiance (600), the Frostwulf weapon unique (600), the
-Conservation cell (500) and Bastion (500) as soon as you are on the start platform, and it is topped up again when
-the fight starts.
-Each source stays at its normal limit: using the lantern, cell or weapon on the platform gives no extra shield.
-Bastion's 500 only when you have the Bastion omnicell equipped. Total at the start: 2200 with Bastion, 1700 without.
-No keys to press.
+In a trial you get the full shield of each shield source you wear, as soon as you are on the start platform, and it
+is topped up again when the fight starts:
+  Skarn's Defiance (lantern) 600, Frostwulf weapon unique 600, Conservation cell 500, Bastion omnicell 500.
+Gear you do not wear gives nothing. Each source stays at its normal limit: using the lantern, cell or weapon on the
+platform gives no extra shield. All four worn: 2200. No keys to press.
 
 INSTALL
   1. Launcher, 1.14.7, Mods page: Modded mode On, and "Also run mods on my servers" On.

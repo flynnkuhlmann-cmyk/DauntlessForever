@@ -1,14 +1,13 @@
 -- TrialShield (Dauntless 1.14.7, UE4SS Lua mod + trialshield.dll) - TEST BUILD
 --
--- In a trial, every player gets the full shield of these four sources on the start platform, and it is topped up
--- once more when the fight starts, without using anything:
+-- In a trial, every player gets the full shield of each of these sources they wear, on the start platform, and it
+-- is topped up once more when the fight starts, without using anything (v11: only the gear that is worn):
 --   Skarn's Defiance (lantern)   600   (the game: +30 per tick, priority 10, 25 s, at most 600)
 --   Frostwulf weapon unique      600   (the game: +125 per geyser, priority 50, 25 s, at most 600)
 --   Conservation cell            500   (the game: +40 per tick, priority 50, 60 s, at most 500)
 --   Bastion                      500   (the game: +25 per proc, priority 50, 25 s, at most 500; v7, Dec 18)
---                                      only when the Bastion omnicell is equipped (v9: the helper looks for live
---                                      Bastion objects of the player, on the platform its Bastion role
---                                      actor; Revenant and others give no shield)
+--                                      (Revenant and the other omnicells give no shield)
+-- How the helper sees what is worn: native\trialshield.cpp, "which gear is worn".
 -- Bastion's +15% makes every gain bigger but does not raise any limit (ShieldWatch v11 log, Dec 18).
 --
 -- How (v6). The shield is given by the game's own shieldable_bpc_C:AddShield, called exactly as the game's
@@ -23,7 +22,7 @@
 -- Runs in the game and in the server copy (the server decides shields, the game shows them). It does nothing until
 -- a trial's state changes. No hotkeys.
 
-local VERSION = "TrialShield v10 (gear check)"
+local VERSION = "TrialShield v11"
 
 local GRANT_STATES = { [2] = true, [3] = true }   -- 2 = control on the start platform, 3 = the fight starts
 local END_STATES = { [4] = true, [5] = true }
@@ -106,6 +105,24 @@ local function NumbersOf(args)
     return nums
 end
 
+-- v11: the Conservation cell's and the Frostwulf weapon's effects are made a moment after control on the platform
+-- (v10 gear check, Dec 18), so the platform grant is repeated 3 s and 8 s later, while the trial is still on the
+-- platform. The wait runs in UE4SS's timer; the grant itself is handed to the game thread (ExecuteInGameThread), as
+-- the helper must only run there. A repeat gives nothing that is already full.
+local Platform = nil   -- the state-change count of the current platform phase, nil once the fight starts
+function RecheckOnPlatform(id)
+    for _, ms in ipairs({ 3000, 8000 }) do
+        pcall(ExecuteWithDelay, ms, function()
+            if Platform ~= id then return end
+            pcall(ExecuteInGameThread, function()
+                if Platform ~= id then return end
+                local okG, errG = pcall(GrantAll, string.format("platform recheck after %d s", ms // 1000))
+                if not okG then Log("grant FAILED: %s", ErrText(errG)) end
+            end)
+        end)
+    end
+end
+
 local HOOK = "/Script/Archon.ArenaGameStateComponent:MulticastArenaStateChanged"
 local Hooked, Tries = false, 0
 local LastArena, Changes = nil, 0   -- per trial (arena state component): how many state changes so far
@@ -129,10 +146,12 @@ LoopAsync(2000, function()
                 for i, v in ipairs(nums) do txt[i] = tostring(v) end
                 if #nums == 0 then grant = Changes <= 3 end   -- states not readable: the first changes are platform and fight start
                 Log("trial state change %d (%s): %s", Changes, Role, #txt > 0 and table.concat(txt, ", ") or "state not readable")
+                Platform = (nums[#nums] == 2) and Changes or nil
                 if grant and not ended then
                     local okG, errG = pcall(GrantAll, #txt > 0 and ("trial state " .. table.concat(txt, " -> ")) or ("trial state change " .. Changes))
                     if not okG then Log("grant FAILED: %s", ErrText(errG)) end
                 end
+                if Platform then RecheckOnPlatform(Platform) end
             end)
         end)
     end)

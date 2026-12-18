@@ -57,7 +57,7 @@ static bool readable(uintptr_t p, size_t n) {
 }
 
 // ---------------------------------------------------------------- report file
-static char g_out[65536];
+static char g_out[16384];
 static int g_outN = 0;
 static void out(const char* fmt, ...) {
     if (g_outN >= (int)sizeof(g_out) - 300) return;
@@ -146,92 +146,93 @@ static void process_event(void* obj, void* fn, void* parms) {
 }
 
 // ---------------------------------------------------------------- the scan
+// v11: which gear is worn. Every source is given only to a player who wears it. The marks (TrialShield v10 gear
+// check, Dec 18, a run with and one without the gear) are actors in the level whose Owner is the player character:
+//   Skarn's Defiance  lantern_rock_00_C               (the equipped lantern; there from the start platform on)
+//   Frostwulf unique  ce_weapons_frostwolf_buff_C     (the weapon's unique effect; made a moment after control)
+//   Conservation      ce_conservation_buff_C          (the cell's effect; made a moment after control)
+//   Bastion           bastion_player_role_bp_C        (the omnicell's role actor; there from the start platform on)
+enum { G_SKARN = 1, G_FROST = 2, G_CONS = 4, G_BASTION = 8 };
+struct Worn { void* player; int gear; };
 struct Found {
     void* comps[16]; int nComps;      // live player shield components
-    void* cell[24]; int nCell;        // live objects of a Bastion / Revenant class that belong to a player
-    void* other[12]; int nOther;      // the same, not found to belong to a player (listed in the report, not used)
-    bool bastion;
+    Worn worn[16]; int nWorn;         // per player character: which gear marks were seen
+    int anyPlayer;                    // marks owned by a player state or controller (not tied to one character)
 };
 
-// ---------------------------------------------------------------- which omnicell (v8, v9)
-// The omnicell is not read from the loadout (its layout is unknown); instead the scan looks for live objects whose
-// class name says Bastion or Revenant (the omnicell's abilities and passives, made when it is equipped) and that
-// belong to a player character or player state. Class names are checked once per class (cached by pointer).
-enum { C_BASTION = 1, C_REVENANT = 2, C_PLAYER = 4, C_SKIP = 8, C_LEVEL = 16, C_ROLE = 32, C_KNOWN = 128 };
+enum { C_PLAYER = 4, C_SKIP = 8, C_LEVEL = 16, C_CHARACTER = 32, C_KNOWN = 128 };
 static const uintptr_t Actor_Owner = 0xE0;   // AActor::Owner (UE4SS member offsets, Dec 18 log)
 static const int kCache = 1 << 16;
-static void* g_cacheKey[kCache]; static uint8_t g_cacheVal[kCache];
+static void* g_cacheKey[kCache]; static uint16_t g_cacheVal[kCache];
 static void lower(wchar_t* w) { for (; *w; w++) if (*w >= L'A' && *w <= L'Z') *w += 32; }
-static uint8_t class_flags(void* cls) {
+static uint16_t class_flags(void* cls) {   // low byte: C_*, high byte: G_* gear mark
     uintptr_t h = ((uintptr_t)cls >> 4) * 0x9E3779B97F4A7C15ull; int i = (int)(h >> 48) & (kCache - 1);
     for (int n = 0; n < 64; n++, i = (i + 1) & (kCache - 1)) {
         if (g_cacheKey[i] == cls) return g_cacheVal[i];
         if (!g_cacheKey[i]) {
             wchar_t w[256]; fname_text((void*)((uintptr_t)cls + A::Object_Name), w, 256); lower(w);
-            uint8_t v = C_KNOWN;
-            if (wcsstr(w, L"bastion")) v |= C_BASTION;
-            if (wcsstr(w, L"revenant")) v |= C_REVENANT;
-            if (wcsstr(w, L"playercharacter") || wcsstr(w, L"playerstate") || wcsstr(w, L"playercontroller")) v |= C_PLAYER;
+            uint16_t v = C_KNOWN;
+            if (wcsstr(w, L"playercharacter")) v |= C_PLAYER | C_CHARACTER;
+            if (wcsstr(w, L"playerstate") || wcsstr(w, L"playercontroller")) v |= C_PLAYER;
             if (!wcscmp(w, L"level")) v |= C_LEVEL;
-            if (wcsstr(w, L"player_role_bp")) v |= C_ROLE;   // v9: the omnicell's role actor (bastion_player_role_bp_C)
-            if (wcsstr(w, L"widget") || wcsstr(w, L"_ui") || wcsstr(w, L"ui_") || wcsstr(w, L"icon") || wcsstr(w, L"texture") ||
-                wcsstr(w, L"material") || wcsstr(w, L"sound") || wcsstr(w, L"niagara") || wcsstr(w, L"particle") ||
-                !wcscmp(w, L"class") || wcsstr(w, L"generatedclass") || wcscmp(w, L"function") == 0 || wcsstr(w, L"property"))
-                v |= C_SKIP;
+            if (!wcsncmp(w, L"lantern_rock", 12)) v |= G_SKARN << 8;
+            if (wcsstr(w, L"ce_weapons_frostwolf")) v |= G_FROST << 8;
+            if (wcsstr(w, L"ce_conservation")) v |= G_CONS << 8;
+            if (wcsstr(w, L"bastion_player_role")) v |= G_BASTION << 8;
             g_cacheKey[i] = cls; g_cacheVal[i] = v; return v;
         }
     }
     return C_KNOWN | C_SKIP;                       // table crowded here: treat as uninteresting
 }
-static bool outer_is_player(void* o) {
-    void* x = at<void*>((uintptr_t)o + A::Object_Outer);
-    for (int d = 0; x && d < 10; d++, x = at<void*>((uintptr_t)x + A::Object_Outer)) {
-        void* c = at<void*>((uintptr_t)x + A::Object_Class);
-        if (c && (class_flags(c) & C_PLAYER)) return true;
-    }
-    return false;
-}
-// v9: an actor placed in the level (outer = Level) belongs to whoever its Owner chain leads to. The Bastion role
-// actor (bastion_player_role_bp_C) is such an actor and is the only Bastion object there is on the start platform
-// (Dec 18 log); the player's Bastion ability only appears when the fight starts.
-static void* actor_owner(void* o) {
+static void* actor_owner(void* o) {   // an actor in the level: its Owner
     void* outer = at<void*>((uintptr_t)o + A::Object_Outer);
     void* oc = outer ? at<void*>((uintptr_t)outer + A::Object_Class) : 0;
     if (!oc || !(class_flags(oc) & C_LEVEL)) return 0;
     void* ow = at<void*>((uintptr_t)o + Actor_Owner);
     return readable((uintptr_t)ow, 0x28) ? ow : 0;
 }
-static bool owned_by_player(void* o) {
-    void* x = actor_owner(o);
+// The player an object belongs to (its outer chain, or for an actor in the level its Owner chain): the character
+// if it leads to one, (void*)1 if it leads to a player state or controller, 0 if to no player.
+static void* player_of(void* o) {
+    void* x = at<void*>((uintptr_t)o + A::Object_Outer);
+    for (int d = 0; x && d < 10; d++, x = at<void*>((uintptr_t)x + A::Object_Outer)) {
+        void* c = at<void*>((uintptr_t)x + A::Object_Class);
+        uint16_t fl = c ? class_flags(c) : 0;
+        if (fl & C_CHARACTER) return x;
+        if (fl & C_PLAYER) return (void*)1;
+    }
+    x = actor_owner(o);
     for (int d = 0; x && d < 4; d++) {
         void* c = at<void*>((uintptr_t)x + A::Object_Class);
-        if (!readable((uintptr_t)c, 0x28)) return false;
-        if (class_flags(c) & C_PLAYER) return true;
+        if (!readable((uintptr_t)c, 0x28)) return 0;
+        uint16_t fl = class_flags(c);
+        if (fl & C_CHARACTER) return x;
+        if (fl & C_PLAYER) return (void*)1;
         void* nx = at<void*>((uintptr_t)x + Actor_Owner);
-        if (!readable((uintptr_t)nx, 0x28)) return false;
+        if (!readable((uintptr_t)nx, 0x28)) return 0;
         x = nx;
     }
-    return false;
+    return 0;
 }
-static bool belongs_to_player(void* o) { return outer_is_player(o) || owned_by_player(o); }
-static void check_cell(void* o, void* cls, Found* f) {
-    uint8_t fl = class_flags(cls);
-    if (!(fl & (C_BASTION | C_REVENANT)) || (fl & C_SKIP)) return;
-    if (name_starts(o, L"Default__")) return;
-    if (!belongs_to_player(o)) {
-        // a role actor with no readable owner still counts (solo: it is yours); listed so the log shows it
-        if ((fl & C_ROLE) && !actor_owner(o) && (fl & C_BASTION)) f->bastion = true;
-        if (f->nOther < 12) f->other[f->nOther++] = o;
-        return;
-    }
-    if (fl & C_BASTION) f->bastion = true;
-    if (f->nCell < 24) f->cell[f->nCell++] = o;
+static void check_gear(void* o, void* cls, Found* f) {
+    int g = class_flags(cls) >> 8;
+    if (!g || name_starts(o, L"Default__")) return;
+    void* pl = player_of(o);
+    if (!pl) return;
+    if (pl == (void*)1) { f->anyPlayer |= g; return; }
+    for (int i = 0; i < f->nWorn; i++) if (f->worn[i].player == pl) { f->worn[i].gear |= g; return; }
+    if (f->nWorn < 16) { f->worn[f->nWorn].player = pl; f->worn[f->nWorn].gear = g; f->nWorn++; }
+}
+static int gear_of(Found* f, void* player) {
+    int g = f->anyPlayer;
+    for (int i = 0; i < f->nWorn; i++) if (f->worn[i].player == player) g |= f->worn[i].gear;
+    return g;
 }
 static void* g_addShieldFn = 0, *g_shieldClass = 0, *g_stringLib = 0;   // these live as long as the game: found once
 static void scan_one(void* o, void* ctx) {
     Found* f = (Found*)ctx;
     void* cls = at<void*>((uintptr_t)o + A::Object_Class); if (!cls) return;
-    check_cell(o, cls, f);
+    check_gear(o, cls, f);
     if (!g_shieldClass || !g_stringLib) {           // first run only: compare names (slow), later runs compare pointers
         if (!g_addShieldFn && name_is(o, L"AddShield")) {
             void* outer = at<void*>((uintptr_t)o + A::Object_Outer);
@@ -267,13 +268,13 @@ static bool make_name(void* stringLib, const wchar_t* text, FName8* outName) {
 }
 
 // ---------------------------------------------------------------- sources
-struct Source { const char* name; const wchar_t* tag; float priority, duration, max; bool onlyWithBastion; };
+struct Source { const char* name; const wchar_t* tag; float priority, duration, max; int gear; };
 static const int kN = 4;
 static const Source kSources[kN] = {
-    { "Skarn lantern",     L"Shield.Source.SkarnLantern",     10.f, 25.f, 600.f },
-    { "Frostwulf unique",  L"Shield.Source.FrostwolfWeapons", 50.f, 25.f, 600.f },
-    { "Conservation cell", L"Shield.Source.ConservationCell", 50.f, 60.f, 500.f },
-    { "Bastion",           L"Shield.Source.Bastion",          50.f, 25.f, 500.f, true },   // ShieldWatch v11b, Dec 18; only with Bastion equipped (v8)
+    { "Skarn lantern",     L"Shield.Source.SkarnLantern",     10.f, 25.f, 600.f, G_SKARN },
+    { "Frostwulf unique",  L"Shield.Source.FrostwolfWeapons", 50.f, 25.f, 600.f, G_FROST },
+    { "Conservation cell", L"Shield.Source.ConservationCell", 50.f, 60.f, 500.f, G_CONS },
+    { "Bastion",           L"Shield.Source.Bastion",          50.f, 25.f, 500.f, G_BASTION },   // ShieldWatch v11b, Dec 18
 };
 static FName8 g_tags[kN][1];          // GameplayTags of each source's container
 static FName8 g_parents[2];          // ParentTags: Shield.Source, Shield
@@ -294,47 +295,6 @@ static float cached_of(void* comp) {        // CachedShieldValue, found by name 
     return off > 0 ? at<float>((uintptr_t)comp + off) : -1.f;
 }
 
-// ---------------------------------------------------------------- v10 test: what shows which gear is worn
-// Lists, one line per class, every live object that belongs to a player (its outer chain or, for an actor in the
-// level, its Owner chain leads to the player character, state or controller), plus actors in the level whose class
-// names a shield source or omnicell. Compared between a run with the shield gear and one without, it shows what
-// to look for to give each source only when its gear is worn.
-struct Survey { int n; int total; void* cls[160]; int count[160]; char line[160][260]; };
-static bool source_word(void* cls) {
-    wchar_t w[256]; fname_text((void*)((uintptr_t)cls + A::Object_Name), w, 256); lower(w);
-    static const wchar_t* words[] = { L"skarn", L"lantern", L"conserv", L"frost", L"wolf", L"bastion", L"revenant", L"shield", L"omnicell" };
-    for (const wchar_t* x : words) if (wcsstr(w, x)) return true;
-    return false;
-}
-static void survey_one(void* o, void* ctx) {
-    Survey* sv = (Survey*)ctx;
-    void* cls = at<void*>((uintptr_t)o + A::Object_Class); if (!cls) return;
-    uint8_t fl = class_flags(cls);
-    if (fl & C_LEVEL) return;
-    bool mine = belongs_to_player(o);
-    bool levelActor = actor_owner(o) != 0 || (at<void*>((uintptr_t)o + A::Object_Outer) &&
-                      (class_flags(at<void*>((uintptr_t)at<void*>((uintptr_t)o + A::Object_Outer) + A::Object_Class)) & C_LEVEL));
-    if (!mine && !(levelActor && source_word(cls))) return;
-    if (name_starts(o, L"Default__")) return;
-    sv->total++;
-    for (int i = 0; i < sv->n; i++) if (sv->cls[i] == cls) { sv->count[i]++; return; }
-    if (sv->n >= 160) return;
-    int i = sv->n++;
-    sv->cls[i] = cls; sv->count[i] = 1;
-    wchar_t w[128]; char cn[128], on[128], ow[128] = "";
-    fname_text((void*)((uintptr_t)cls + A::Object_Name), w, 128); narrow(w, cn, 128);
-    void* outer = at<void*>((uintptr_t)o + A::Object_Outer);
-    if (outer) { fname_text((void*)((uintptr_t)outer + A::Object_Name), w, 128); narrow(w, on, 128); } else strcpy(on, "-");
-    if (void* x = actor_owner(o)) { fname_text((void*)((uintptr_t)x + A::Object_Name), w, 128); narrow(w, ow, 128); }
-    snprintf(sv->line[i], 260, "%s%s in %s%s%s", mine ? "" : "(not the player's) ", cn, on, ow[0] ? " owner " : "", ow);
-}
-static void survey() {
-    static Survey sv; memset(&sv, 0, sizeof(sv));
-    for_each_object(survey_one, &sv);
-    out("gear check: %d object(s) of the player, %d kind(s)%s", sv.total, sv.n, sv.n >= 160 ? " (list cut at 160)" : "");
-    for (int i = 0; i < sv.n; i++) out("  x%d  %s", sv.count[i], sv.line[i]);
-}
-
 static void grant_all() {
     g_outN = 0; g_out[0] = 0;
     if (!g_base) g_base = (uintptr_t)GetModuleHandleW(NULL);
@@ -342,25 +302,6 @@ static void grant_all() {
     int num = for_each_object(scan_one, &f);
     out("objects scanned: %d, AddShield %s, string library %s, player shield components: %d",
         num, g_addShieldFn ? "found" : "NOT found", g_stringLib ? "found" : "NOT found", f.nComps);
-    for (int i = 0; i < f.nCell + f.nOther; i++) {
-        void* ob = i < f.nCell ? f.cell[i] : f.other[i - f.nCell];
-        char line[600]; int k = 0; wchar_t w[128]; char a[128];
-        fname_text((void*)((uintptr_t)ob + A::Object_Name), w, 128); narrow(w, a, 128);
-        k += snprintf(line + k, sizeof(line) - k, "omnicell object%s: %s (", i < f.nCell ? "" : " (not found to be the player's)", a);
-        fname_text((void*)((uintptr_t)at<void*>((uintptr_t)ob + A::Object_Class) + A::Object_Name), w, 128); narrow(w, a, 128);
-        k += snprintf(line + k, sizeof(line) - k, "%s)", a);
-        if (void* ow = actor_owner(ob)) {
-            fname_text((void*)((uintptr_t)ow + A::Object_Name), w, 128); narrow(w, a, 128);
-            k += snprintf(line + k, sizeof(line) - k, " owner %s", a);
-        }
-        void* x = at<void*>((uintptr_t)ob + A::Object_Outer);
-        for (int d = 0; x && d < 4 && k < 500; d++, x = at<void*>((uintptr_t)x + A::Object_Outer)) {
-            fname_text((void*)((uintptr_t)x + A::Object_Name), w, 128); narrow(w, a, 128);
-            k += snprintf(line + k, sizeof(line) - k, " in %s", a);
-        }
-        out("%s", line);
-    }
-    out("Bastion equipped: %s", f.bastion ? "yes (Bastion's 500 is given too)" : "no (Bastion's 500 is left out)");
     if (!g_addShieldFn || !g_stringLib) return;
 
     if (!g_addOk) {
@@ -386,9 +327,15 @@ static void grant_all() {
     for (int c = 0; c < f.nComps; c++) {
         void* comp = f.comps[c];
         float before = cached_of(comp);
+        void* player = at<void*>((uintptr_t)comp + A::Object_Outer);
+        int gear = gear_of(&f, player);
+        char given[200] = "", missing[200] = "";
         for (int i = 0; i < kN; i++) {
             const Source& s = kSources[i];
-            if (s.onlyWithBastion && !f.bastion) continue;
+            char* list = (gear & s.gear) ? given : missing;
+            if (list[0]) strncat(list, ", ", 199 - strlen(list));
+            strncat(list, s.name, 199 - strlen(list));
+            if (!(gear & s.gear)) continue;
             alignas(16) uint8_t parms[0x400]; memset(parms, 0, sizeof(parms));
             TagContainer tc;
             tc.GameplayTags.Data = g_tags[i]; tc.GameplayTags.Num = 1; tc.GameplayTags.Max = 1;
@@ -405,7 +352,8 @@ static void grant_all() {
         float after = cached_of(comp);
         wchar_t on[128]; fname_text((void*)((uintptr_t)at<void*>((uintptr_t)comp + A::Object_Outer) + A::Object_Name), on, 128);
         char o8[128]; narrow(on, o8, 128);
-        out("%s: AddShield called for Skarn lantern, Frostwulf unique, Conservation cell%s; shield %.0f -> %.0f", o8, f.bastion ? ", Bastion" : "", before, after);
+        out("%s: given: %s; not worn (or not seen yet): %s; shield %.0f -> %.0f", o8, given[0] ? given : "nothing",
+            missing[0] ? missing : "-", before, after);
     }
 }
 
@@ -433,7 +381,6 @@ extern "C" __declspec(dllexport) int ts_grant(void* L) {
     if (__builtin_setjmp(g_jmp) == 0) {
         g_guardThread = GetCurrentThreadId();
         grant_all();
-        survey();               // v10 test
         g_guardThread = 0;
     } else {
         uintptr_t b = g_base ? g_base : (uintptr_t)GetModuleHandleW(NULL);
