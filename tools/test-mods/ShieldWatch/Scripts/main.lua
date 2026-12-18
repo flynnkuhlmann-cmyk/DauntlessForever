@@ -42,7 +42,7 @@ end
 local function ArgText(name, p)
     local v = Get(function() return p:get() end)
     if v == nil then return "nil" end
-    if type(v) ~= "userdata" then return Num(v) end
+    if type(v) ~= "userdata" and type(v) ~= "table" then return Num(v) end
     if name:find("Tags") then return TagsText(v) end
     return "(struct)"
 end
