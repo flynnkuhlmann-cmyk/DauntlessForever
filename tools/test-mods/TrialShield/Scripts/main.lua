@@ -22,7 +22,7 @@
 -- Runs in the game and in the server copy (the server decides shields, the game shows them). It does nothing until
 -- a trial's state changes. No hotkeys.
 
-local VERSION = "TrialShield v13"
+local VERSION = "TrialShield v14"
 
 local GRANT_STATES = { [2] = true, [3] = true }   -- 2 = control on the start platform, 3 = the fight starts
 local END_STATES = { [4] = true, [5] = true }
@@ -116,28 +116,20 @@ local Rechecks = { 3, 8 }   -- seconds after the platform grant
 local NextRecheck = 1
 local TICK = "/Game/Blueprints/BP_PlayerCharacter.BP_PlayerCharacter_C:ReceiveTick"
 local TickHooked = false
-local Queued = false
 local function OnTick()
-    if not Platform or Queued then return end
+    if not Platform then return end
     local at = Rechecks[NextRecheck]
     if not at or os.time() - Platform < at then return end
     NextRecheck = NextRecheck + 1
-    -- v13: the tick only notices that it is time. The grant itself is queued with ExecuteInGameThread, which UE4SS
-    -- runs from its ProcessEvent hook on this same game thread, the place where the trial-state grants run (they
-    -- never crashed). v12 granted inside the tick, a blueprint script hook, and the game crashed right after
-    -- (Dec 18 log 22dab26b: game copy, 3 s recheck).
-    Queued = true
-    local okQ = pcall(ExecuteInGameThread, function()
-        Queued = false
-        if not Platform then return end
-        local okG, errG = pcall(GrantAll, string.format("platform recheck after %d s", at))
-        if not okG then Log("grant FAILED: %s", ErrText(errG)) end
-    end)
-    if not okQ then Queued = false end
+    -- v14: granted right here again (game thread), as in v12, whose server-copy rechecks worked. v13 queued the
+    -- grant with ExecuteInGameThread instead, and it never ran (Dec 18 log 438d5eab: no recheck line at all).
+    local okG, errG = pcall(GrantAll, string.format("platform recheck after %d s", at))
+    if not okG then Log("grant FAILED: %s", ErrText(errG)) end
 end
 local function StartRechecks()
     -- v13: only the server copy rechecks. The game copy shows the server's shield anyway (Dec 18 log: the game had
-    -- 1700 before its own recheck ran), and its recheck is where the game crashed.
+    -- 1700 before its own recheck ran). Every crash on Dec 18 afternoon (v11, v12, v13) came in a session that also
+    -- ran the TrialMoveLogger mod; the v13 one came a minute into the fight, with this mod idle.
     if not IsServer then return end
     Platform, NextRecheck = os.time(), 1
     if TickHooked then return end
