@@ -9,7 +9,8 @@
     ],
     "behemoth": "/Game/Monsters/lerawr/lerawr_alpha_bp.lerawr_alpha_bp_C",
     "max": 4,
-    "game": ""
+    "game": "",
+    "huntId": "Arena_MatchmakerHunt_Hard_004"
   },
   "Arena_MatchmakerHunt_Hard_New_002": {
     "maps": [
@@ -273,7 +274,8 @@
     ],
     "behemoth": "/Game/Monsters/lerawr/lerawr_alpha_bp.lerawr_alpha_bp_C",
     "max": 4,
-    "game": ""
+    "game": "",
+    "huntId": "Arena_MatchmakerHunt_Elite_004"
   },
   "Arena_MatchmakerHunt_Elite_New_002": {
     "maps": [
