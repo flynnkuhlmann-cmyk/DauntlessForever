@@ -1,4 +1,4 @@
-// trialshield.dll - native helper for the TrialShield UE4SS Lua mod (Dauntless 1.14.7, exe 121407264 bytes)
+// trialshield.dll 1.0 - native helper for the TrialShield UE4SS Lua mod (Dauntless 1.14.7, exe 121407264 bytes)
 //
 // Why it exists: UE4SS 3.0.1 can not hand a FGameplayTagContainer to a game function (a Lua table arrives with empty
 // tag lists, a struct userdata is refused; LuaUObject.cpp push_structproperty / push_arrayproperty at v3.0.1), and the
@@ -349,25 +349,14 @@ static void grant_all() {
     if (!exeOk) { out("not the Dauntless 1.14.7 exe this was made for (size differs): nothing given"); return; }
     Found f; memset(&f, 0, sizeof(f));
     int num = for_each_object(scan_one, &f);
-    out("objects scanned: %d, AddShield %s, string library %s, player shield components: %d",
-        num, g_addShieldFn ? "found" : "NOT found", g_stringLib ? "found" : "NOT found", f.nComps);
-    {
-        char line[1200]; int k = snprintf(line, sizeof(line), "gear seen:");
-        for (int i = 0; i < f.nSeen && k < 1100; i++) {
-            wchar_t w[96]; char a[96];
-            fname_text((void*)((uintptr_t)at<void*>((uintptr_t)f.seen[i] + A::Object_Class) + A::Object_Name), w, 96); narrow(w, a, 96);
-            k += snprintf(line + k, sizeof(line) - k, " %s", a);
-        }
-        if (!f.nSeen) snprintf(line + k, sizeof(line) - k, " none");
-        out("%s", line);
-    }
+    // 1.0: one line per grant; the scan is only described when it found nothing to work with
+    if (!g_addShieldFn || !g_stringLib || !f.nComps)
+        out("objects scanned: %d, AddShield %s, string library %s, player shield components: %d",
+            num, g_addShieldFn ? "found" : "NOT found", g_stringLib ? "found" : "NOT found", f.nComps);
     if (!g_addShieldFn || !g_stringLib) return;
 
     if (!g_addOk) {
         if (!read_params(g_addShieldFn, &g_add)) { out("AddShield parameters not readable"); return; }
-        char line[700]; int k = snprintf(line, sizeof(line), "AddShield(%d bytes):", g_add.parmsSize);
-        for (int i = 0; i < g_add.n; i++) k += snprintf(line + k, sizeof(line) - k, " %s:%s@%X", g_add.p[i].name, g_add.p[i].cls, g_add.p[i].offset);
-        out("%s", line);
         static const char* want[8] = { "FloatProperty", "FloatProperty", "StructProperty", "FloatProperty", "FloatProperty", "BoolProperty", "BoolProperty", "StructProperty" };
         if (g_add.n != 8) { out("AddShield has %d parameters, expected 8: nothing given", g_add.n); return; }
         for (int i = 0; i < 8; i++) if (strcmp(g_add.p[i].cls, want[i])) { out("AddShield parameter %d is %s, expected %s: nothing given", i + 1, g_add.p[i].cls, want[i]); return; }
@@ -384,7 +373,6 @@ static void grant_all() {
     }
 
     char frostNote[96]; float frost = frostwulf_setting(frostNote, sizeof(frostNote));
-    out("start shield setting: %s (Frostwulf part %.0f)", frostNote, frost);
     for (int c = 0; c < f.nComps; c++) {
         void* comp = f.comps[c];
         float before = cached_of(comp);
@@ -414,8 +402,9 @@ static void grant_all() {
         float after = cached_of(comp);
         wchar_t on[128]; fname_text((void*)((uintptr_t)at<void*>((uintptr_t)comp + A::Object_Outer) + A::Object_Name), on, 128);
         char o8[128]; narrow(on, o8, 128);
-        out("%s: given: %s; not worn (or not seen yet): %s; shield %.0f -> %.0f", o8, given[0] ? given : "nothing",
-            missing[0] ? missing : "-", before, after);
+        (void)before; (void)after;   // CachedShieldValue only updates a moment later: not worth printing
+        out("%s: %s%s%s [%s]", o8, given[0] ? given : "nothing worn", missing[0] ? "; not worn (yet): " : "",
+            missing, frostNote);
     }
 }
 

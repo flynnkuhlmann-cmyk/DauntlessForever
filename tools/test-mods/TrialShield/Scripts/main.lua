@@ -1,28 +1,24 @@
--- TrialShield (Dauntless 1.14.7, UE4SS Lua mod + trialshield.dll) - TEST BUILD
+-- TrialShield 1.0 (Dauntless 1.14.7, UE4SS Lua mod + trialshield.dll)
 --
--- In a trial, every player gets the full shield of each of these sources they wear, on the start platform, and it
--- is topped up once more when the fight starts, without using anything (v11: only the gear that is worn):
+-- In a trial, every player starts with the full shield of each shield source they wear, given on the start
+-- platform and topped up once more when the fight starts, without using anything:
 --   Skarn's Defiance (lantern)   600   (the game: +30 per tick, priority 10, 25 s, at most 600)
 --   Frostwulf weapon unique      600   (the game: +125 per geyser, priority 50, 25 s, at most 600)
+--                                      settings.txt can lower it: start_shield = 1350 / 1475 / 1600 / 1700
 --   Conservation cell            500   (the game: +40 per tick, priority 50, 60 s, at most 500)
---   Bastion                      500   (the game: +25 per proc, priority 50, 25 s, at most 500; v7, Dec 18)
---                                      (Revenant and the other omnicells give no shield)
--- How the helper sees what is worn: native\trialshield.cpp, "which gear is worn".
--- Bastion's +15% makes every gain bigger but does not raise any limit (ShieldWatch v11 log, Dec 18).
+--   Bastion omnicell             500   (the game: +25 per proc, priority 50, 25 s, at most 500)
+-- Bastion's +15% makes every gain bigger but does not raise any limit.
 --
--- How (v6). The shield is given by the game's own shieldable_bpc_C:AddShield, called exactly as the game's
--- abilities call it (ShieldWatch v10 logs, Dec 17), with the source's tag and its limit as the amount. The game
--- clamps every source to its own limit, so using the lantern, cell or weapon on the platform adds nothing more.
--- UE4SS 3.0.1 cannot pass the tag container that call needs (LuaUObject.cpp push_structproperty /
--- push_arrayproperty at v3.0.1), so the call is made by trialshield.dll (source in native\trialshield.cpp), which
--- this script loads with package.loadlib and runs from the trial-state hook, on the game thread.
--- v5 wrote shield entries into ShieldData itself: they filled each source's limit without giving any shield, so
--- the real shields were clamped to nothing. v6 writes nothing itself.
+-- How. The shield is given by the game's own shieldable_bpc_C:AddShield, called as the game's abilities call it,
+-- with the source's tag and its limit as the amount; the game caps every source at its limit, so using the
+-- lantern, cell or weapon on the platform adds nothing more. UE4SS 3.0.1 cannot pass the tag container that call
+-- needs, so the call is made by trialshield.dll (source in native\trialshield.cpp), loaded with package.loadlib
+-- and run on the game thread. Which gear is worn: native\trialshield.cpp, "which gear is worn".
 --
 -- Runs in the game and in the server copy (the server decides shields, the game shows them). It does nothing until
 -- a trial's state changes. No hotkeys.
 
-local VERSION = "TrialShield v16"
+local VERSION = "TrialShield 1.0"
 
 local GRANT_STATES = { [2] = true, [3] = true }   -- 2 = control on the start platform, 3 = the fight starts
 local END_STATES = { [4] = true, [5] = true }
@@ -74,13 +70,13 @@ local function LoadHelper()
     return false
 end
 
-local function Report()
+local function Report(why)
     if not DllPath then return end
     local f = io.open(DllPath:gsub("[^\\]+$", "") .. "trialshield-" .. Role .. ".txt", "rb")
     if not f then Log("  (no report from trialshield.dll)"); return end
     for raw in f:lines() do
         local line = raw:gsub("\r$", "")
-        if line ~= "" then Log("  %s", line) end
+        if line ~= "" then Log("%s (%s): %s", why, Role, line) end
     end
     f:close()
 end
@@ -89,8 +85,7 @@ local function GrantAll(why)
     if not Grant then Log("%s: trialshield.dll not loaded, nothing given", why); return end
     local ok, err = pcall(Grant)
     if not ok then Log("%s: trialshield.dll FAILED: %s", why, ErrText(err)); return end
-    Log("%s (%s):", why, Role)
-    Report()
+    Report(why)
 end
 
 ---------------------------------------------------------------- trial states
@@ -105,12 +100,10 @@ local function NumbersOf(args)
     return nums
 end
 
--- v11/v12: the Conservation cell's and the Frostwulf weapon's effects are made a moment after control on the
--- platform (v10 gear check, Dec 18), so the platform grant is repeated 3 s and 8 s later, while the trial is still
--- on the platform. v11 timed that with ExecuteWithDelay: its callback runs on UE4SS's own thread, at the same time
--- as the game thread's Lua, and the game stopped right then (Dec 18 log ends 1 s after the platform grant). v12
--- times it from the player character's tick, which runs on the game thread; this mod runs no Lua on UE4SS's
--- thread once a trial has started.
+-- The Conservation cell's and the Frostwulf weapon's effects are made a moment after control on the platform, so
+-- the server copy repeats the platform grant 3 s and 8 s later. The timing comes from the player character's tick
+-- (game thread): this mod runs no Lua on UE4SS's own thread once a trial has started, as that thread runs at the
+-- same time as the game's.
 local Platform = nil        -- os.time() when the platform phase began, nil once the fight starts
 local Rechecks = { 3, 8 }   -- seconds after the platform grant
 local NextRecheck = 1
@@ -121,15 +114,11 @@ local function OnTick()
     local at = Rechecks[NextRecheck]
     if not at or os.time() - Platform < at then return end
     NextRecheck = NextRecheck + 1
-    -- v14: granted right here again (game thread), as in v12, whose server-copy rechecks worked. v13 queued the
-    -- grant with ExecuteInGameThread instead, and it never ran (Dec 18 log 438d5eab: no recheck line at all).
     local okG, errG = pcall(GrantAll, string.format("platform recheck after %d s", at))
     if not okG then Log("grant FAILED: %s", ErrText(errG)) end
 end
 local function StartRechecks()
-    -- v13: only the server copy rechecks. The game copy shows the server's shield anyway (Dec 18 log: the game had
-    -- 1700 before its own recheck ran). Every crash on Dec 18 afternoon (v11, v12, v13) came in a session that also
-    -- ran the TrialMoveLogger mod; the v13 one came a minute into the fight, with this mod idle.
+    -- only the server copy rechecks: the game copy shows the server's shield anyway
     if not IsServer then return end
     Platform, NextRecheck = os.time(), 1
     if TickHooked then return end
@@ -161,7 +150,6 @@ LoopAsync(2000, function()
                 local txt = {}
                 for i, v in ipairs(nums) do txt[i] = tostring(v) end
                 if #nums == 0 then grant = Changes <= 3 end   -- states not readable: the first changes are platform and fight start
-                Log("trial state change %d (%s): %s", Changes, Role, #txt > 0 and table.concat(txt, ", ") or "state not readable")
                 local onPlatform = (nums[#nums] == 2)
                 if not onPlatform then Platform = nil end
                 if grant and not ended then
@@ -178,6 +166,6 @@ LoopAsync(2000, function()
     end
     Hooked = true
     LoadHelper()
-    Log("%s ready in the %s (%s): full shield on the trial platform and at the fight start%s", VERSION, IsServer and "server copy" or "game", Role, DllPath and (", helper " .. DllPath) or "")
+    Log("%s ready in the %s (%s): start shield on the trial platform for the shield gear you wear%s", VERSION, IsServer and "server copy" or "game", Role, DllPath and (", helper " .. DllPath) or "")
     return true
 end)
