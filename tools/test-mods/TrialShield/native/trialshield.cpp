@@ -78,6 +78,33 @@ static void flush_report() {
     fwrite(g_out, 1, g_outN, f); fclose(f);
 }
 
+// ---------------------------------------------------------------- settings.txt (v15)
+// One setting, read at every grant from settings.txt next to this DLL:
+//   frostwulf = 250 | 375 | 500 | 600    how much Frostwulf shield to start with (2, 3, 4 geysers, or full)
+// The amount is passed as the shield's limit too, so the game caps the start shield at it and the platform
+// rechecks and the fight-start grant never add more. Missing file or other value: 600 (full).
+static float frostwulf_setting(char* note, int n) {
+    char path[MAX_PATH]; DWORD len = GetModuleFileNameA(g_self, path, MAX_PATH);
+    snprintf(note, n, "no settings.txt, full");
+    if (!len || len >= MAX_PATH) return 600.f;
+    char* slash = strrchr(path, '\\'); if (!slash) return 600.f; slash[1] = 0;
+    char file[MAX_PATH + 40]; snprintf(file, sizeof(file), "%ssettings.txt", path);
+    FILE* f = fopen(file, "rb"); if (!f) return 600.f;
+    float v = 600.f; char line[256];
+    snprintf(note, n, "settings.txt has no frostwulf line, full");
+    while (fgets(line, sizeof(line), f)) {
+        char* p = line; while (*p == ' ' || *p == '\t') p++;
+        if (*p == '#' || _strnicmp(p, "frostwulf", 9)) continue;
+        p += 9; while (*p == ' ' || *p == '\t' || *p == '=' || *p == ':') p++;
+        int x = atoi(p);
+        if (x == 250 || x == 375 || x == 500 || x == 600) { v = (float)x; snprintf(note, n, "settings.txt"); }
+        else snprintf(note, n, "settings.txt value %d not 250/375/500/600, full", x);
+        break;
+    }
+    fclose(f);
+    return v;
+}
+
 // ---------------------------------------------------------------- names and objects
 static void fname_text(void* fnameAddr, wchar_t* buf, int n) {
     buf[0] = 0;
@@ -340,6 +367,8 @@ static void grant_all() {
         g_namesOk = true;
     }
 
+    char frostNote[96]; float frost = frostwulf_setting(frostNote, sizeof(frostNote));
+    out("Frostwulf start shield: %.0f (%s)", frost, frostNote);
     for (int c = 0; c < f.nComps; c++) {
         void* comp = f.comps[c];
         float before = cached_of(comp);
@@ -356,11 +385,12 @@ static void grant_all() {
             TagContainer tc;
             tc.GameplayTags.Data = g_tags[i]; tc.GameplayTags.Num = 1; tc.GameplayTags.Max = 1;
             tc.ParentTags.Data = g_parents;   tc.ParentTags.Num = 2;   tc.ParentTags.Max = 2;
-            *(float*)(parms + g_add.p[0].offset) = s.max;        // value: the whole limit, the game clamps it
+            float limit = (s.gear == G_FROST) ? frost : s.max;   // v15: Frostwulf from settings.txt
+            *(float*)(parms + g_add.p[0].offset) = limit;        // value: the whole limit, the game clamps it
             *(float*)(parms + g_add.p[1].offset) = s.priority;
             memcpy(parms + g_add.p[2].offset, &tc, sizeof(tc));
             *(float*)(parms + g_add.p[3].offset) = s.duration;
-            *(float*)(parms + g_add.p[4].offset) = s.max;
+            *(float*)(parms + g_add.p[4].offset) = limit;
             // p[5] = false (as the game's first gift of a source), p[6] = true (as every gift with an amount)
             parms[g_add.p[6].offset + g_add.p[6].boolByte] |= g_add.p[6].boolMask;
             process_event(comp, g_add.fn, parms);
