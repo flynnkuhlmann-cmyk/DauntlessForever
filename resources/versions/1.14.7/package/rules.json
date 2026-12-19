@@ -536,6 +536,44 @@
                     "Drask"
                 ]
             ]
+        },
+        {
+            "key": "heroic_escalation",
+            "env": "RULE_HEROIC_ESCALATION",
+            "title": "Heroic Escalation",
+            "blurb": "Pick which Heroic Escalation you play. This week's = the normal rotation. Start the Heroic Escalation the game offers this week and you go to the one you picked. The game's Escalation screen still shows this week's name and art. Easy and Hard escalations are not changed. When you host, your pick applies to everyone in your game. Not used in Forever worlds or games open to everyone.",
+            "default": "0",
+            "tested": false,
+            "choices": [
+                [
+                    "0",
+                    "This week's Heroic"
+                ],
+                [
+                    "1",
+                    "Blaze"
+                ],
+                [
+                    "2",
+                    "Shock"
+                ],
+                [
+                    "3",
+                    "Umbral"
+                ],
+                [
+                    "4",
+                    "Terra"
+                ],
+                [
+                    "5",
+                    "Frost"
+                ],
+                [
+                    "6",
+                    "Radiant"
+                ]
+            ]
         }
     ]
 }

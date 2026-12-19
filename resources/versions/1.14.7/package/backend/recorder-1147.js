@@ -189,12 +189,17 @@ function destinationFor(b) {
   const modesDestination = require('./modes1147').destination(b);
   if (modesDestination) return modesDestination;
   const mode = b.gameMode || 'CITY', type = b.gameType || '';
-  const hunt = Array.isArray(b.hunts) && b.hunts.length ? String(b.hunts[0]) : '';
-  const label = `${mode}/${type || '-'} ${b.playerHuntId || hunt || ''}`.trim();
+  let hunt = Array.isArray(b.hunts) && b.hunts.length ? String(b.hunts[0]) : '';
+  let picked = '';
+  if (type === 'ESCALATION') {   // DF-HEROIC-ESC-1147: the Game Rule "Heroic Escalation" can swap this week's Heroic for another
+    const alt = require('./modes1147').escalationHunt(hunt);
+    if (alt !== hunt && huntUrl(alt)) { hunt = alt; picked = ' (picked)'; }
+  }
+  const label = picked ? `${mode}/${type} ${hunt}${picked}` : `${mode}/${type || '-'} ${b.playerHuntId || hunt || ''}`.trim();
   if (mode === 'CITY') return { city: true, label };
   if (type === 'FTUE') return { city: true, label, note: 'the tutorial island is skipped for now: straight to Ramsgate' };
   let url = '';
-  if (typeof b.gameArgs === 'string' && b.gameArgs.startsWith('/Game/')) url = b.gameArgs;
+  if (!picked && typeof b.gameArgs === 'string' && b.gameArgs.startsWith('/Game/')) url = b.gameArgs;
   else if (hunt && huntUrl(hunt)) url = huntUrl(hunt);
   else if (MAP_BY_GAME_TYPE[type]) url = `${MAP_BY_GAME_TYPE[type]}?MaxPlayers=4${/^[A-Za-z0-9_]+$/.test(hunt) ? '?HuntID=' + hunt : ''}`;
   if (!url || !URL_OK.test(url)) return { city: true, label, note: 'this destination is not available yet: staying in Ramsgate' };

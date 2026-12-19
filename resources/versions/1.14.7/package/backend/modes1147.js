@@ -12,6 +12,22 @@ function trialPick(){
  if(process.env.DF_VER==='forever'||/[\\/]versions[\\/]forever[\\/]/i.test(__dirname))return 0;
  const n=Number(process.env.DF_TRIAL_BOSS)||0;return Number.isInteger(n)&&n>=1&&n<=22?n:0;
 }
+// DF-HEROIC-ESC-1147: 1..6 from the Game Rule "Heroic Escalation" (game-rules1147 sets DF_HEROIC_ESCALATION);
+// 0 = this week's. Same order as the rule's choices in rules.json.
+const HEROIC_ESC=['CR19_MatchmakerHunt_Escalation_Armstrong_Heroic','CR19_MatchmakerHunt_Escalation_Thunderbird_Heroic',
+ 'CR19_MatchmakerHunt_Escalation_Randall_Heroic','CR19_MatchmakerHunt_Escalation_Funguy_Heroic',
+ 'CR19_MatchmakerHunt_Escalation_Mint_Heroic','CR19_MatchmakerHunt_Escalation_Glitter_heroic'];
+function heroicPick(){
+ if(process.env.DF_VER==='forever'||/[\\/]versions[\\/]forever[\\/]/i.test(__dirname))return 0;
+ const n=Number(process.env.DF_HEROIC_ESCALATION)||0;return Number.isInteger(n)&&n>=1&&n<=HEROIC_ESC.length?n:0;
+}
+// The hunt to start for an escalation request: the client's (this week's Heroic, or an Easy/Hard one), unless it is
+// a Heroic and the Game Rule picks another Heroic. Easy and Hard escalations are never changed.
+function escalationHunt(id){
+ id=String(id||'');const pick=heroicPick();
+ if(!pick||!/^CR19_MatchmakerHunt_Escalation_[A-Za-z]+_heroic$/i.test(id))return id;
+ return HEROIC_ESC[pick-1];
+}
 function destination(b){
  if(b.gameMode!=='ISLAND')return null;
  if(b.gameType==='TRIALS'){
@@ -58,4 +74,4 @@ function create(ctx){
  }
  return{handle};
 }
-module.exports={create,destination,huntUrl,unpack,SEASON};
+module.exports={create,destination,huntUrl,unpack,SEASON,escalationHunt,HEROIC_ESC};
