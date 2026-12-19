@@ -541,7 +541,7 @@
             "key": "heroic_escalation",
             "env": "RULE_HEROIC_ESCALATION",
             "title": "Heroic Escalation",
-            "blurb": "Pick which Heroic Escalation you play. This week's = the normal rotation. Start the Heroic Escalation the game offers this week and you go to the one you picked. The game's Escalation screen still shows this week's name and art. Easy and Hard escalations are not changed. When you host, your pick applies to everyone in your game. Not used in Forever worlds or games open to everyone.",
+            "blurb": "Pick which Heroic Escalation you play. This week's = the normal rotation. Start the Heroic Escalation the game offers this week and you go to the one you picked. The game's Escalation screen still shows this week's name and art. Easy and Hard escalations are not changed. When you host, your pick applies to everyone in your game. Not used in Forever worlds or games open to everyone. With Modded mode on, the Heroic Escalation Picker mod changes this in game (F9 next, F10 previous) and its pick wins over this rule.",
             "default": "0",
             "tested": false,
             "choices": [

@@ -191,8 +191,8 @@ function destinationFor(b) {
   const mode = b.gameMode || 'CITY', type = b.gameType || '';
   let hunt = Array.isArray(b.hunts) && b.hunts.length ? String(b.hunts[0]) : '';
   let picked = '';
-  if (type === 'ESCALATION') {   // DF-HEROIC-ESC-1147: the Game Rule "Heroic Escalation" can swap this week's Heroic for another
-    const alt = require('./modes1147').escalationHunt(hunt);
+  if (type === 'ESCALATION') {   // DF-HEROIC-ESC-1147: the Game Rule "Heroic Escalation" (or the HeroicEscalationPicker mod) can swap this week's Heroic for another
+    const alt = require('./modes1147').escalationHunt(hunt, ROOT);
     if (alt !== hunt && huntUrl(alt)) { hunt = alt; picked = ' (picked)'; }
   }
   const label = picked ? `${mode}/${type} ${hunt}${picked}` : `${mode}/${type || '-'} ${b.playerHuntId || hunt || ''}`.trim();
