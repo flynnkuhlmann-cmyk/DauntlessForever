@@ -1620,6 +1620,7 @@ const dyes1147 = require('./dyes1147').create({playerFor,bearerOf,sessions,inven
 const storeRams1147 = require('./store-rams1147').create({playerFor,bearerOf,sessions,inventoryOf,saveState,loadCapture,next:c=>dyes1147.handle(c)}); // DF-STORE-RAMS-1147
 const eventStore1147 = require('./eventstore1147').create({playerFor,bearerOf,sessions,inventoryOf,saveState,chosenEvents:()=>events1147.chosen(),next:c=>storeRams1147.handle(c)}); // DF-EVENTSTORE-1147 (Nov 9): Honest Ozz's Event Store
 const transmogDrops1147 = require('./transmog-drops1147').create({playerFor,bearerOf,sessions,next:c=>eventStore1147.handle(c)}); // DF-TRANSMOG-DROPS-1147
+try { require('./modes1147').txtPick(ROOT); } catch (e) {}   // DF-HEROIC-ESC-TXT-1147: makes data\heroic_escalation.txt (with instructions) when missing
 const modes1147 = require('./modes1147').create({playerFor,bearerOf,sessions,getPlayers:()=>Object.values(state.players||{}),saveState,next:c=>transmogDrops1147.handle(c)});
 
 

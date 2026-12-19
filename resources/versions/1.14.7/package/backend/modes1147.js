@@ -35,9 +35,34 @@ function modPick(root){
  const m=/^\s*(\d+)\s*$/.exec(readText(path.join(mods,HEROIC_MOD,'pick.txt'))||'');
  const n=m?Number(m[1]):NaN;return Number.isInteger(n)&&n>=0&&n<=HEROIC_ESC.length?n:null;
 }
+// DF-HEROIC-ESC-TXT-1147: data\heroic_escalation.txt, a settings file you edit by hand: "heroic = Frost" (or a number
+// 0..6, or "this week"). Read at every escalation start, so a change counts at the next Heroic without a restart.
+// Made with instructions when missing. Order: the mod's pick, then this file, then the Game Rule. null = not set.
+const HEROIC_NAMES=['blaze','shock','umbral','terra','frost','radiant'];
+const HEROIC_TXT='# Heroic Escalation - pick which Heroic Escalation you play (Dauntless Forever 1.14.7)\r\n'+
+ '#\r\n# Write one of these after "heroic =", save this file, then start the Heroic Escalation the game offers this week:\r\n'+
+ '#   this week   Blaze   Shock   Umbral   Terra   Frost   Radiant\r\n'+
+ '# No restart needed: it is read every time a Heroic Escalation starts. Easy and Hard escalations are not changed.\r\n'+
+ '# The Escalation screen still shows this week\'s name and art. When you host, your pick is everyone\'s.\r\n'+
+ '# Not used in Infinite (Forever) worlds or games open to everyone.\r\n#\r\nheroic = this week\r\n';
+function txtPick(root){
+ if(!root||process.env.DF_PUBLIC_GAME==='1')return null;
+ const path=require('path'),file=path.join(root,'data','heroic_escalation.txt'),t=readText(file);
+ if(t===null){try{require('fs').mkdirSync(path.dirname(file),{recursive:true});require('fs').writeFileSync(file,HEROIC_TXT);}catch{}return null;}
+ for(const line of t.split(/\r?\n/)){
+  const m=/^\s*heroic\s*[=:]\s*(.*?)\s*$/i.exec(line.replace(/#.*/,''));if(!m)continue;
+  const v=m[1].toLowerCase().replace(/['"]/g,'').trim();
+  if(!v||/^(this\s*week|this\s*week's|week|default|normal|0)$/.test(v))return 0;
+  if(/^[1-6]$/.test(v))return Number(v);
+  const i=HEROIC_NAMES.findIndex(n=>v===n||v.startsWith(n));if(i>=0)return i+1;
+  return null;
+ }
+ return null;
+}
 function heroicPick(root){
  if(process.env.DF_VER==='forever'||/[\\/]versions[\\/]forever[\\/]/i.test(__dirname))return 0;
  const mod=modPick(root);if(mod!==null)return mod;
+ const txt=txtPick(root);if(txt!==null)return txt;
  const n=Number(process.env.DF_HEROIC_ESCALATION)||0;return Number.isInteger(n)&&n>=1&&n<=HEROIC_ESC.length?n:0;
 }
 // The hunt to start for an escalation request: the client's (this week's Heroic, or an Easy/Hard one), unless it is
@@ -94,4 +119,4 @@ function create(ctx){
  }
  return{handle};
 }
-module.exports={create,destination,huntUrl,unpack,SEASON,escalationHunt,HEROIC_ESC};
+module.exports={create,destination,huntUrl,unpack,SEASON,escalationHunt,HEROIC_ESC,txtPick};
