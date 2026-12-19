@@ -19,18 +19,19 @@ const HEROIC_ESC=['CR19_MatchmakerHunt_Escalation_Armstrong_Heroic','CR19_Matchm
  'CR19_MatchmakerHunt_Escalation_Mint_Heroic','CR19_MatchmakerHunt_Escalation_Glitter_heroic'];
 // DF-HEROIC-ESC-MOD-1147: the bundled UE4SS mod HeroicEscalationPicker (F9 / F10 in game) writes its pick (0..6) to
 // <game>\Archon\Binaries\Win64\ue4ss\Mods\HeroicEscalationPicker\pick.txt. Read at every escalation start, and
-// only while Modded mode is on (data\mods.txt mods=on) and the mod is ticked (ue4ss\Mods\mods.txt): then its pick,
-// 0 = this week's included, wins over the Game Rule. null = no mod pick.
+// only while the mod is switched on for UE4SS: ticked in ue4ss\Mods\mods.txt ("HeroicEscalationPicker : 1"), or an
+// enabled.txt in its folder and not ticked off in mods.txt (a manual install). Then its pick, 0 = this week's
+// included, wins over the Game Rule. null = no mod pick.
 const HEROIC_MOD='HeroicEscalationPicker';
 function readText(f){try{return require('fs').readFileSync(f,'utf8').replace(/^\uFEFF/,'');}catch{return null;}}
 function modPick(root){
  if(!root||process.env.DF_PUBLIC_GAME==='1')return null;
  const path=require('path');
- if(!/^\s*mods\s*=\s*on\s*$/im.test(readText(path.join(root,'data','mods.txt'))||''))return null;
  let game=null;try{game=JSON.parse(readText(path.join(root,'config.json'))||'null')?.GameDir;}catch{}
  if(typeof game!=='string'||!game)return null;
  const mods=path.join(game,'Archon','Binaries','Win64','ue4ss','Mods');
- if(!new RegExp('^\\s*'+HEROIC_MOD+'\\s*:\\s*1\\s*$','im').test(readText(path.join(mods,'mods.txt'))||''))return null;
+ const list=readText(path.join(mods,'mods.txt'))||'',tick=v=>new RegExp('^\\s*'+HEROIC_MOD+'\\s*:\\s*'+v+'\\s*$','im').test(list);
+ if(!tick(1)&&(tick(0)||readText(path.join(mods,HEROIC_MOD,'enabled.txt'))===null))return null;
  const m=/^\s*(\d+)\s*$/.exec(readText(path.join(mods,HEROIC_MOD,'pick.txt'))||'');
  const n=m?Number(m[1]):NaN;return Number.isInteger(n)&&n>=0&&n<=HEROIC_ESC.length?n:null;
 }
