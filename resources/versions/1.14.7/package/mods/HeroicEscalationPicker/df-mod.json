@@ -1,5 +1,5 @@
 {
   "title": "Heroic Escalation Picker",
-  "about": "Pick which of the six Heroic Escalations you play: edit settings.txt in this mod's folder (heroic = Frost) or press F9 / F10 in game. Then start this week's Heroic Escalation.",
-  "keys": [["F9", "next Heroic Escalation"], ["F10", "previous Heroic Escalation"]]
+  "about": "Pick which of the six Heroic Escalations you play: edit settings.txt in this mod's folder (heroic = Frost) or press F9 / F8 in game. Then start this week's Heroic Escalation.",
+  "keys": [["F9", "next Heroic Escalation"], ["F8", "previous Heroic Escalation"]]
 }

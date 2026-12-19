@@ -7,7 +7,7 @@
 -- to one of: this week, Blaze, Shock, Umbral, Terra, Frost, Radiant   (for example  heroic = Frost)  and save.
 -- The mod notices the change within a few seconds, even while the game is running. Or press in game:
 --   F9    next Heroic      (This week's -> Blaze -> Shock -> Umbral -> Terra -> Frost -> Radiant -> This week's)
---   F10   previous Heroic
+--   F8    previous Heroic   (not F10: UE4SS's ConsoleEnablerMod uses F10 for its console)
 -- (the keys rewrite settings.txt, so the file always shows the current pick).
 -- Then start the Heroic Escalation the game offers this week: you go to the one you picked. The Escalation screen still
 -- shows this week's name and art. Easy and Hard escalations are not changed.
@@ -74,7 +74,7 @@ local function settingsText(n)
         "# Change the last line to one of these and save:\r\n" ..
         "#   this week   Blaze   Shock   Umbral   Terra   Frost   Radiant\r\n" ..
         "# Then start the Heroic Escalation the game offers this week: you go to the one you picked.\r\n" ..
-        "# Works while the game is running (read again every few seconds). In game: F9 next, F10 previous.\r\n" ..
+        "# Works while the game is running (read again every few seconds). In game: F9 next, F8 previous.\r\n" ..
         "# Easy and Hard escalations are not changed. When you host, your pick is everyone's.\r\n" ..
         "#\r\n" ..
         "heroic = " .. NAMES[n] .. "\r\n"
@@ -129,7 +129,7 @@ local function readSettings(why)
     if n ~= nil then apply(n, why) end
 end
 
--- F9 / F10: change the pick and rewrite the "heroic =" line in settings.txt (the comments stay)
+-- F9 / F8: change the pick and rewrite the "heroic =" line in settings.txt (the comments stay)
 local function step(d)
     local n = ((Pick or 0) + d) % (COUNT + 1)
     local t = readFile(SettingsFile) or settingsText(n)
@@ -148,18 +148,39 @@ local function step(d)
     t = table.concat(out, "\r\n") .. "\r\n"
     writeFile(SettingsFile, t)
     LastText = t
-    apply(n, d > 0 and "F9" or "F10")
+    apply(n, d > 0 and "F9" or "F8")
+end
+
+-- Are the Dauntless Forever server files new enough to use pick.txt? (they live in the launcher's data folder)
+local function serverFilesCheck()
+    local tried = {}
+    for _, base in ipairs({ os.getenv("LOCALAPPDATA"), os.getenv("USERPROFILE") and (os.getenv("USERPROFILE") .. "\\AppData\\Local") }) do
+        if base then
+            for _, folder in ipairs({ "DauntlessForever", "DauntlessOffline" }) do
+                local f = base .. "\\" .. folder .. "\\versions\\1.14.7\\backend\\modes1147.js"
+                local t = readFile(f)
+                if t then
+                    if t:find("HeroicEscalationPicker", 1, true) then return "server files: ready (" .. f .. ")" end
+                    return "server files: NOT UPDATED (" .. f .. "). Your pick is ignored and you get this week's Heroic: " ..
+                        "close the game and run INSTALL.bat from HeroicEscalationPicker-portable.zip once."
+                end
+                tried[#tried + 1] = f
+            end
+        end
+    end
+    return "server files: could not check (not found in " .. table.concat(tried, ", ") .. "). If you still get this week's Heroic, run INSTALL.bat."
 end
 
 readSettings("settings.txt")
 if Pick == nil then apply(0, "no usable heroic line in settings.txt") end
 
 RegisterKeyBind(Key.F9, function() step(1) end)
-RegisterKeyBind(Key.F10, function() step(-1) end)
+RegisterKeyBind(Key.F8, function() step(-1) end)
 LoopAsync(CHECK_EVERY_MS, function()
     local ok, e = pcall(readSettings, "settings.txt changed")
     if not ok then log("reading settings.txt failed: " .. tostring(e)) end
     return false   -- keep checking
 end)
 
-log("loaded. Edit " .. SettingsFile .. " or press F9 / F10.")
+log("loaded. Edit " .. SettingsFile .. " or press F9 (next) / F8 (previous).")
+log(serverFilesCheck())
