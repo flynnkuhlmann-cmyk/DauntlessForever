@@ -35,8 +35,8 @@ for i,(n,par) in enumerate(ref.bones):arm_data.bones[n]['ue_local']=list(ref.pos
 for p,m in meshes:
     name=os.path.basename(p)
     verts=[(x*0.01,-y*0.01,z*0.01) for x,y,z in m.pos]
-    # mirroring flips winding: reverse each triangle
-    faces=[(m.indices[i],m.indices[i+2],m.indices[i+1]) for i in range(0,len(m.indices),3)]
+    # UE front faces are clockwise; the Y mirror turns them counter-clockwise, which is Blender's front: keep the order
+    faces=[(m.indices[i],m.indices[i+1],m.indices[i+2]) for i in range(0,len(m.indices),3)]
     me=bpy.data.meshes.new(name);me.from_pydata(verts,[],faces);me.update()
     uv=me.uv_layers.new(name='UVMap')
     for poly in me.polygons:

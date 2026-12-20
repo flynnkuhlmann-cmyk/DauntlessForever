@@ -56,7 +56,7 @@ def read(base,debug=False):
     for i in range(n):
         z=d[i*es+es//2:i*es+es]
         if hi:m.normals.append(tuple(v/32767.5-1 if False else v/32767 for v in struct.unpack_from('<3h',z)))
-        else:m.normals.append(tuple(b/127.5-1 for b in z[:3]))
+        else:m.normals.append(tuple(v/127 for v in struct.unpack_from('<3b',z)))   # UE 4.20+: signed bytes
     es,n,d=bulk(r);m.uvs=[]
     for i in range(nv2):
         if full:u,v=struct.unpack_from('<2f',d,i*ntc*8)
