@@ -4,11 +4,12 @@
 const test = require('node:test'), assert = require('node:assert');
 const { Brain, norm } = require('./brain');
 const { resolveKeys, VK } = require('./keys');
+const { Learner } = require('./learner');
 const cfg = require('../bot-config.json');
 const ALL = new Set(['forward', 'back', 'left', 'right', 'dodge', 'sprint', 'jump', 'light', 'heavy', 'special', 'flask']);
 
-function fight({ sens = 0.05, lag = 1, start = [6000, 3000], charge = false, ms = 60000, wall = null } = {}) {
-  const b = new Brain(cfg, ALL);
+function fight({ sens = 0.05, lag = 1, start = [6000, 3000], charge = false, ms = 60000, wall = null, learner = null } = {}) {
+  const b = new Brain(cfg, ALL, learner);
   const me = { x: 0, y: 0, z: 0, yaw: 0, hp: 1000, max: 1000 }, boss = { id: 'b', x: start[0], y: start[1], z: 0, yaw: 0, hp: 3000, max: 3000 };
   const view = { yaw: 120, pitch: 20 }, seen = [], log = { modes: new Set(), hits: 0, dodges: 0, drinks: 0, reached: null };
   let was = new Set(), quake = 0;
@@ -44,6 +45,11 @@ for (const sens of [0.01, 0.05, 0.2]) for (const lag of [0, 1, 2]) {
 test('survives a charging behemoth: dodges, and still wins', () => {
   const r = fight({ charge: true });
   assert.ok(r.boss.hp <= 0 && r.me.hp > 0 && r.dodges > 0, JSON.stringify(r));
+});
+test('still wins while learning, from zero experience', () => {
+  let n = 0;
+  for (let i = 0; i < 20; i++) if (fight({ charge: true, ms: 120000, learner: new Learner(null) }).boss.hp <= 0) n++;
+  assert.ok(n >= 16, `${n} of 20`);
 });
 test('gets around a wall', () => {
   const r = fight({ start: [6000, 0], wall: (x, y) => x > 2000 && x < 2300 && Math.abs(y) < 250 });

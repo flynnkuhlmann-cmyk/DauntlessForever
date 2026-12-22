@@ -1,4 +1,5 @@
 {
+  "learn": true,
   "keys": { "forward": null, "back": null, "left": null, "right": null,
             "dodge": null, "sprint": null, "jump": null,
             "light": null, "heavy": null, "special": null, "flask": null },

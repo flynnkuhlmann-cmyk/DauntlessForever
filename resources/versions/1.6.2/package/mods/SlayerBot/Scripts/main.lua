@@ -161,6 +161,7 @@ local function tick()
             logOnce("nopos", "could not read my position")
         end
     end
+    local weapon = num(get(get(pawn, "Weapon"), "WeaponType")) or 0     -- same as in DamageMeter
     local rot = get(pc, "ControlRotation")
     local vy = num(get(rot, "Yaw"))
     if vy then view = string.format('{"yaw":%s,"pitch":%s}', N(vy), N(num(get(rot, "Pitch")))) end
@@ -180,7 +181,7 @@ local function tick()
     seq = seq + 1
     local f = io.open(OutFile, "w")
     if not f then logOnce("open", "cannot write " .. OutFile) return end
-    f:write(string.format('{"v":1,"seq":%d,"me":%s,"view":%s,"behemoths":[%s]}', seq, me, view, table.concat(list, ",")))
+    f:write(string.format('{"v":1,"seq":%d,"weapon":%.0f,"me":%s,"view":%s,"behemoths":[%s]}', seq, weapon, me, view, table.concat(list, ",")))
     f:close()
     logOnce("writing", "writing " .. OutFile)
 end

@@ -13,8 +13,16 @@ const DEFAULTS = {
   combo: [{ press: 'light', ms: 80, wait: 420 }],
 };
 
+// What the learner's moves press, for how long, and the pause after
+const MOVE = {
+  light: [['light'], 80, 420], heavy: [['heavy'], 120, 700], special: [['special'], 120, 600],
+  'dodge-left': [['left', 'dodge'], 150, 450], 'dodge-right': [['right', 'dodge'], 150, 450],
+  back: [['back'], 500, 0], wait: [[], 300, 0],
+};
+
 class Brain {
-  constructor(config, available) {
+  constructor(config, available, learner) {
+    this.learner = learner || null;
     this.c = { ...DEFAULTS, ...config };
     this.can = (a) => !available || available.has(a);
     this.degPerPx = 0.08;               // mouse sensitivity: a first guess, learned while turning
@@ -55,7 +63,11 @@ class Brain {
   step(s, now) {
     const idle = (mode) => { this.prev = null; this.busy = null; return { hold: [], dx: 0, dy: 0, mode }; };
     if (!s || !s.me || !s.view) return idle('waiting for the game');
-    if (s.me.hp !== null && s.me.hp <= 0) return idle('down');
+    if (s.me.hp !== null && s.me.hp <= 0) {
+      const l = this.learner && this.learner.last;
+      if (l) { this.learner.watch(l.target, l.bossHp, 0); this.learner.score(0); }   // that went badly
+      return idle('down');
+    }
     this.learn(s.view);
 
     const c = this.c, me = s.me, t = this.pick(s), p = this.prev;
@@ -85,6 +97,10 @@ class Brain {
     const hurt = p && me.hp !== null && p.me.hp !== null && me.max && p.me.hp - me.hp > me.max * 0.03;
     // how fast the behemoth itself moves towards where I stand (my own running does not count)
     const closing = same && dt < 0.6 ? (dist(same, me) - d) / dt : 0;
+
+    this.speed = 0.7 * (this.speed || 0) + 0.3 * closing;
+
+    if (this.learner) this.learner.watch(t.id, t.hp, me.hp !== null && me.max ? me.hp / me.max : null);
 
     // 1. get out of the way
     const danger = hurt || (closing > c.chargeSpeed && d < c.chargeRange);
@@ -120,8 +136,22 @@ class Brain {
       return finish('chasing', hold, yaw);
     }
 
-    // 4. hit it
+    // 4. hit it: the learner picks the move, or the fixed combo when learning is off or health cannot be read
     this.still = null;
+    if (this.learner && t.hp !== null && me.hp !== null && me.max) {
+      if (off >= 35 || now < this.nextHit) return finish('fighting', [], yaw);
+      const moves = Object.keys(MOVE).filter((m) => MOVE[m][0].every(this.can));
+      const l = this.learner.last;
+      const situation = [d < c.attackRange * 0.6 ? 'close' : 'near', this.speed > 150 ? 'coming' : this.speed < -150 ? 'leaving' : 'still',
+        t.yaw === null || t.yaw === undefined ? '?' : Math.abs(norm(yaw + 180 - t.yaw)) < 60 ? 'front' : 'side',
+        l && now - l.now < 2500 ? l.move : 'none'].join(' ');
+      const move = this.learner.choose({ weapon: s.weapon || 0, situation, target: t.id, bossHp: t.hp, hp: me.hp / me.max }, moves, now);
+      const [hold, ms, wait] = MOVE[move];
+      if (move.startsWith('dodge')) this.lastDodge = now;
+      this.nextHit = now + ms + wait;
+      this.start('fighting', hold, ms, now);
+      return finish('fighting', hold, yaw);
+    }
     if (off < 35 && now >= this.nextHit && c.combo.length) {
       const h = c.combo[this.combo++ % c.combo.length];
       this.nextHit = now + h.ms + h.wait;

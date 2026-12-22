@@ -2,8 +2,14 @@ SlayerBot - an AI that plays Dauntless 1.6.2 for you (experimental)
 ====================================================================
 
 It fights: turns to the nearest behemoth, runs to it, attacks in combos, dodges when it is charged or hit, goes
-around obstacles, and drinks a flask when low. You still pick the hunt, travel and loot yourself. It follows
-rules; it does not learn new tactics.
+around obstacles, and drinks a flask when low. You still pick the hunt, travel and loot yourself. 
+
+LEARNING
+  Chasing, healing and emergency dodges are fixed rules. Up close it learns by trial and error: it tries moves
+  (attacks, dodges, stepping back, waiting), and scores each one: damage dealt minus damage taken. Early on it
+  experiments a lot and will look clumsy. It remembers per weapon, in learned.json in this folder. Delete that
+  file to start over; copy it to keep a backup. "learn": false in bot-config.json = fixed combo instead.
+  Learn solo: it would take credit for a friend's damage. It cannot see WHICH attack a behemoth is doing.
 
 Tested against a pretend fight only. Not yet tried in the real game, so expect to adjust bot-config.json.
 
@@ -23,7 +29,7 @@ KEYS
   Press F9 off, close the bot, and start it again after a change.
 
 SETTINGS (bot-config.json)
-  combo         what to press in a fight: press (light, heavy, special), ms held, wait before the next one.
+  combo         (only with learning off) what to press in a fight: press (light, heavy, special), ms held, wait before the next one.
                 Change this for your weapon. The default suits melee weapons.
   attackRange   how close to get, in centimetres. Swings in the air = lower it. Ranged weapon = try 1200.
   healBelow     drink below this much health (0.45 = 45%).
@@ -37,4 +43,4 @@ IT DOES NOT WORK?
 
 Use it in your own solo games. Please keep it out of games with other people unless they agree.
 
-AGPL-3.0-only. No network, nothing is installed. Test: node --test bot\brain.test.js
+AGPL-3.0-only. No network, nothing is installed. Test: node --test bot\brain.test.js bot\learner.test.js
