@@ -44,3 +44,8 @@ IT DOES NOT WORK?
 Use it in your own solo games. Please keep it out of games with other people unless they agree.
 
 AGPL-3.0-only. No network, nothing is installed. Test: node --test bot\brain.test.js bot\learner.test.js
+
+SAY THANKS (separate from the bot)
+  Run say-thanks.bat, then press F11 in the game: it says "Thank you. You have a big heart" in chat.
+  Change the text in say-thanks.bat. If chat does not open with Enter in your game, add its key code at the end of
+  the powershell line, for example  -ChatKey 84  for T.
