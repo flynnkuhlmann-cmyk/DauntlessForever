@@ -1,0 +1,2 @@
+# copied only when missing, so your own settings stay
+bot-config.json

@@ -1,0 +1,5 @@
+{
+  "title": "Slayer Bot (experimental)",
+  "about": "An AI that fights behemoths with your Slayer, for solo play. Turn it on here, then run start-bot.bat in the mod's folder. See README.txt.",
+  "keys": [["F9", "bot on or off"], ["F10", "quit the bot"]]
+}

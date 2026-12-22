@@ -1,0 +1,17 @@
+{
+  "keys": { "forward": null, "back": null, "left": null, "right": null,
+            "dodge": null, "sprint": null, "jump": null,
+            "light": null, "heavy": null, "special": null, "flask": null },
+  "attackRange": 450,
+  "sprintRange": 1500,
+  "healBelow": 0.45,
+  "flaskCooldownMs": 6000,
+  "invertY": false,
+  "explore": false,
+  "combo": [
+    { "press": "light", "ms": 80, "wait": 420 },
+    { "press": "light", "ms": 80, "wait": 420 },
+    { "press": "light", "ms": 80, "wait": 420 },
+    { "press": "heavy", "ms": 120, "wait": 900 }
+  ]
+}
