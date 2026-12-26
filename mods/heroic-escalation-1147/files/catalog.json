@@ -496,7 +496,7 @@
    "name": "Dreadfrost Boreus (Heroic)",
    "element": "Frost",
    "complexity": 7.0,
-   "icon": "boreus"
+   "icon": "dreadfrost-boreus"
   },
   "host_radiant": {
    "name": "Lightbound Boreus",
@@ -581,7 +581,7 @@
    "name": "Earthshaper Fenroar",
    "element": "Terra",
    "complexity": 5.0,
-   "icon": "fenroar"
+   "icon": "earthshaper-fenroar"
   },
   "wolf_normal": {
    "name": "Frostwülf",
@@ -593,7 +593,7 @@
    "name": "Gnasher",
    "element": "Neutral",
    "complexity": 1.0,
-   "icon": "ragetail-gnasher"
+   "icon": "gnasher"
   },
   "beaver_alpha": {
    "name": "Ragetail Gnasher",
@@ -641,7 +641,7 @@
    "name": "Kharabak",
    "element": "Terra",
    "complexity": 6.0,
-   "icon": "razorwing-kharabak"
+   "icon": "kharabak"
   },
   "scissors_alpha": {
    "name": "Razorwing Kharabak",
@@ -696,13 +696,13 @@
    "name": "Shockjaw Nayzaga",
    "element": "Shock",
    "complexity": 7.0,
-   "icon": "nayzaga"
+   "icon": "shockjaw-nayzaga"
   },
   "electroquill_heroic": {
    "name": "Shockjaw Nayzaga (Heroic)",
    "element": "Shock",
    "complexity": 8.0,
-   "icon": "nayzaga"
+   "icon": "shockjaw-nayzaga"
   },
   "electroquill_umbral": {
    "name": "Shadowtouched Nayzaga",
@@ -738,7 +738,7 @@
    "name": "Quillshot",
    "element": "Neutral",
    "complexity": 2.0,
-   "icon": "deadeye-quillshot"
+   "icon": "quillshot"
   },
   "bullseye_alpha": {
    "name": "Deadeye Quillshot",
@@ -792,7 +792,7 @@
    "name": "Shrike",
    "element": "Neutral",
    "complexity": 2.0,
-   "icon": "moonreaver-shrike"
+   "icon": "shrike"
   },
   "moonface_alpha": {
    "name": "Moonreaver Shrike",
@@ -816,13 +816,13 @@
    "name": "Bloodshot Shrowd",
    "element": "Umbral",
    "complexity": 9.0,
-   "icon": "shrowd"
+   "icon": "bloodshot-shrowd"
   },
   "rock_normal": {
    "name": "Skarn",
    "element": "Terra",
    "complexity": 3.0,
-   "icon": "rockfall-skarn"
+   "icon": "skarn"
   },
   "rock_alpha": {
    "name": "Rockfall Skarn",
@@ -846,7 +846,7 @@
    "name": "Skraev",
    "element": "Frost",
    "complexity": 3.0,
-   "icon": "winterhorn-skraev"
+   "icon": "skraev"
   },
   "snowflake_alpha": {
    "name": "Winterhorn Skraev",
