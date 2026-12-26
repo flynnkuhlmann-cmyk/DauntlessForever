@@ -1,0 +1,1280 @@
+{
+ "behemoths": {
+  "funguy_normal": {
+   "name": "Agarus",
+   "element": "Terra",
+   "group": "boss",
+   "asset": "/Game/Character/Monsters/BehemothBaseBPs/funguy_normal_bp.funguy_normal_bp_C",
+   "icon": "agarus"
+  },
+  "funguy_heroic": {
+   "name": "Blightbringer Agarus",
+   "element": "Terra",
+   "group": "boss",
+   "asset": "/Game/Character/Monsters/BehemothBaseBPs/funguy_heroic_bp.funguy_heroic_bp_C",
+   "icon": "agarus"
+  },
+  "amber_normal": {
+   "name": "Alyra",
+   "element": "Radiant",
+   "group": "normal",
+   "asset": "/Game/Monsters/aq/amber/normal/amber_normal_bp.amber_normal_bp_C",
+   "icon": "alyra"
+  },
+  "host_beta": {
+   "name": "Lesser Boreus",
+   "element": "Frost",
+   "group": "lesser",
+   "asset": "/Game/Monsters/tp/host/host_beta_bp.host_beta_bp_C",
+   "icon": "boreus"
+  },
+  "host_normal": {
+   "name": "Boreus",
+   "element": "Frost",
+   "group": "normal",
+   "asset": "/Game/Monsters/tp/host/host_normal_bp.host_normal_bp_C",
+   "icon": "boreus"
+  },
+  "host_alpha": {
+   "name": "Dreadfrost Boreus",
+   "element": "Frost",
+   "group": "normal",
+   "asset": "/Game/Monsters/tp/host/host_alpha_bp.host_alpha_bp_C",
+   "icon": "dreadfrost-boreus"
+  },
+  "host_heroic": {
+   "name": "Dreadfrost Boreus (Heroic)",
+   "element": "Frost",
+   "group": "heroic",
+   "asset": "/Game/Monsters/tp/host/host_alpha_bp.host_alpha_bp_C",
+   "icon": "dreadfrost-boreus"
+  },
+  "host_radiant": {
+   "name": "Lightbound Boreus",
+   "element": "Radiant",
+   "group": "normal",
+   "asset": "/Game/Monsters/tp/host/host_radiant_bp.host_radiant_bp_C",
+   "icon": "lightbound-boreus"
+  },
+  "sally_beta": {
+   "name": "Lesser Charrogg",
+   "element": "Blaze",
+   "group": "lesser",
+   "asset": "/Game/Monsters/sq/sally/sq_sally_beta_bp.sq_sally_beta_bp_C",
+   "icon": "charrogg"
+  },
+  "sally_normal": {
+   "name": "Charrogg",
+   "element": "Blaze",
+   "group": "normal",
+   "asset": "/Game/Monsters/sq/sally/sq_sally_normal_bp.sq_sally_normal_bp_C",
+   "icon": "charrogg"
+  },
+  "sally_alpha": {
+   "name": "Firebrand Charrogg",
+   "element": "Blaze",
+   "group": "trial",
+   "asset": "/Game/Monsters/sq/sally/sq_sally_alpha_bp.sq_sally_alpha_bp_C",
+   "icon": "firebrand-charrogg"
+  },
+  "sally_heroic": {
+   "name": "Firebrand Charrogg (Heroic)",
+   "element": "Blaze",
+   "group": "heroic",
+   "asset": "/Game/Monsters/sq/sally/sq_sally_alpha_bp.sq_sally_alpha_bp_C",
+   "icon": "firebrand-charrogg"
+  },
+  "sally_terrogg": {
+   "name": "Sporestruck Charrogg",
+   "element": "Terra",
+   "group": "normal",
+   "asset": "/Game/Monsters/sq/terrogg/sq_sally_terrogg_bp.sq_sally_terrogg_bp_C",
+   "icon": "sporestruck-charrogg"
+  },
+  "glitter_normal": {
+   "name": "Chronovore",
+   "element": "Radiant",
+   "group": "boss",
+   "asset": "/Game/Monsters/glit/glitter/normal/glitter_normal_bp.glitter_normal_bp_C",
+   "icon": "the-chronovore"
+  },
+  "glitter_heroic": {
+   "name": "Soulreaper Chronovore",
+   "element": "Radiant",
+   "group": "boss",
+   "asset": "/Game/Monsters/glit/glitter/normal/glitter_normal_bp.glitter_normal_bp_C",
+   "icon": "the-chronovore"
+  },
+  "fulgar_beta": {
+   "name": "Lesser Drask",
+   "element": "Shock",
+   "group": "lesser",
+   "asset": "/Game/Monsters/fulgar/fulgar_beta_bp.fulgar_beta_bp_C",
+   "icon": "drask"
+  },
+  "fulgar_normal": {
+   "name": "Drask",
+   "element": "Shock",
+   "group": "trial",
+   "asset": "/Game/Monsters/fulgar/fulgar_normal_bp.fulgar_normal_bp_C",
+   "icon": "drask"
+  },
+  "fulgar_alpha": {
+   "name": "Thunderdeep Drask",
+   "element": "Shock",
+   "group": "trial",
+   "asset": "/Game/Monsters/fulgar/fulgar_alpha_bp.fulgar_alpha_bp_C",
+   "icon": "thunderdeep-drask"
+  },
+  "fulgar_umbral": {
+   "name": "Shadowtouched Drask",
+   "element": "Umbral",
+   "group": "trial",
+   "asset": "/Game/Monsters/fulgar/fulgar_umbral_bp.fulgar_umbral_bp_C",
+   "icon": "shadowtouched-drask"
+  },
+  "lerawr_beta": {
+   "name": "Lesser Embermane",
+   "element": "Blaze",
+   "group": "lesser",
+   "asset": "/Game/Monsters/lerawr/lerawr_beta_bp.lerawr_beta_bp_C",
+   "icon": "embermane"
+  },
+  "lerawr_normal": {
+   "name": "Embermane",
+   "element": "Blaze",
+   "group": "normal",
+   "asset": "/Game/Monsters/lerawr/lerawr_normal_bp.lerawr_normal_bp_C",
+   "icon": "embermane"
+  },
+  "lerawr_alpha": {
+   "name": "Bloodfire Embermane",
+   "element": "Blaze",
+   "group": "trial",
+   "asset": "/Game/Monsters/lerawr/lerawr_alpha_bp.lerawr_alpha_bp_C",
+   "icon": "bloodfire-embermane"
+  },
+  "lerawr_heroic": {
+   "name": "Bloodfire Embermane (Heroic)",
+   "element": "Blaze",
+   "group": "heroic",
+   "asset": "/Game/Monsters/lerawr/lerawr_alpha_bp.lerawr_alpha_bp_C",
+   "icon": "bloodfire-embermane"
+  },
+  "terramane_normal": {
+   "name": "Fenroar",
+   "element": "Terra",
+   "group": "normal",
+   "asset": "/Game/Monsters/aq/terramane/blueprints/terramane_normal_bp.terramane_normal_bp_C",
+   "icon": "fenroar"
+  },
+  "terramane_alpha": {
+   "name": "Earthshaper Fenroar",
+   "element": "Terra",
+   "group": "normal",
+   "asset": "/Game/Monsters/aq/terramane/blueprints/terramane_normal_bp.terramane_normal_bp_C",
+   "icon": "earthshaper-fenroar"
+  },
+  "wolf_normal": {
+   "name": "Frostwülf",
+   "element": "Frost",
+   "group": "normal",
+   "asset": "/Game/Monsters/aq/wolf_frost/aq_wolf_frost_bp.aq_wolf_frost_bp_C",
+   "icon": "frostwulf"
+  },
+  "beaver_beta": {
+   "name": "Lesser Gnasher",
+   "element": "Neutral",
+   "group": "lesser",
+   "asset": "/Game/Monsters/mcrollin/mcbeaver_beta_bp.mcbeaver_beta_bp_C",
+   "icon": "gnasher"
+  },
+  "beaver_normal": {
+   "name": "Gnasher",
+   "element": "Neutral",
+   "group": "normal",
+   "asset": "/Game/Monsters/mcrollin/mcbeaver_normal_bp.mcbeaver_normal_bp_C",
+   "icon": "gnasher"
+  },
+  "beaver_alpha": {
+   "name": "Ragetail Gnasher",
+   "element": "Neutral",
+   "group": "trial",
+   "asset": "/Game/Monsters/mcrollin/mcbeaver_alpha_bp.mcbeaver_alpha_bp_C",
+   "icon": "ragetail-gnasher"
+  },
+  "beaver_heroic": {
+   "name": "Ragetail Gnasher (Heroic)",
+   "element": "Neutral",
+   "group": "heroic",
+   "asset": "/Game/Monsters/mcrollin/mcbeaver_alpha_bp.mcbeaver_alpha_bp_C",
+   "icon": "ragetail-gnasher"
+  },
+  "beaver_frost": {
+   "name": "Deepfrost Gnasher",
+   "element": "Frost",
+   "group": "normal",
+   "asset": "/Game/Monsters/mcrollin/beaver_frost/mcbeaver_frost_bp.mcbeaver_frost_bp_C",
+   "icon": "deepfrost-gnasher"
+  },
+  "beaver_blaze": {
+   "name": "Flameborn Gnasher",
+   "element": "Blaze",
+   "group": "normal",
+   "asset": "/Game/Monsters/mcrollin/mcbeaver_blaze_bp.mcbeaver_blaze_bp_C",
+   "icon": "flameborn-gnasher"
+  },
+  "lavaroller_normal": {
+   "name": "Hellion",
+   "element": "Blaze",
+   "group": "normal",
+   "asset": "/Game/Monsters/mcrollin/lavaroller_normal_bp.lavaroller_normal_bp_C",
+   "icon": "hellion"
+  },
+  "lavaroller_alpha": {
+   "name": "Scorchstone Hellion",
+   "element": "Blaze",
+   "group": "normal",
+   "asset": "/Game/Monsters/mcrollin/lavaroller_alpha_bp.lavaroller_alpha_bp_C",
+   "icon": "scorchstone-hellion"
+  },
+  "lavaroller_heroic": {
+   "name": "Scorchstone Hellion (Heroic)",
+   "element": "Blaze",
+   "group": "heroic",
+   "asset": "/Game/Monsters/mcrollin/lavaroller_heroic_bp.lavaroller_heroic_bp_C",
+   "icon": "scorchstone-hellion"
+  },
+  "scissors_normal": {
+   "name": "Kharabak",
+   "element": "Terra",
+   "group": "normal",
+   "asset": "/Game/Monsters/moonface/scissors/scissors_normal_bp.scissors_normal_bp_C",
+   "icon": "kharabak"
+  },
+  "scissors_alpha": {
+   "name": "Razorwing Kharabak",
+   "element": "Terra",
+   "group": "trial",
+   "asset": "/Game/Monsters/moonface/scissors/scissors_alpha_bp.scissors_alpha_bp_C",
+   "icon": "razorwing-kharabak"
+  },
+  "scissors_heroic": {
+   "name": "Razorwing Kharabak (Heroic)",
+   "element": "Terra",
+   "group": "heroic",
+   "asset": "/Game/Monsters/moonface/scissors/scissors_alpha_bp.scissors_alpha_bp_C",
+   "icon": "razorwing-kharabak"
+  },
+  "paper_normal": {
+   "name": "Koshai",
+   "element": "Terra",
+   "group": "trial",
+   "asset": "/Game/Monsters/aq/paper/paper_normal_bp.paper_normal_bp_C",
+   "icon": "koshai"
+  },
+  "paper_heroic": {
+   "name": "Koshai (Heroic)",
+   "element": "Terra",
+   "group": "heroic",
+   "asset": "/Game/Monsters/aq/paper/paper_normal_bp.paper_normal_bp_C",
+   "icon": "koshai"
+  },
+  "paper_radiant": {
+   "name": "Lightbound Koshai",
+   "element": "Radiant",
+   "group": "normal",
+   "asset": "/Game/Monsters/aq/paper/paper_radiant_bp.paper_radiant_bp_C",
+   "icon": "lightbound-koshai"
+  },
+  "paper_umbral": {
+   "name": "Shadowtouched Koshai",
+   "element": "Umbral",
+   "group": "trial",
+   "asset": "/Game/Monsters/aq/paper/paper_umbral_bp.paper_umbral_bp_C",
+   "icon": "shadowtouched-koshai"
+  },
+  "thunderbird_normal": {
+   "name": "Malkarion",
+   "element": "Shock",
+   "group": "trial",
+   "asset": "/Game/Monsters/longbird/thunderbird/thunderbird_trials_bp.thunderbird_trials_bp_C",
+   "icon": "malkarion"
+  },
+  "thunderbird_heroic": {
+   "name": "Stormrider Malkarion",
+   "element": "Shock",
+   "group": "boss",
+   "asset": "/Game/Monsters/longbird/thunderbird/thunderbird_heroic_bp.thunderbird_heroic_bp_C",
+   "icon": "malkarion"
+  },
+  "electroquill_normal": {
+   "name": "Nayzaga",
+   "element": "Shock",
+   "group": "normal",
+   "asset": "/Game/Monsters/sq/electroquill/electroquill_normal_bp.electroquill_normal_bp_C",
+   "icon": "nayzaga"
+  },
+  "electroquill_alpha": {
+   "name": "Shockjaw Nayzaga",
+   "element": "Shock",
+   "group": "normal",
+   "asset": "/Game/Monsters/sq/electroquill/electroquill_alpha_bp.electroquill_alpha_bp_C",
+   "icon": "shockjaw-nayzaga"
+  },
+  "electroquill_heroic": {
+   "name": "Shockjaw Nayzaga (Heroic)",
+   "element": "Shock",
+   "group": "heroic",
+   "asset": "/Game/Monsters/sq/electroquill/electroquill_alpha_bp.electroquill_alpha_bp_C",
+   "icon": "shockjaw-nayzaga"
+  },
+  "electroquill_umbral": {
+   "name": "Shadowtouched Nayzaga",
+   "element": "Umbral",
+   "group": "trial",
+   "asset": "/Game/Monsters/sq/electroquill/electroquill_umbral_bp.electroquill_umbral_bp_C",
+   "icon": "shadowtouched-nayzaga"
+  },
+  "mcrollin_normal": {
+   "name": "Pangar",
+   "element": "Frost",
+   "group": "normal",
+   "asset": "/Game/Monsters/mcrollin/mcrollin_normal_bp.mcrollin_normal_bp_C",
+   "icon": "pangar"
+  },
+  "mcrollin_alpha": {
+   "name": "Frostback Pangar",
+   "element": "Frost",
+   "group": "trial",
+   "asset": "/Game/Monsters/mcrollin/mcrollin_alpha_bp.mcrollin_alpha_bp_C",
+   "icon": "frostback-pangar"
+  },
+  "mcrollin_heroic": {
+   "name": "Frostback Pangar (Heroic)",
+   "element": "Frost",
+   "group": "heroic",
+   "asset": "/Game/Monsters/mcrollin/mcrollin_alpha_bp.mcrollin_alpha_bp_C",
+   "icon": "frostback-pangar"
+  },
+  "habanero_normal": {
+   "name": "Phaelanx",
+   "element": "Blaze",
+   "group": "trial",
+   "asset": "/Game/Monsters/mb/habanero/normal/habanero_normal_bp.habanero_normal_bp_C",
+   "icon": "phaelanx"
+  },
+  "bullseye_beta": {
+   "name": "Lesser Quillshot",
+   "element": "Neutral",
+   "group": "lesser",
+   "asset": "/Game/Monsters/sq/bullseye/bullseye_beta_bp.bullseye_beta_bp_C",
+   "icon": "quillshot"
+  },
+  "bullseye_normal": {
+   "name": "Quillshot",
+   "element": "Neutral",
+   "group": "normal",
+   "asset": "/Game/Monsters/sq/bullseye/bullseye_normal_bp.bullseye_normal_bp_C",
+   "icon": "quillshot"
+  },
+  "bullseye_alpha": {
+   "name": "Deadeye Quillshot",
+   "element": "Neutral",
+   "group": "trial",
+   "asset": "/Game/Monsters/sq/bullseye/bullseye_alpha_bp.bullseye_alpha_bp_C",
+   "icon": "deadeye-quillshot"
+  },
+  "bullseye_heroic": {
+   "name": "Deadeye Quillshot (Heroic)",
+   "element": "Neutral",
+   "group": "heroic",
+   "asset": "/Game/Monsters/sq/bullseye/bullseye_alpha_bp.bullseye_alpha_bp_C",
+   "icon": "deadeye-quillshot"
+  },
+  "bullseye_blaze": {
+   "name": "Flameborn Quillshot",
+   "element": "Blaze",
+   "group": "trial",
+   "asset": "/Game/Monsters/sq/bullseye/bullseye_blaze_bp.bullseye_blaze_bp_C",
+   "icon": "flameborn-quillshot"
+  },
+  "bugbear_normal": {
+   "name": "Rezakiri",
+   "element": "Radiant",
+   "group": "trial",
+   "asset": "/Game/Monsters/moonface/bugbear/bugbear_normal_bp.bugbear_normal_bp_C",
+   "icon": "rezakiri"
+  },
+  "bugbear_blaze": {
+   "name": "Flameborn Rezakiri",
+   "element": "Blaze",
+   "group": "normal",
+   "asset": "/Game/Monsters/moonface/bugbear/bugbear_blaze_bp.bugbear_blaze_bp_C",
+   "icon": "flameborn-rezakiri"
+  },
+  "shadowcat_normal": {
+   "name": "Riftstalker",
+   "element": "Umbral",
+   "group": "trial",
+   "asset": "/Game/Monsters/aq/shadowcat/shadowcat_normal_bp.shadowcat_normal_bp_C",
+   "icon": "riftstalker"
+  },
+  "shadowcat_heroic": {
+   "name": "Riftstalker (Heroic)",
+   "element": "Umbral",
+   "group": "heroic",
+   "asset": "/Game/Monsters/aq/shadowcat/shadowcat_normal_heroic_bp.shadowcat_normal_heroic_bp_C",
+   "icon": "riftstalker"
+  },
+  "mantis_normal": {
+   "name": "Sahvyt",
+   "element": "Shock",
+   "group": "normal",
+   "asset": "/Game/Monsters/bp/mantis/normal/mantis_normal_bp.mantis_normal_bp_C",
+   "icon": "sahvyt"
+  },
+  "moonface_beta": {
+   "name": "Lesser Shrike",
+   "element": "Neutral",
+   "group": "lesser",
+   "asset": "/Game/Monsters/moonface/moonface_beta_bp.moonface_beta_bp_C",
+   "icon": "shrike"
+  },
+  "moonface_normal": {
+   "name": "Shrike",
+   "element": "Neutral",
+   "group": "normal",
+   "asset": "/Game/Monsters/moonface/moonface_normal_bp.moonface_normal_bp_C",
+   "icon": "shrike"
+  },
+  "moonface_alpha": {
+   "name": "Moonreaver Shrike",
+   "element": "Neutral",
+   "group": "trial",
+   "asset": "/Game/Monsters/moonface/moonface_alpha_bp.moonface_alpha_bp_C",
+   "icon": "moonreaver-shrike"
+  },
+  "moonface_heroic": {
+   "name": "Moonreaver Shrike (Heroic)",
+   "element": "Neutral",
+   "group": "heroic",
+   "asset": "/Game/Monsters/moonface/moonface_alpha_bp.moonface_alpha_bp_C",
+   "icon": "moonreaver-shrike"
+  },
+  "crowbear_normal": {
+   "name": "Shrowd",
+   "element": "Umbral",
+   "group": "trial",
+   "asset": "/Game/Monsters/moonface/crowbear_normal_bp.crowbear_normal_bp_C",
+   "icon": "shrowd"
+  },
+  "crowbear_alpha": {
+   "name": "Bloodshot Shrowd",
+   "element": "Umbral",
+   "group": "normal",
+   "asset": "/Game/Monsters/moonface/crowbear_alpha_bp.crowbear_alpha_bp_C",
+   "icon": "bloodshot-shrowd"
+  },
+  "rock_normal": {
+   "name": "Skarn",
+   "element": "Terra",
+   "group": "normal",
+   "asset": "/Game/Monsters/sq/rock/sq_rock_normal_bp.sq_rock_normal_bp_C",
+   "icon": "skarn"
+  },
+  "rock_alpha": {
+   "name": "Rockfall Skarn",
+   "element": "Terra",
+   "group": "trial",
+   "asset": "/Game/Monsters/sq/rock/sq_rock_alpha_bp.sq_rock_alpha_bp_C",
+   "icon": "rockfall-skarn"
+  },
+  "rock_heroic": {
+   "name": "Rockfall Skarn (Heroic)",
+   "element": "Terra",
+   "group": "heroic",
+   "asset": "/Game/Monsters/sq/rock/sq_rock_alpha_bp.sq_rock_alpha_bp_C",
+   "icon": "rockfall-skarn"
+  },
+  "rock_frost": {
+   "name": "Deepfrost Skarn",
+   "element": "Frost",
+   "group": "normal",
+   "asset": "/Game/Monsters/sq/rock_ice/sq_ice_rock_bp.sq_ice_rock_bp_C",
+   "icon": "deepfrost-skarn"
+  },
+  "snowflake_normal": {
+   "name": "Skraev",
+   "element": "Frost",
+   "group": "normal",
+   "asset": "/Game/Monsters/moonface/snowflake_normal_new_bp.snowflake_normal_new_bp_C",
+   "icon": "skraev"
+  },
+  "snowflake_alpha": {
+   "name": "Winterhorn Skraev",
+   "element": "Frost",
+   "group": "trial",
+   "asset": "/Game/Monsters/moonface/snowflake_alpha_bp.snowflake_alpha_bp_C",
+   "icon": "winterhorn-skraev"
+  },
+  "snowflake_heroic": {
+   "name": "Winterhorn Skraev (Heroic)",
+   "element": "Frost",
+   "group": "heroic",
+   "asset": "/Game/Monsters/moonface/snowflake_alpha_bp.snowflake_alpha_bp_C",
+   "icon": "winterhorn-skraev"
+  },
+  "snowflake_alpha_oneeye": {
+   "name": "Kaltauga, Scourge of the Skaldish Highlands",
+   "element": "Frost",
+   "group": "normal",
+   "asset": "/Game/Monsters/moonface/snowflake_alpha_oneeye_bp.snowflake_alpha_oneeye_bp_C",
+   "icon": "winterhorn-skraev"
+  },
+  "shockmane_normal": {
+   "name": "Stormclaw",
+   "element": "Shock",
+   "group": "normal",
+   "asset": "/Game/Monsters/lerawr/shockmane_normal_bp.shockmane_normal_bp_C",
+   "icon": "stormclaw"
+  },
+  "shockmane_alpha": {
+   "name": "Tempestborne Stormclaw",
+   "element": "Shock",
+   "group": "trial",
+   "asset": "/Game/Monsters/lerawr/shockmane_alpha_bp.shockmane_alpha_bp_C",
+   "icon": "tempestborne-stormclaw"
+  },
+  "shockmane_heroic": {
+   "name": "Tempestborne Stormclaw (Heroic)",
+   "element": "Shock",
+   "group": "heroic",
+   "asset": "/Game/Monsters/lerawr/shockmane_alpha_bp.shockmane_alpha_bp_C",
+   "icon": "tempestborne-stormclaw"
+  },
+  "randall_normal": {
+   "name": "Thrax",
+   "element": "Umbral",
+   "group": "boss",
+   "asset": "/Game/Monsters/ml/randall/randall_normal_bp.randall_normal_bp_C",
+   "icon": "thrax"
+  },
+  "randall_heroic": {
+   "name": "Feareater Thrax",
+   "element": "Umbral",
+   "group": "boss",
+   "asset": "/Game/Monsters/ml/randall/randall_heroic_bp.randall_heroic_bp_C",
+   "icon": "thrax"
+  },
+  "armstrong_normal": {
+   "name": "Torgadoro",
+   "element": "Blaze",
+   "group": "boss",
+   "asset": "/Game/Monsters/bp/armstrong/armstrong_normal_bp.armstrong_normal_bp_C",
+   "icon": "torgadoro"
+  },
+  "armstrong_heroic": {
+   "name": "Landbreaker Torgadoro",
+   "element": "Blaze",
+   "group": "boss",
+   "asset": "/Game/Monsters/bp/armstrong/armstrong_heroic_bp.armstrong_heroic_bp_C",
+   "icon": "torgadoro"
+  },
+  "mint_normal": {
+   "name": "Urska",
+   "element": "Frost",
+   "group": "boss",
+   "asset": "/Game/Monsters/lq/mint/mint_normal_bp.mint_normal_bp_C",
+   "icon": "urska"
+  },
+  "mint_heroic": {
+   "name": "Bonechiller Urska",
+   "element": "Frost",
+   "group": "boss",
+   "asset": "/Game/Monsters/lq/mint/mint_heroic_bp.mint_heroic_bp_C",
+   "icon": "urska"
+  },
+  "salt_heroic": {
+   "name": "Valomyr (Heroic)",
+   "element": "Radiant",
+   "group": "heroic",
+   "asset": "/Game/Monsters/sq/salt/sq_salt_normal_heroic_bp.sq_salt_normal_heroic_bp_C",
+   "icon": "valomyr"
+  },
+  "salt_normal": {
+   "name": "Valomyr",
+   "element": "Radiant",
+   "group": "normal",
+   "asset": "/Game/Monsters/sq/salt/sq_salt_normal_bp.sq_salt_normal_bp_C",
+   "icon": "valomyr"
+  }
+ },
+ "modifiers": {
+  "HM_AFTERSHOCK": {
+   "name": "Aftershock",
+   "desc": "Behemoth slam attacks cause targeted shockwaves.",
+   "group": "trial"
+  },
+  "HM_ARMOUR_SHELLSHOCK": {
+   "name": "Shockfall",
+   "desc": "Behemoth rock attacks shellshock and deal bonus damage to Slayers.",
+   "group": "trial"
+  },
+  "HM_BEHEMOTH_LIFESTEAL": {
+   "name": "Vicious Vigor",
+   "desc": "Behemoth regains 1000 health when damaging a Slayer with physical attacks.",
+   "group": "trial"
+  },
+  "HM_BLAZE_BOMBER": {
+   "name": "Blaze Bombers",
+   "desc": "Blaze Bombers spawn periodically. Killing them before they self-destruct grants a stacking damage buff.",
+   "group": "trial"
+  },
+  "HM_BLEEDOUT_RADIANT_JAIL": {
+   "name": "Incandescent Incarceration",
+   "desc": "Slayers that go down will be trapped by a radiant orb.",
+   "group": "trial"
+  },
+  "HM_BLEEDOUTVINES": {
+   "name": "Bleedout Vines",
+   "desc": "When you enter bleedout, vines surround you.",
+   "group": "trial"
+  },
+  "HM_BLIZZARD": {
+   "name": "Whiteout",
+   "desc": "An icy gale wind blows, whipping up blizzards on the battlefield that obscure visibility. Destroy the ice globes to end the blizzards.",
+   "group": "trial"
+  },
+  "HM_COMBUSTION": {
+   "name": "Combustion",
+   "desc": "Behemoths' physical attacks set Slayers on fire.",
+   "group": "trial"
+  },
+  "HM_ENTROPY": {
+   "name": "Entropy",
+   "desc": "Behemoths' physical attacks cause Corruption.",
+   "group": "trial"
+  },
+  "HM_TOXIC_TOUCH": {
+   "name": "Toxic Touch",
+   "desc": "Behemoths' physical attacks leave a pool of poison beneath Slayers struck.",
+   "group": "trial"
+  },
+  "HM_STONEHIDE": {
+   "name": "Stonehide",
+   "desc": "Behemoths' have twice as much health, but lose 10% of their health every time they are staggered.",
+   "group": "trial"
+  },
+  "HM_VITALITY": {
+   "name": "Vitality",
+   "desc": "Behemoths heal continuously, but die when all parts are broken.",
+   "group": "trial"
+  },
+  "HM_COMPLEX_ICY_GRASP": {
+   "name": "Icy Grasp",
+   "desc": "Behemoths have been touched by frost energy, and will periodically cause icy spikes to erupt.",
+   "group": "trial"
+  },
+  "HM_COMPLEX_UMBRAL_INSTABILITY": {
+   "name": "Umbral Instability",
+   "desc": "Behemoths have been touched by unstable umbral energy and will periodically create black holes that must be destroyed.",
+   "group": "trial"
+  },
+  "HM_DANGER_ZONES_ISLAND": {
+   "name": "Danger Zones",
+   "desc": "Danger Zones periodically appear on the island. Avoid them before they explode!",
+   "group": "trial"
+  },
+  "HM_DANGER_ZONES_ISLAND_BLAZE": {
+   "name": "Danger Zones",
+   "desc": "Danger Zones periodically appear on the island. Avoid them before they explode!",
+   "group": "trial"
+  },
+  "HM_DANGER_ZONES_ISLAND_FROST": {
+   "name": "Danger Zones",
+   "desc": "Danger Zones periodically appear on the island. Avoid them before they explode!",
+   "group": "trial"
+  },
+  "HM_DANGER_ZONES_ISLAND_UMBRAL": {
+   "name": "Danger Zones",
+   "desc": "Danger Zones periodically appear on the island. Avoid them before they explode!",
+   "group": "trial"
+  },
+  "HM_DANGER_ZONES_ISLAND_TERRA": {
+   "name": "Poison Pools",
+   "desc": "Poison Pools periodically appear on the island. Avoid them to minimize damage.",
+   "group": "trial"
+  },
+  "HM_DANGER_ZONES_ISLAND_SWARM": {
+   "name": "Poison Pools",
+   "desc": "Poison Pools periodically appear on the island. Avoid them to minimize damage.",
+   "group": "trial"
+  },
+  "HM_PAPER_VINES_ISLAND_TERRA": {
+   "name": "Thorn Pods",
+   "desc": "Thorn Pods spawn in the arena, preventing evasion and dealing damage over time. Vines can be destroyed, or destroy the pods to eliminate the whole patch.",
+   "group": "trial"
+  },
+  "HM_DAZINGBLOWS": {
+   "name": "Dazing Blows",
+   "desc": "Behemoth attacks briefly stun Slayers.",
+   "group": "trial"
+  },
+  "HM_DEADLY": {
+   "name": "Deadly",
+   "desc": "Behemoth physical attacks deal increased damage.",
+   "group": "trial"
+  },
+  "HM_DEATHSTRIKE": {
+   "name": "Deathstrike",
+   "desc": "Behemoths' physical attacks deal massively increased damage.",
+   "group": "trial"
+  },
+  "HM_DEATHTIMER": {
+   "name": "Respawn Timer",
+   "desc": "Slayers have a 30s delay before being able to be respawned.",
+   "group": "trial"
+  },
+  "HM_DESPERATION": {
+   "name": "Desperation",
+   "desc": "Behemoths are unable to enter rage. Once below half health, they become enraged until defeated.",
+   "group": "trial"
+  },
+  "HM_ELECTRIFIED_OBJECTS": {
+   "name": "Shielded",
+   "desc": "Objects created by Behemoths are temporarily electrified, shocking players that attack them.",
+   "group": "trial"
+  },
+  "HM_ELECTRIFY": {
+   "name": "Electrify",
+   "desc": "Behemoths' physical attacks shock Slayers.",
+   "group": "trial"
+  },
+  "HM_ELECTROQUILL_VINES": {
+   "name": "Cradle of Thorns",
+   "desc": "This behemoth has been corrupted by the power of Koshai.",
+   "group": "trial"
+  },
+  "HM_ELEMENTAL": {
+   "name": "Elemental",
+   "desc": "Behemoth attacks are fully elemental, and deal bonus damage.",
+   "group": "trial"
+  },
+  "HM_ENVIRONMENT_DEEPFREEZE": {
+   "name": "Deep Freeze",
+   "desc": "Frost damage is increased. Player stamina costs are increased.",
+   "group": "trial"
+  },
+  "HM_FAST_ATTACKS": {
+   "name": "Behemoth Blitz",
+   "desc": "Behemoth attack speed is increased.",
+   "group": "trial"
+  },
+  "HM_FEROCITY": {
+   "name": "Ferocity",
+   "desc": "Slayer attack speed is increased, but damage taken is increased.",
+   "group": "trial"
+  },
+  "HM_FIREBALLS_WALLS": {
+   "name": "Firewalls",
+   "desc": "Volcanic turrets periodically spawn on the edge of the arena and shoot fireballs.",
+   "group": "trial"
+  },
+  "HM_TERRA_BUFF_PYLONS": {
+   "name": "Crystal Pylons",
+   "desc": "Crystal Pylons occasionally spawn in the arena. Destroying a pylon grants all nearby slayers 30% increased Attack Speed for a short time.",
+   "group": "trial"
+  },
+  "HM_FREE_DODGES": {
+   "name": "Evasive Technique",
+   "desc": "Dodging no longer costs stamina.",
+   "group": "other"
+  },
+  "HM_FRIGID_TOUCH": {
+   "name": "Frigid Touch",
+   "desc": "Behemoth physical attacks apply Chilled to Slayers.",
+   "group": "trial"
+  },
+  "HM_FURY": {
+   "name": "Fury",
+   "desc": "Behemoth rage lasts longer, and empowers the Behemoth's defense and attack.",
+   "group": "trial"
+  },
+  "HM_GLOBAL_BOAR": {
+   "name": "Gruk-gruks",
+   "desc": "Gruk-gruks periodically spawn and charge at Slayers.",
+   "group": "trial"
+  },
+  "HM_GLOBAL_SHARKCAT": {
+   "name": "Styxian Sacrifice",
+   "desc": "Styxian predator fauna will hunt lone and injured Slayers, but will keep their distance from Behemoths.",
+   "group": "trial"
+  },
+  "HM_GLOBAL_SLIME_BLAZE": {
+   "name": "Blaze Smollusks",
+   "desc": "Blaze smollusks inhabit the area and will lay trails of dangerous blaze slime wherever they traverse.",
+   "group": "trial"
+  },
+  "HM_GLOBAL_SLIME_SHOCK": {
+   "name": "Shock Smollusks",
+   "desc": "Shock Smollusks inhabit the area and will lay trails of dangerous shock slime wherever they traverse.",
+   "group": "trial"
+  },
+  "HM_GLOBAL_TESLA_TOWERS": {
+   "name": "Static Shock",
+   "desc": "Spires periodically spawn and target Slayers with Shock projectiles.",
+   "group": "trial"
+  },
+  "HM_GLOBAL_UMBRAL_INSTABILITY": {
+   "name": "Umbral Instability",
+   "desc": "Behemoths have been touched by unstable umbral energy and will periodically create black holes that must be destroyed.",
+   "group": "trial"
+  },
+  "HM_HEROIC": {
+   "name": "Heroic",
+   "desc": "Behemoths are tougher and deal more damage.",
+   "group": "other"
+  },
+  "HM_HEROICPLUS": {
+   "name": "Heroic+",
+   "desc": "Behemoths are tougher and deal more damage.",
+   "group": "other"
+  },
+  "HM_HOST_BOMBER": {
+   "name": "Bombers",
+   "desc": "Bombers spawn periodically. Killing them grants a bonus the next time you deal damage to a behemoth. Stacks multiple times.",
+   "group": "trial"
+  },
+  "HM_HOST_MECHANIC": {
+   "name": "Ice Shield",
+   "desc": "Killing any minion grants a bonus the next time you deal damage to the Boreus or its ice shield. Stacks multiple times.",
+   "group": "trial"
+  },
+  "HM_HOST_SPITTER": {
+   "name": "Spitters",
+   "desc": "Spitters spawn periodically. Killing them grants a bonus the next time you deal damage to a behemoth. Stacks multiple times.",
+   "group": "trial"
+  },
+  "HM_HOST_STALKER": {
+   "name": "Stalkers",
+   "desc": "Stalkers spawn periodically. Killing them grants a bonus the next time you deal damage to a behemoth. Stacks multiple times.",
+   "group": "other"
+  },
+  "HM_HOTSPOT": {
+   "name": "Hot Spot",
+   "desc": "Shock slam attacks leave a temporary shock zone",
+   "group": "trial"
+  },
+  "HM_ICY_GRAVE": {
+   "name": "Icy Grave",
+   "desc": "When Slayers are chilled, a deadly trap starts to spring.",
+   "group": "trial"
+  },
+  "HM_INCDMG_CB": {
+   "name": "Whirling Death",
+   "desc": "Chain Blades deal increased damage.",
+   "group": "other"
+  },
+  "HM_INCDMG_EB": {
+   "name": "Fencer's Spirit",
+   "desc": "Swords deal increased damage.",
+   "group": "other"
+  },
+  "HM_INCDMG_GA": {
+   "name": "Executioner's Spirit",
+   "desc": "Axes deal increased damage.",
+   "group": "other"
+  },
+  "HM_INCDMG_IH": {
+   "name": "Crushing Strength",
+   "desc": "Hammers deal increased damage.",
+   "group": "other"
+  },
+  "HM_INCDMG_MS": {
+   "name": "Piercing Strength",
+   "desc": "Spears deal increased damage.",
+   "group": "other"
+  },
+  "HM_INFERNO": {
+   "name": "Inferno",
+   "desc": "Behemoth on fire effects last longer and deal more damage.",
+   "group": "trial"
+  },
+  "HM_JAGGED": {
+   "name": "Jagged",
+   "desc": "Attacks that would cause wound now cause crippling wound.",
+   "group": "trial"
+  },
+  "HM_LANTERNCHARGE_INC": {
+   "name": "Aetheric Atmosphere",
+   "desc": "+100% Lantern Charge Speed",
+   "group": "other"
+  },
+  "HM_LESS_NORMAL_MORE_EXPOSE": {
+   "name": "Tough Hide",
+   "desc": "Behemoth parts take less damage, but wounded parts take much more damage.",
+   "group": "trial"
+  },
+  "HM_LIGHTNING_CURSE": {
+   "name": "Cursed Lightning",
+   "desc": "Party will periodically be struck by a lightning curse that targets all but one Slayer. If only one Slayer is present, they will take the lightning curse.",
+   "group": "trial"
+  },
+  "HM_LIGHTNING_STARS": {
+   "name": "Lightning Stars",
+   "desc": "Crystals periodically spawn near Slayers and then detonate after a short duration. If destroyed by Slayers, they spawn a buff.",
+   "group": "trial"
+  },
+  "HM_FROZEN_STARS": {
+   "name": "Lightning Stars",
+   "desc": "Crystals periodically spawn near Slayers and then detonate after a short duration. If destroyed by Slayers, they spawn a buff.",
+   "group": "trial"
+  },
+  "HM_UMBRAL_STARS": {
+   "name": "Umbral Stars",
+   "desc": "Crystals periodically spawn near Slayers and then detonate causing corruption after a short duration. If destroyed by Slayers, they spawn a buff.",
+   "group": "other"
+  },
+  "HM_TERRA_MUSHROOMS": {
+   "name": "Toxic Mushrooms",
+   "desc": "Mushrooms periodically spawn near Slayers and detonate after a short time, leaving a pool of poison. If destroyed by Slayers, they spawn a buff.",
+   "group": "other"
+  },
+  "HM_MAXSTAM_INC": {
+   "name": "Enduring Winds",
+   "desc": "Maximum Stamina is substantially increased.",
+   "group": "other"
+  },
+  "HM_MOMENTUM": {
+   "name": "Momentum",
+   "desc": "Unstable attacks increase Behemoth damage if they are not interrupted. Interrupting unstable attacks reduces increased damage.",
+   "group": "trial"
+  },
+  "HM_MOONFACE_VINES": {
+   "name": "Gust of Thorns",
+   "desc": "This behemoth has been corrupted by the power of Koshai.",
+   "group": "trial"
+  },
+  "HM_NEARSIGHT": {
+   "name": "Nearsight",
+   "desc": "Slayers' vision will become shrouded by a cloud of umbral aether.",
+   "group": "trial"
+  },
+  "HM_OBJECTS_BUFFHP": {
+   "name": "Fortifications",
+   "desc": "Objects created by Behemoths have increased health.",
+   "group": "trial"
+  },
+  "HM_POISON_ARENA": {
+   "name": "Poison Island",
+   "desc": "Players take constant damage over time. All player damage lifesteals. Heal orbs spawn when the behemoth is staggered.",
+   "group": "trial"
+  },
+  "HM_RAGESIGHT": {
+   "name": "Nearsight",
+   "desc": "When a Behemoth becomes enraged, slayers' vision is shrouded by a cloud of umbral aether.",
+   "group": "trial"
+  },
+  "HM_RAZORLEAFSHIELD": {
+   "name": "Leaf Shield",
+   "desc": "On enrage, behemoths gain a shield that blocks projectile damage and prevents stamina regeneration. It can be destroyed by projectile damage or by causing a stagger.",
+   "group": "other"
+  },
+  "HM_ROTATING_LIGHTNING": {
+   "name": "Whirling Lightning",
+   "desc": "A rotating spire periodically spawns that shoots out lightning in two directions.",
+   "group": "trial"
+  },
+  "HM_SALLY_VINES": {
+   "name": "Armour of Thorns",
+   "desc": "This behemoth's head and tail have been covered by vines - attacks from these parts wound and cause bonus damage.",
+   "group": "trial"
+  },
+  "HM_SALT_HEROIC": {
+   "name": "Piercing Light",
+   "desc": "Valomyr's drones are more dangerous and harder to kill.",
+   "group": "trial"
+  },
+  "HM_SCISSORS_VINES": {
+   "name": "Sovereign's Chosen",
+   "desc": "This behemoth has been corrupted by the power of Koshai.",
+   "group": "trial"
+  },
+  "HM_SHADOWCAT_HEROIC": {
+   "name": "Chaotic Void",
+   "desc": "Attacks in Riftstalker's void rift are more varied.",
+   "group": "trial"
+  },
+  "HM_SHARKCAT": {
+   "name": "Styxian Sacrifice",
+   "desc": "Styxian predator fauna will hunt lone and injured Slayers, but will keep their distance from Behemoths",
+   "group": "trial"
+  },
+  "HM_SHELLSHOCKING_PROJECTILES": {
+   "name": "Aether Shrapnel",
+   "desc": "Behemoth projectiles explode, dealing bonus damage and Shellshocking Slayers.",
+   "group": "trial"
+  },
+  "HM_SLIME_BLAZE": {
+   "name": "Blaze Smollusks",
+   "desc": "Blaze smollusks inhabit the area and will lay trails of dangerous blaze slime wherever they traverse.",
+   "group": "trial"
+  },
+  "HM_SLIME_FROST": {
+   "name": "Frost Smollusks",
+   "desc": "Frost smollusks inhabit the area and will lay trails of dangerous frost slime wherever they traverse.",
+   "group": "trial"
+  },
+  "HM_SLIME_NEUTRAL": {
+   "name": "Aether Smollusks",
+   "desc": "Aether smollusks inhabit the area and will lay trails of dangerous slime wherever they traverse.",
+   "group": "trial"
+  },
+  "HM_SLIME_RADIANT": {
+   "name": "Radiant Smollusks",
+   "desc": "Radiant smollusks inhabit the area and will lay trails of dangerous radiant slime wherever they traverse.",
+   "group": "trial"
+  },
+  "HM_SLIME_SHOCK": {
+   "name": "Shock Smollusks",
+   "desc": "Shock smollusks inhabit the area and will lay trails of dangerous shock slime wherever they traverse.",
+   "group": "trial"
+  },
+  "HM_SLIME_TERRA": {
+   "name": "Terra Smollusks",
+   "desc": "Terra smollusks inhabit the area and will lay trails of dangerous terra slime wherever they traverse.",
+   "group": "trial"
+  },
+  "HM_SLIME_UMBRAL": {
+   "name": "Umbral Smollusks",
+   "desc": "Umbral smollusks inhabit the area and will lay trails of dangerous umbral slime wherever they traverse.",
+   "group": "trial"
+  },
+  "HM_SPLITTING_LAVA": {
+   "name": "Splitting Lava",
+   "desc": "A lava ball periodically spawns and repeatedly divides in two. Destroying a lava ball grants a buff.",
+   "group": "trial"
+  },
+  "HM_SPLITTING_UMBRAL": {
+   "name": "Splitting Umbral",
+   "desc": "An umbral projectile periodically spawns and repeatedly divides in two. Destroying an umbral projectile grants a buff.",
+   "group": "trial"
+  },
+  "HM_TAILATTACK_FLAMEDMGINC": {
+   "name": "Flaming Tail",
+   "desc": "Behemoth tail attacks do bonus fire damage and cause Slayers to be set on fire.",
+   "group": "trial"
+  },
+  "HM_TESLA_TOWERS": {
+   "name": "Static Shock",
+   "desc": "Spires periodically spawn and target Slayers with Shock projectiles.",
+   "group": "trial"
+  },
+  "HM_TEST_SELF_REVIVE": {
+   "name": "Last Stand",
+   "desc": "Slayers have only one self-revive each.",
+   "group": "trial"
+  },
+  "HM_THICK_SKULL": {
+   "name": "Thick Skull",
+   "desc": "Behemoths are more difficult to stagger.",
+   "group": "trial"
+  },
+  "HM_TRACKING_LIGHTNING_STRIKES": {
+   "name": "Tracking Lightning",
+   "desc": "Slayers will periodically be targeted by a lightning curse that predicts their movements.",
+   "group": "trial"
+  },
+  "HM_VOLATILE_CRYSTAL": {
+   "name": "Volatile Crystal",
+   "desc": "Collect shards to get team bonus damage, but avoid the crystal's detonation!",
+   "group": "trial"
+  },
+  "HM_VOLCANIC": {
+   "name": "Volcanic Vitriol",
+   "desc": "Volcanoes erupt from the ground, spewing lava pools around the battlefield.",
+   "group": "trial"
+  },
+  "HM_WEAKSPOT": {
+   "name": "Weak Spot",
+   "desc": "Behemoths are more durable, but have a conductive weak point.",
+   "group": "trial"
+  },
+  "HM_WEAKSPOT_BLAZE": {
+   "name": "Weak Spot",
+   "desc": "Behemoths are more durable, but have a combustible weak point.",
+   "group": "trial"
+  },
+  "HM_WEAKSPOT_UMBRAL": {
+   "name": "Weak Spot",
+   "desc": "Behemoths are more durable, but have an unstable weak point.",
+   "group": "trial"
+  },
+  "HM_WEAKSPOT_TERRA": {
+   "name": "Weak Spot",
+   "desc": "Behemoths are more durable, but have an unstable weak point.",
+   "group": "trial"
+  },
+  "HM_WISP_COLLECTION": {
+   "name": "Shard Collection",
+   "desc": "Behemoths are more durable, collect shards to gain bonus damage for your team!",
+   "group": "trial"
+  },
+  "HM_PLANAR_VOYAGE_GLOBAL": {
+   "name": "Planar Voyage",
+   "desc": "Step on a portal to visit the Umbral realm.. Slayers in the Umbral realm cannot be staggered and take 50% less damage. Upon returning, for every 750 damage dealt, allies get a short 10% damage buff.",
+   "group": "other"
+  },
+  "HM_POISON_BLOOD": {
+   "name": "Poison Blood",
+   "desc": "Breaking a behemoth part spawns a pool of poison",
+   "group": "other"
+  },
+  "HM_PRIMAL_BLOODLESS": {
+   "name": "Bloodless Suppression",
+   "desc": "The ancient pillar prevents all wound damage. Destroy the pillar to enable wound damage and cause Behemoth attacks to drain health until the round ends or the pillar is rebuilt.",
+   "group": "other"
+  },
+  "HM_PRIMAL_IMMORTAL": {
+   "name": "Immortal Suppression",
+   "desc": "The ancient pillar prevents all healing. Destroy the pillar to enable healing and prevent Behemoths from falling below 25% health until the pillar is rebuilt.",
+   "group": "other"
+  },
+  "HM_PRIMAL_UNBREAKABLE": {
+   "name": "Unbreakable Suppression",
+   "desc": "The ancient pillar prevents all part damage. Destroy the pillar to enable part damage and cause damaging radiant crystals to grow on Behemoths until the pillar is rebuilt.",
+   "group": "other"
+  },
+  "HM_ELDER_SPIKES": {
+   "name": "Elder Shields",
+   "desc": "Behemoth is surrounded by spiked shields that shock slayers that attack it.",
+   "group": "other"
+  },
+  "HM_SUMMON_LERAWR_BETA": {
+   "name": "Lesser Embermanes",
+   "desc": "Meant to bring Lesser Embermanes along. Unfinished in the game.",
+   "group": "pack"
+  },
+  "HM_SUMMON_FULGAR_BETA": {
+   "name": "Lesser Drasks",
+   "desc": "Meant to bring Lesser Drasks along. Unfinished in the game.",
+   "group": "pack"
+  },
+  "HM_SUMMON_BEAVER_BETA": {
+   "name": "Lesser Gnashers",
+   "desc": "Meant to bring Lesser Gnashers along. Unfinished in the game.",
+   "group": "pack"
+  },
+  "HM_SUMMON_SALLY_BETA": {
+   "name": "Lesser Charroggs",
+   "desc": "Meant to bring Lesser Charroggs along. Unfinished in the game.",
+   "group": "pack"
+  },
+  "HM_SUMMON_BULLSEYE_BETA": {
+   "name": "Lesser Quillshots",
+   "desc": "Meant to bring Lesser Quillshots along. Unfinished in the game.",
+   "group": "pack"
+  },
+  "HM_SUMMON_ELECTROQUILL_WEAK": {
+   "name": "Weak Nayzagas",
+   "desc": "Meant to bring Weak Nayzagas along. Unfinished in the game.",
+   "group": "pack"
+  },
+  "HM_SUMMON_SHRIKES_WEAK": {
+   "name": "Weak Shrikes",
+   "desc": "Meant to bring Weak Shrikes along. Unfinished in the game.",
+   "group": "pack"
+  },
+  "HM_SUMMON_MOONFACE_BETA": {
+   "name": "Lesser Shrikes",
+   "desc": "Meant to bring Lesser Shrikes along. Unfinished in the game.",
+   "group": "pack"
+  },
+  "HM_SUMMON_SCISSORS_NORMAL": {
+   "name": "Kharabaks",
+   "desc": "Meant to bring Kharabaks along. Unfinished in the game.",
+   "group": "pack"
+  },
+  "HM_SUMMON_ROCK_NORMAL": {
+   "name": "Skarns",
+   "desc": "Meant to bring Skarns along. Unfinished in the game.",
+   "group": "pack"
+  },
+  "HM_SUMMON_SALT_NORMAL": {
+   "name": "Valomyrs",
+   "desc": "Meant to bring Valomyrs along. Unfinished in the game.",
+   "group": "pack"
+  },
+  "HM_SUMMON_SNOWFLAKE_NORMAL": {
+   "name": "Skraevs",
+   "desc": "Meant to bring Skraevs along. Unfinished in the game.",
+   "group": "pack"
+  },
+  "HM_SUMMON_SHADOWCAT_NORMAL": {
+   "name": "Riftstalkers",
+   "desc": "Meant to bring Riftstalkers along. Unfinished in the game.",
+   "group": "pack"
+  },
+  "HM_SUMMON_PAPER_NORMAL": {
+   "name": "Koshais",
+   "desc": "Meant to bring Koshais along. Unfinished in the game.",
+   "group": "pack"
+  },
+  "HM_SWORD_MASTER": {
+   "name": "Sword Master",
+   "desc": "Swords deal 100% more damage. All other weapons deal 50% less damage.",
+   "group": "other"
+  },
+  "HM_AXE_MASTER": {
+   "name": "Axe Master",
+   "desc": "Axes deal 100% more damage. All other weapons deal 50% less damage.",
+   "group": "other"
+  },
+  "HM_PIKE_MASTER": {
+   "name": "Pike Master",
+   "desc": "War Pikes deal 100% more damage. All other weapons deal 50% less damage.",
+   "group": "other"
+  },
+  "HM_HAMMER_MASTER": {
+   "name": "Hammer Master",
+   "desc": "Hammers deal 100% more damage. All other weapons deal 50% less damage.",
+   "group": "other"
+  },
+  "HM_REPEATER_MASTER": {
+   "name": "Repeater Master",
+   "desc": "Ostian Repeaters deal 100% more damage. All other weapons deal 50% less damage.",
+   "group": "other"
+  },
+  "HM_CHAIN_MASTER": {
+   "name": "Chain Master",
+   "desc": "Chain Blades deal 100% more damage. All other weapons deal 50% less damage.",
+   "group": "other"
+  },
+  "HM_STRIKER_MASTER": {
+   "name": "Striker Master",
+   "desc": "Aether Strikers deal 100% more damage. All other weapons deal 50% less damage.",
+   "group": "other"
+  },
+  "HM_UNSHAKABLE": {
+   "name": "Unshakable",
+   "desc": "Behemoths cannot be staggered.",
+   "group": "other"
+  },
+  "HM_PUSHANDPULL": {
+   "name": "Push and Pull",
+   "desc": "Slayers take continuous slow damage over time, but have 5% lifesteal on attacks.",
+   "group": "other"
+  },
+  "HM_ANEMIC": {
+   "name": "Exhaustion",
+   "desc": "While at full health, deal 50% increased damage. While missing any health, deal 50% decreased damage.",
+   "group": "other"
+  },
+  "HM_TOXIC_SHIELD": {
+   "name": "Toxic Shields",
+   "desc": "When you gain shields, lose an equal amount of health.",
+   "group": "other"
+  }
+ }
+}

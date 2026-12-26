@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trials</title>
+<style>
+:root{--bg:#0e141b;--card:#17202a;--line:#2a3846;--text:#e6edf3;--dim:#93a4b4;--accent:#6cc7f0;--bad:#f08a7a;--ok:#7fd8a4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 "Segoe UI",system-ui,sans-serif;padding-bottom:110px}
+main{max-width:1060px;margin:0 auto;padding:28px 20px}h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:34px 0 4px}p{margin:0 0 12px;color:var(--dim)}
+button,select,input{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 10px}button{cursor:pointer}
+button:hover,select:hover{border-color:var(--accent)}:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.pic{width:68px;height:68px;margin:-8px -8px -8px -10px;object-fit:contain;flex:none}.beh{display:flex;align-items:center;gap:10px;width:100%;text-align:left;min-height:58px;padding:6px 10px}.beh span{flex:1;min-width:0}.beh:after{content:"▾";color:var(--dim)}.beh:disabled{opacity:.5;cursor:default}
+.dim{color:var(--dim);font-size:13px}.beh small,.tile small{display:block;color:var(--dim);font-size:13px}
+dialog{width:min(860px,94vw);height:min(720px,88vh);padding:0;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px}dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#000a}
+.dtop{display:flex;gap:10px;padding:14px;border-bottom:1px solid var(--line)}.dtop input{flex:1;min-width:0}#tiles{overflow:auto;padding:4px 14px 14px}#tiles h3{font-size:14px;margin:14px 0 8px;color:var(--dim)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;padding:10px 14px 0}.tabs [aria-pressed=true]{border-color:var(--accent);background:#22303d}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}.tile{display:flex;align-items:center;gap:10px;text-align:left;padding:6px 10px;min-height:58px}.tile[aria-pressed=true]{border-color:var(--accent);background:#22303d}
+.need{color:#e7c46a;font-size:13px}label.check{display:flex;gap:8px;align-items:center;margin:12px 0}
+footer{position:fixed;left:0;right:0;bottom:0;background:#121a22;border-top:1px solid var(--line)}footer>div{max-width:1060px;margin:0 auto;padding:12px 20px;display:flex;gap:12px;align-items:center}
+#msg{flex:1;font-size:14px}#msg.bad{color:var(--bad)}#msg.ok{color:var(--ok)}#save{background:var(--accent);border-color:var(--accent);color:#06202e;font-weight:600}
+.note{border:1px solid #6b5a2a;background:#2a2416;border-radius:8px;padding:10px 14px;margin:14px 0;color:#eddcae}
+@media(max-width:760px){.trials{grid-template-columns:minmax(0,1fr)}footer>div{flex-wrap:wrap}#msg{flex-basis:100%}}
+.trials{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}.trial{border:1px solid var(--line);border-radius:10px;padding:14px 16px}.trial h2{margin:0 0 10px}.trial h3{font-size:14px;margin:16px 0 6px;color:var(--dim)}.trial select{width:100%}.mod{margin-top:8px}.mod .dim{margin-top:4px}
+@media(max-width:760px){.trials{grid-template-columns:minmax(0,1fr)}}
+</style></head><body><main>
+<h1>Trials</h1><p>Dauntless 1.14.7, your own hunts only. Choices count from the next Trial you start.</p><div id="notes"></div>
+<h2>Last Trial</h2><p id="last"></p><button type="button" id="report">Make a report</button> <button type="button" id="again">Check again</button>
+<h2>Your Trials</h2><p>Start the Trial the game offers, on either difficulty; you fight the behemoth picked here. The Trials screen in Ramsgate still shows this week's behemoth and modifiers.</p><div class="trials" id="trials"></div>
+</main><dialog id="pick" aria-label="Choose a behemoth"><div class="dtop"><input type="search" id="seek" placeholder="Search behemoths" aria-label="Search behemoths"><button type="button" id="shut">Cancel</button></div><div class="tabs" id="tabs"></div><div id="tiles"></div></dialog><footer><div><label class="check" style="margin:0"><input type="checkbox" id="on"> Mod on</label><span id="msg" role="status"></span><button id="reset">Reset choices</button><button id="gone">Remove mod</button><button id="save">Save</button></div></footer>
+<script>
+const $=i=>document.getElementById(i),key=location.search;let S,C,cat;
+const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+const say=(t,c='')=>{$('msg').textContent=t;$('msg').className=c};
+const api=async(p,b)=>{let r;try{r=await fetch(p+key,b===undefined?{}:{method:'POST',body:JSON.stringify(b)})}catch{throw Error('The black window was closed. Start the .bat file again.')}const j=await r.json();if(!r.ok)throw Error(j.error);return j};
+const dirty=()=>{say('Not saved yet');draw()};
+function notes(){const s=S.status,n=[],h=s.hunts?.at(-1);
+ const box=(t,label,run)=>n.push(el('div',{className:'note'},t,...(label?[el('div',{style:'margin-top:8px'},el('button',{type:'button',textContent:label,onclick:run}))]:[])));
+ if(s.undone)box('The mod is NOT active: the launcher replaced the server files and took it out. '+(s.keeps?'':'Turn on "Keep my server files" below first. ')+'Then press Save, close the game and press Play again.');
+ if(s.keeps===false)box('"Keep my server files" is off in the launcher. The launcher will take the mod out the next time it starts. While it is on, you get no new server files.','Turn it on',async()=>{try{S.status=(await api('/keep',{})).status;notes();say('"Keep my server files" is on.','ok')}catch(e){say(e.message,'bad')}});
+ if(s.keeps===null)box('In the launcher, open Settings and turn on "Keep my server files". Without it the launcher takes the mod out at its next start.');
+ if(s.needRestart)box('Close the game and press Play again once: the mod was just added or updated while the game was running.');
+ $('notes').replaceChildren(...n);
+ let t='No Trial has reached the mod yet.';
+ if(h){const when=new Date(h.at).toLocaleString();
+  if(h.skipped)t=when+': the mod stayed out of that Trial ('+h.skipped+').';
+  else t=when+': '+h.tier+' Trial, '+(cat.behemoths[h.behemoth]?.name||'its own behemoth')+', '+(h.modifiers?(h.modifiers.map(k=>k==='HM_ZERO_SELF_REVIVE'?'no self-revives':cat.modifiers[k]?.name||k).join(' + ')||'no modifiers'):'its own modifiers')+'. '+({yes:'The hunt server loaded your choices.',no:'The hunt server started WITHOUT your modifiers. Please make a report.',failed:'The hunt server refused your modifiers. Please make a report.'}[h.loaded]||(h.error?'It ran without your modifiers: '+h.error+'.':'')||'Not known yet whether the hunt server loaded your choices.')}
+ $('last').textContent=t}
+function select(value,groups,label,set){const s=el('select',{ariaLabel:label});for(const[g,opts]of groups){const to=g?s.appendChild(el('optgroup',{label:g})):s;for(const[v,t]of opts)to.append(el('option',{value:v,textContent:t}))}s.value=value;s.onchange=()=>{set(s.value);dirty()};return s}
+const pic=k=>{const i=el('img',{className:'pic',src:'icons/'+cat.behemoths[k].icon+'.webp'+key,alt:'',loading:'lazy'});i.onerror=()=>i.remove();return i};
+const face=(v,t)=>{const b=cat.behemoths[v];return b?[pic(v),el('span',{},b.name,el('small',{textContent:b.element}))]:[el('span',{textContent:t})]};
+const GROUPS=[['trial','Normally in Trials'],['heroic','Heroic'],['normal','Non-heroic'],['boss','Escalation bosses (untested in the Trials arena)'],['lesser','Lesser']],TAB={};for(const[k,t]of GROUPS)TAB[t]={trial:'Trials',boss:'Bosses'}[k]||t;
+let shown=()=>{},tab='All';
+// Like select(), for behemoths: a button that opens the icons.
+function choose(value,groups,label,set){
+ const text=groups.flatMap(g=>g[1]).find(([v])=>v===value),b=el('button',{type:'button',className:'beh',ariaLabel:label+': '+(text?text[1]:'')},...face(value,text?text[1]:''));
+ b.onclick=()=>{
+  shown=()=>{
+   $('tabs').replaceChildren(...['All',...groups.map(g=>TAB[g[0]]).filter(Boolean)].map(t=>{const x=el('button',{type:'button',textContent:t,onclick(){tab=t;shown();[...$('tabs').children].find(y=>y.textContent===t).focus()}});x.setAttribute('aria-pressed',t===tab);return x}));
+   const q=$('seek').value.trim().toLowerCase(),out=[];
+   for(const[g,opts]of groups){if(tab!=='All'&&TAB[g]!==tab)continue;const l=opts.filter(([,t])=>!q||t.toLowerCase().includes(q));if(!l.length)continue;if(g)out.push(el('h3',{textContent:g}));
+    out.push(el('div',{className:'tiles',style:g?'':'margin-top:12px'},...l.map(([v,t])=>{const x=el('button',{type:'button',className:'tile',onclick(){$('pick').close();set(v);dirty();document.querySelector('[data-at="'+label+'"]')?.focus()}},...face(v,t));x.setAttribute('aria-pressed',v===value);return x})))}
+   $('tiles').replaceChildren(...(out.length?out:[el('p',{textContent:'No behemoth matches.',style:'padding:14px 0'})]))};
+  $('seek').value='';tab='All';shown();$('pick').showModal();$('tiles').scrollTop=0;$('seek').focus()};
+ b.dataset.at=label;return b}
+const byName=(a,b)=>a[1].localeCompare(b[1]);
+function draw(){
+ const beh=Object.entries(cat.behemoths),mo=Object.entries(cat.modifiers),names=mo.map(([,v])=>v.name);
+ const list=GROUPS.map(([g,t])=>[t,beh.filter(([,v])=>v.group===g).map(([k,v])=>[k,v.name+' ('+v.element+')']).sort(byName)]);
+ const text=([k,v])=>[k,v.name+(names.filter(n=>n===v.name).length>1?' - '+k.replace('HM_','').toLowerCase().replaceAll('_',' '):'')];
+ const mods=[['trial','Made for Trials'],['other','Other modifiers (may do nothing here)'],['pack','Extra behemoths (unfinished in the game)']].map(([g,t])=>[t,mo.filter(([,v])=>v.group===g).map(text).sort(byName)]);
+ $('trials').replaceChildren(...S.TIERS.map(tier=>{const c=C[tier],name=S.TIER_NAME[tier],d=el('div',{className:'trial'},el('h2',{textContent:name}),
+   el('h3',{textContent:'Behemoth'}),choose(c.behemoth,[['',[['',"This week's behemoth"]]],...list],name+' behemoth',v=>c.behemoth=v),
+   el('h3',{textContent:'Modifiers'}),select(c.own?'own':'',[['',[['',"This week's modifiers"],['own','My own modifiers']]]],name+' modifiers',v=>c.own=!!v));
+  if(c.own){c.modifiers.forEach((v,i)=>{
+    const m=el('div',{className:'mod'},select(v,[['',[['','No modifier']]],...mods.map(([t,l])=>[t,l.filter(([k])=>k===v||!c.modifiers.includes(k))])],name+' modifier '+(i+1),x=>c.modifiers[i]=x));
+    if(v)m.append(el('div',{className:'dim',textContent:cat.modifiers[v].desc}));d.append(m)});
+   const b=el('input',{type:'checkbox',checked:c.noRevive,onchange(){c.noRevive=b.checked;dirty()}});d.append(el('label',{className:'check'},b,tier==='Elite'?' No self-revives (as usual on Dauntless)':' No self-revives'))}
+  return d}));
+ $('on').checked=C.enabled;notes()}
+$('seek').oninput=()=>shown();$('shut').onclick=()=>$('pick').close();$('on').onchange=e=>{C.enabled=e.target.checked;dirty()};
+$('reset').onclick=()=>{C=structuredClone(S.defaults);dirty()};
+$('save').onclick=async()=>{try{const r=await api('/apply',C);C=r.config;S.status=r.status;draw();say(C.enabled?(!S.status.needRestart?'Saved. It counts from your next Trial.':'Saved. Close the game and press Play again first.'):'Saved. The mod is off.','ok')}catch(e){say(e.message,'bad')}};
+$('again').onclick=async()=>{try{S.status=(await api('/state')).status;notes();say('Checked.')}catch(e){say(e.message,'bad')}};
+$('report').onclick=async()=>{try{say('Saved: '+(await api('/report',{})).file,'ok')}catch(e){say(e.message,'bad')}};
+$('gone').onclick=async()=>{if(!confirm('Remove the mod and its settings?'))return;try{S.status=(await api('/remove',{})).status;C=structuredClone(S.defaults);draw();say('Removed. Saving here installs it again.','ok')}catch(e){say(e.message,'bad')}};
+api('/state').then(r=>{S=r;C=r.config;cat=r.catalog;draw();say(r.status.installed||r.status.undone?'':'Not installed yet: Save installs it.')}).catch(e=>say(e.message,'bad'));
+</script></body></html>
