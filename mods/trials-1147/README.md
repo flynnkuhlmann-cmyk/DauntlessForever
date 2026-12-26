@@ -3,8 +3,8 @@
 - **Pick the behemoth** of the Normal and the Dauntless Trial: any of 87, not only the 22 of the Trials rotation.
 - **Pick the modifiers:** keep this week's, or choose up to four, with or without self-revives.
 
-Not yet confirmed in a running game. Checked: the generated tables, the backend's answers, the settings page, and use next
-to the Heroic Escalation mod.
+Confirmed in a running game: the mod works and loads the picked behemoth. Known: with Agarus, the behemoth picture in the
+top right stayed empty (cause not found yet; the game's own data for it looks complete).
 
 ## Use
 
