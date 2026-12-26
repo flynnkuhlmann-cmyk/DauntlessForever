@@ -4,8 +4,8 @@
 - **Pick the behemoths:** one in rounds 1 and 3, two in rounds 2 and 4 (as in the game), the modifiers they share, and the boss of the last round.
 - **Pick the amps:** set what the station after each round offers. Fill all three slots, or one and leave the rest random. Any season's amps; ban others; always the best rank.
 
-Picking the heroic is confirmed in a running game. Picked behemoths and amps are not yet: they were checked against the
-game's files and the local backend of server files 2026-12-24.
+Confirmed in a running game: the heroic, the behemoths and the amps. Not yet: the behemoth icons of rounds 1-4 on the
+results screen (empty before; fixed from how the game's code fills them).
 
 ## Use
 

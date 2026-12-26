@@ -168,12 +168,24 @@ function patchSpecs(t, h, rolled) {
     put('BaseGeneratorLevel', int(level)); put('ScaledChallengeLevel', int(level)); put('ComplexityScore', flt(complexity));
     return b;
   };
+  // The game writes a round's behemoths down for its round screens only when the round's first entry is not a fixed
+  // encounter (it takes every fixed one for the boss). So rounds 1-4 get a first entry of the rolled kind that no
+  // threat level can reach: the game skips it, fights the fixed one behind it, and still shows the icons.
+  const bossEntry = t.each(rounds[4], 'PossibleEncounters')[0];
+  const unreachable = () => {
+    const b = Buffer.from(t.b.subarray(bossEntry.at, bossEntry.end)), put = (g, v) => v.copy(b, g.at - bossEntry.at);
+    put(t.get(t.each(bossEntry, 'ConditionsRequired')[0], 'MinChallengeLevelRequired'), int(100000));
+    put(t.get(t.into(bossEntry, 'Encounter'), 'EncounterType'), t.id('EEncounterType::ProcedurallyGeneratedEncounter'));
+    return b;
+  };
   rolled.forEach((r, i) => {
     if (!r) return;
     const level = Math.floor((56 + 6 * i) / r.behemoths.length);     // the game sets the real level from the threat level
     const els = [...r.behemoths.map((k) => entry(k, 'Behemoth', level, catalog.behemoths[k].complexity)),
       ...r.modifiers.map((k) => entry(k, 'Modifier', catalog.modifiers[k].level, catalog.modifiers[k].complexity))];
-    for (const pe of t.each(rounds[i], 'PossibleEncounters')) {
+    const list = t.each(rounds[i], 'PossibleEncounters');
+    if (i < 4) { t.edit(list.tag.at, list.tag.at + 4, int(list.length + 1)); t.edit(list.head.at, list.head.at, unreachable(), list[0].up); }
+    for (const pe of list) {
       const enc = t.into(pe, 'Encounter'), ty = t.get(enc, 'EncounterType');
       t.edit(ty.at, ty.end, t.id('EEncounterType::FixedEncounter'));
       t.fill(t.into(enc, 'Fixed_Encounter'), 'EncounterContent', els);
