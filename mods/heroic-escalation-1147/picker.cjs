@@ -75,6 +75,8 @@ function serve(root) {
     const u = new URL(q.url, 'http://127.0.0.1');
     if (q.headers.host !== `127.0.0.1:${srv.address().port}` || u.searchParams.get('key') !== key) return json(403, { error: 'Open this page from the .bat file.' });
     if (q.method === 'GET' && u.pathname === '/') { s.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); return s.end(page); }
+    const icon = /^\/icons\/([a-z-]+\.webp)$/.exec(u.pathname);
+    if (q.method === 'GET' && icon) return fs.readFile(path.join(__dirname, 'icons', icon[1]), (e, d) => { if (e) return json(404, { error: 'not found' }); s.writeHead(200, { 'Content-Type': 'image/webp', 'Cache-Control': 'private, max-age=86400' }); s.end(d); });
     const run = (body) => {
       try {
         if (u.pathname === '/state') return json(200, { catalog, ROUND_BEHEMOTHS, ROUND_MODIFIERS, config: readConfig(root), defaults: HEROIC.defaults(), status: status(root) });

@@ -477,367 +477,439 @@
    "name": "Blightbringer Agarus",
    "element": "Terra",
    "complexity": 5.0,
-   "boss": true
+   "boss": true,
+   "icon": "agarus"
   },
   "amber_normal": {
    "name": "Alyra",
    "element": "Radiant",
-   "complexity": 8.0
+   "complexity": 8.0,
+   "icon": "alyra"
   },
   "host_normal": {
    "name": "Boreus",
    "element": "Frost",
-   "complexity": 4.0
+   "complexity": 4.0,
+   "icon": "boreus"
   },
   "host_heroic": {
    "name": "Dreadfrost Boreus (Heroic)",
    "element": "Frost",
-   "complexity": 7.0
+   "complexity": 7.0,
+   "icon": "boreus"
   },
   "host_radiant": {
    "name": "Lightbound Boreus",
    "element": "Radiant",
-   "complexity": 4.0
+   "complexity": 4.0,
+   "icon": "lightbound-boreus"
   },
   "sally_normal": {
    "name": "Charrogg",
    "element": "Blaze",
-   "complexity": 3.0
+   "complexity": 3.0,
+   "icon": "firebrand-charrogg"
   },
   "sally_alpha": {
    "name": "Firebrand Charrogg",
    "element": "Blaze",
-   "complexity": 5.0
+   "complexity": 5.0,
+   "icon": "firebrand-charrogg"
   },
   "sally_heroic": {
    "name": "Firebrand Charrogg (Heroic)",
    "element": "Blaze",
-   "complexity": 5.0
+   "complexity": 5.0,
+   "icon": "firebrand-charrogg"
   },
   "sally_terrogg": {
    "name": "Sporestruck Charrogg",
    "element": "Terra",
-   "complexity": 5.0
+   "complexity": 5.0,
+   "icon": "sporestruck-charrogg"
   },
   "glitter_heroic": {
    "name": "Soulreaper Chronovore",
    "element": "Radiant",
    "complexity": 5.0,
-   "boss": true
+   "boss": true,
+   "icon": "the-chronovore"
   },
   "fulgar_normal": {
    "name": "Drask",
    "element": "Shock",
-   "complexity": 2.0
+   "complexity": 2.0,
+   "icon": "drask"
   },
   "fulgar_alpha": {
    "name": "Thunderdeep Drask",
    "element": "Shock",
-   "complexity": 3.0
+   "complexity": 3.0,
+   "icon": "thunderdeep-drask"
   },
   "fulgar_umbral": {
    "name": "Shadowtouched Drask",
    "element": "Umbral",
-   "complexity": 6.0
+   "complexity": 6.0,
+   "icon": "shadowtouched-drask"
   },
   "lerawr_normal": {
    "name": "Embermane",
    "element": "Blaze",
-   "complexity": 2.0
+   "complexity": 2.0,
+   "icon": "bloodfire-embermane"
   },
   "lerawr_alpha": {
    "name": "Bloodfire Embermane",
    "element": "Blaze",
-   "complexity": 5.0
+   "complexity": 5.0,
+   "icon": "bloodfire-embermane"
   },
   "lerawr_heroic": {
    "name": "Bloodfire Embermane (Heroic)",
    "element": "Blaze",
-   "complexity": 5.0
+   "complexity": 5.0,
+   "icon": "bloodfire-embermane"
   },
   "terramane_normal": {
    "name": "Fenroar",
    "element": "Terra",
-   "complexity": 5.0
+   "complexity": 5.0,
+   "icon": "fenroar"
   },
   "terramane_alpha": {
    "name": "Earthshaper Fenroar",
    "element": "Terra",
-   "complexity": 5.0
+   "complexity": 5.0,
+   "icon": "fenroar"
   },
   "wolf_normal": {
    "name": "Frostwülf",
    "element": "Frost",
-   "complexity": 9.0
+   "complexity": 9.0,
+   "icon": "frostwulf"
   },
   "beaver_normal": {
    "name": "Gnasher",
    "element": "Neutral",
-   "complexity": 1.0
+   "complexity": 1.0,
+   "icon": "ragetail-gnasher"
   },
   "beaver_alpha": {
    "name": "Ragetail Gnasher",
    "element": "Neutral",
-   "complexity": 4.0
+   "complexity": 4.0,
+   "icon": "ragetail-gnasher"
   },
   "beaver_heroic": {
    "name": "Ragetail Gnasher (Heroic)",
    "element": "Neutral",
-   "complexity": 4.0
+   "complexity": 4.0,
+   "icon": "ragetail-gnasher"
   },
   "beaver_frost": {
    "name": "Deepfrost Gnasher",
    "element": "Frost",
-   "complexity": 5.0
+   "complexity": 5.0,
+   "icon": "deepfrost-gnasher"
   },
   "beaver_blaze": {
    "name": "Flameborn Gnasher",
    "element": "Blaze",
-   "complexity": 5.0
+   "complexity": 5.0,
+   "icon": "flameborn-gnasher"
   },
   "lavaroller_normal": {
    "name": "Hellion",
    "element": "Blaze",
-   "complexity": 5.0
+   "complexity": 5.0,
+   "icon": "hellion"
   },
   "lavaroller_alpha": {
    "name": "Scorchstone Hellion",
    "element": "Blaze",
-   "complexity": 8.0
+   "complexity": 8.0,
+   "icon": "hellion"
   },
   "lavaroller_heroic": {
    "name": "Scorchstone Hellion (Heroic)",
    "element": "Blaze",
-   "complexity": 8.0
+   "complexity": 8.0,
+   "icon": "hellion"
   },
   "scissors_normal": {
    "name": "Kharabak",
    "element": "Terra",
-   "complexity": 6.0
+   "complexity": 6.0,
+   "icon": "razorwing-kharabak"
   },
   "scissors_alpha": {
    "name": "Razorwing Kharabak",
    "element": "Terra",
-   "complexity": 7.0
+   "complexity": 7.0,
+   "icon": "razorwing-kharabak"
   },
   "scissors_heroic": {
    "name": "Razorwing Kharabak (Heroic)",
    "element": "Terra",
-   "complexity": 7.0
+   "complexity": 7.0,
+   "icon": "razorwing-kharabak"
   },
   "paper_normal": {
    "name": "Koshai",
    "element": "Terra",
-   "complexity": 7.0
+   "complexity": 7.0,
+   "icon": "koshai"
   },
   "paper_heroic": {
    "name": "Koshai (Heroic)",
    "element": "Terra",
-   "complexity": 8.0
+   "complexity": 8.0,
+   "icon": "koshai"
   },
   "paper_radiant": {
    "name": "Lightbound Koshai",
    "element": "Radiant",
-   "complexity": 7.0
+   "complexity": 7.0,
+   "icon": "lightbound-koshai"
   },
   "paper_umbral": {
    "name": "Shadowtouched Koshai",
    "element": "Umbral",
-   "complexity": 7.0
+   "complexity": 7.0,
+   "icon": "shadowtouched-koshai"
   },
   "thunderbird_heroic": {
    "name": "Stormrider Malkarion",
    "element": "Shock",
    "complexity": 5.0,
-   "boss": true
+   "boss": true,
+   "icon": "malkarion"
   },
   "electroquill_normal": {
    "name": "Nayzaga",
    "element": "Shock",
-   "complexity": 6.0
+   "complexity": 6.0,
+   "icon": "nayzaga"
   },
   "electroquill_alpha": {
    "name": "Shockjaw Nayzaga",
    "element": "Shock",
-   "complexity": 7.0
+   "complexity": 7.0,
+   "icon": "nayzaga"
   },
   "electroquill_heroic": {
    "name": "Shockjaw Nayzaga (Heroic)",
    "element": "Shock",
-   "complexity": 8.0
+   "complexity": 8.0,
+   "icon": "nayzaga"
   },
   "electroquill_umbral": {
    "name": "Shadowtouched Nayzaga",
    "element": "Umbral",
-   "complexity": 6.0
+   "complexity": 6.0,
+   "icon": "shadowtouched-nayzaga"
   },
   "mcrollin_normal": {
    "name": "Pangar",
    "element": "Frost",
-   "complexity": 5.0
+   "complexity": 5.0,
+   "icon": "frostback-pangar"
   },
   "mcrollin_alpha": {
    "name": "Frostback Pangar",
    "element": "Frost",
-   "complexity": 6.0
+   "complexity": 6.0,
+   "icon": "frostback-pangar"
   },
   "mcrollin_heroic": {
    "name": "Frostback Pangar (Heroic)",
    "element": "Frost",
-   "complexity": 6.0
+   "complexity": 6.0,
+   "icon": "frostback-pangar"
   },
   "habanero_normal": {
    "name": "Phaelanx",
    "element": "Blaze",
-   "complexity": 3.0
+   "complexity": 3.0,
+   "icon": "phaelanx"
   },
   "bullseye_normal": {
    "name": "Quillshot",
    "element": "Neutral",
-   "complexity": 2.0
+   "complexity": 2.0,
+   "icon": "deadeye-quillshot"
   },
   "bullseye_alpha": {
    "name": "Deadeye Quillshot",
    "element": "Neutral",
-   "complexity": 5.0
+   "complexity": 5.0,
+   "icon": "deadeye-quillshot"
   },
   "bullseye_heroic": {
    "name": "Deadeye Quillshot (Heroic)",
    "element": "Neutral",
-   "complexity": 5.0
+   "complexity": 5.0,
+   "icon": "deadeye-quillshot"
   },
   "bullseye_blaze": {
    "name": "Flameborn Quillshot",
    "element": "Blaze",
-   "complexity": 4.0
+   "complexity": 4.0,
+   "icon": "flameborn-quillshot"
   },
   "bugbear_normal": {
    "name": "Rezakiri",
    "element": "Radiant",
-   "complexity": 8.0
+   "complexity": 8.0,
+   "icon": "rezakiri"
   },
   "bugbear_blaze": {
    "name": "Flameborn Rezakiri",
    "element": "Blaze",
-   "complexity": 11.0
+   "complexity": 11.0,
+   "icon": "flameborn-rezakiri"
   },
   "shadowcat_normal": {
    "name": "Riftstalker",
    "element": "Umbral",
-   "complexity": 7.0
+   "complexity": 7.0,
+   "icon": "riftstalker"
   },
   "shadowcat_heroic": {
    "name": "Riftstalker (Heroic)",
    "element": "Umbral",
-   "complexity": 8.0
+   "complexity": 8.0,
+   "icon": "riftstalker"
   },
   "mantis_normal": {
    "name": "Sahvyt",
    "element": "Shock",
-   "complexity": 4.0
+   "complexity": 4.0,
+   "icon": "sahvyt"
   },
   "moonface_normal": {
    "name": "Shrike",
    "element": "Neutral",
-   "complexity": 2.0
+   "complexity": 2.0,
+   "icon": "moonreaver-shrike"
   },
   "moonface_alpha": {
    "name": "Moonreaver Shrike",
    "element": "Neutral",
-   "complexity": 3.0
+   "complexity": 3.0,
+   "icon": "moonreaver-shrike"
   },
   "moonface_heroic": {
    "name": "Moonreaver Shrike (Heroic)",
    "element": "Neutral",
-   "complexity": 3.0
+   "complexity": 3.0,
+   "icon": "moonreaver-shrike"
   },
   "crowbear_normal": {
    "name": "Shrowd",
    "element": "Umbral",
-   "complexity": 8.0
+   "complexity": 8.0,
+   "icon": "shrowd"
   },
   "crowbear_alpha": {
    "name": "Bloodshot Shrowd",
    "element": "Umbral",
-   "complexity": 9.0
+   "complexity": 9.0,
+   "icon": "shrowd"
   },
   "rock_normal": {
    "name": "Skarn",
    "element": "Terra",
-   "complexity": 3.0
+   "complexity": 3.0,
+   "icon": "rockfall-skarn"
   },
   "rock_alpha": {
    "name": "Rockfall Skarn",
    "element": "Terra",
-   "complexity": 6.0
+   "complexity": 6.0,
+   "icon": "rockfall-skarn"
   },
   "rock_heroic": {
    "name": "Rockfall Skarn (Heroic)",
    "element": "Terra",
-   "complexity": 6.0
+   "complexity": 6.0,
+   "icon": "rockfall-skarn"
   },
   "rock_frost": {
    "name": "Deepfrost Skarn",
    "element": "Frost",
-   "complexity": 6.0
+   "complexity": 6.0,
+   "icon": "deepfrost-skarn"
   },
   "snowflake_normal": {
    "name": "Skraev",
    "element": "Frost",
-   "complexity": 3.0
+   "complexity": 3.0,
+   "icon": "winterhorn-skraev"
   },
   "snowflake_alpha": {
    "name": "Winterhorn Skraev",
    "element": "Frost",
-   "complexity": 8.0
+   "complexity": 8.0,
+   "icon": "winterhorn-skraev"
   },
   "snowflake_heroic": {
    "name": "Winterhorn Skraev (Heroic)",
    "element": "Frost",
-   "complexity": 9.0
+   "complexity": 9.0,
+   "icon": "winterhorn-skraev"
   },
   "shockmane_normal": {
    "name": "Stormclaw",
    "element": "Shock",
-   "complexity": 8.0
+   "complexity": 8.0,
+   "icon": "tempestborne-stormclaw"
   },
   "shockmane_alpha": {
    "name": "Tempestborne Stormclaw",
    "element": "Shock",
-   "complexity": 10.0
+   "complexity": 10.0,
+   "icon": "tempestborne-stormclaw"
   },
   "shockmane_heroic": {
    "name": "Tempestborne Stormclaw (Heroic)",
    "element": "Shock",
-   "complexity": 10.0
+   "complexity": 10.0,
+   "icon": "tempestborne-stormclaw"
   },
   "randall_heroic": {
    "name": "Feareater Thrax",
    "element": "Umbral",
    "complexity": 5.0,
-   "boss": true
+   "boss": true,
+   "icon": "thrax"
   },
   "armstrong_heroic": {
    "name": "Landbreaker Torgadoro",
    "element": "Blaze",
    "complexity": 5.0,
-   "boss": true
+   "boss": true,
+   "icon": "torgadoro"
   },
   "mint_heroic": {
    "name": "Bonechiller Urska",
    "element": "Frost",
    "complexity": 5.0,
-   "boss": true
+   "boss": true,
+   "icon": "urska"
   },
   "salt_heroic": {
    "name": "Valomyr (Heroic)",
    "element": "Radiant",
-   "complexity": 8.0
+   "complexity": 8.0,
+   "icon": "valomyr"
   },
   "salt_normal": {
    "name": "Valomyr",
    "element": "Radiant",
-   "complexity": 8.0
+   "complexity": 8.0,
+   "icon": "valomyr"
   }
  },
  "modifiers": {

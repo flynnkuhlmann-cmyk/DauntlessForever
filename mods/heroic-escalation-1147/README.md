@@ -38,5 +38,6 @@ local hunt servers' private homes (`srvhome2`-`srvhome8`). The game folder is ne
 
 `files/tables.bin` holds two unmodified 1.14.7 data tables (`escalation_mode_specs`, `escalation_buffs`) and one drop rule
 (`has_little_buddies_rc`) that the pak is made from. Planned amps get a drop rule that reads how many amps the player
-has taken; it replaces rules used only by amps the chosen heroic never offers. `files/catalog.json` holds names and texts read from the game. Both files belong to the game's owners. The code is
+has taken; it replaces rules used only by amps the chosen heroic never offers. `files/catalog.json` holds names and texts read from the game; `icons/` holds the behemoth pictures of the
+settings page (a behemoth without its own uses its closest relative's). All of these belong to the game's owners. The code is
 AGPL-3.0-only, like the rest of Dauntless Forever.
