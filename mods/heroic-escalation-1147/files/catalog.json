@@ -508,7 +508,7 @@
    "name": "Charrogg",
    "element": "Blaze",
    "complexity": 3.0,
-   "icon": "firebrand-charrogg"
+   "icon": "charrogg"
   },
   "sally_alpha": {
    "name": "Firebrand Charrogg",
@@ -557,7 +557,7 @@
    "name": "Embermane",
    "element": "Blaze",
    "complexity": 2.0,
-   "icon": "bloodfire-embermane"
+   "icon": "embermane"
   },
   "lerawr_alpha": {
    "name": "Bloodfire Embermane",
@@ -629,13 +629,13 @@
    "name": "Scorchstone Hellion",
    "element": "Blaze",
    "complexity": 8.0,
-   "icon": "hellion"
+   "icon": "scorchstone-hellion"
   },
   "lavaroller_heroic": {
    "name": "Scorchstone Hellion (Heroic)",
    "element": "Blaze",
    "complexity": 8.0,
-   "icon": "hellion"
+   "icon": "scorchstone-hellion"
   },
   "scissors_normal": {
    "name": "Kharabak",
@@ -714,7 +714,7 @@
    "name": "Pangar",
    "element": "Frost",
    "complexity": 5.0,
-   "icon": "frostback-pangar"
+   "icon": "pangar"
   },
   "mcrollin_alpha": {
    "name": "Frostback Pangar",
@@ -864,7 +864,7 @@
    "name": "Stormclaw",
    "element": "Shock",
    "complexity": 8.0,
-   "icon": "tempestborne-stormclaw"
+   "icon": "stormclaw"
   },
   "shockmane_alpha": {
    "name": "Tempestborne Stormclaw",
