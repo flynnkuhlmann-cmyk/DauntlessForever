@@ -1,7 +1,7 @@
 # Heroic Escalation mod (Dauntless 1.14.7)
 
 - **Pick the heroic:** queue for any Heroic Escalation and land in Shock, Blaze, Umbral, Terra, Frost or Radiant.
-- **Pick the behemoths:** one or two per round, the modifiers with them, and the boss of the last round.
+- **Pick the behemoths:** one in rounds 1 and 3, two in rounds 2 and 4 (as in the game), the modifiers they share, and the boss of the last round.
 - **Pick the amps:** up to 12 offered first, in your order, from any season; ban others; always the best rank.
 
 Not play-tested yet. It was checked against the game's files and the local backend, not inside a running game.

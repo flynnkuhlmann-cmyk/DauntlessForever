@@ -36,8 +36,8 @@ function clean(c) {
       d.rounds[i].behemoths[k] = b === 'random' || has(catalog.behemoths, b) ? b : '';
       d.rounds[i].modifiers[k] = m === '' || has(catalog.modifiers, m) ? m : 'random';
     }
-    if (i === 4) d.rounds[i].behemoths[1] = '';                            // the boss round has one behemoth
     if (!d.rounds[i].behemoths[0] && d.rounds[i].behemoths[1]) d.rounds[i].behemoths = [d.rounds[i].behemoths[1], ''];
+    if (ROUND_BEHEMOTHS[i] < 2) d.rounds[i].behemoths[1] = '';              // only rounds 2 and 4 have two, as in the game
   }
   const list = (a) => [...new Set(Array.isArray(a) ? a.filter((k) => has(catalog.amps, k)) : [])];
   const a = c.amps && typeof c.amps === 'object' ? c.amps : {};

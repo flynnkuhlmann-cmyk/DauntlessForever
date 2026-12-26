@@ -20,7 +20,7 @@ footer{position:fixed;left:0;right:0;bottom:0;background:#121a22;border-top:1px 
 </style></head><body><main>
 <h1>Heroic Escalation</h1><p>Dauntless 1.14.7, your own hunts only. Choices count from the next heroic you queue for.</p><div id="notes"></div>
 <h2>Heroic</h2><p>Queue for whichever Heroic Escalation the game offers; you land in the one picked here.</p><div class="heroics" id="heroics"></div>
-<h2>Behemoths</h2><p>Leave a round on "Game's choice" and the game rolls it as usual. "Random" is rolled anew for every run.</p><div id="rounds"></div>
+<h2>Behemoths</h2><p>Rounds 2 and 4 have two behemoths, which share the round's modifiers. Leave a round on "Game's choice" and the game rolls it as usual. "Random" is rolled anew for every run.</p><div id="rounds"></div>
 <h2>Amps</h2><p>Your picks are offered first, in order, until you take them. Banned amps never show up.</p>
 <div class="cols"><div><div class="tools"><input type="search" id="find" placeholder="Search amps" aria-label="Search amps"><select id="from" aria-label="Which amps"><option value="own">This heroic's amps</option><option value="all" selected>All amps</option></select></div><div class="list" id="amps"></div></div>
 <div><b>Offered first</b> <span class="dim" id="count"></span><div class="list" id="picks" style="margin:8px 0"></div><label class="check"><input type="checkbox" id="best"> Always offer amps at their best rank</label><b>Banned</b><div class="list" id="bans" style="margin-top:8px"></div></div></div>
@@ -45,11 +45,13 @@ function draw(){
  const beh=Object.entries(cat.behemoths),opt=([k,v])=>[k,v.name+' ('+v.element+')'],own=beh.filter(([k])=>h&&h.behemoths.includes(k)).map(opt).sort(byName),rest=beh.filter(([k,v])=>!v.boss&&!(h&&h.behemoths.includes(k))).map(opt).sort(byName),boss=beh.filter(([,v])=>v.boss).map(opt).sort(byName);
  const mo=Object.entries(cat.modifiers),mopt=([k,v])=>{const same=mo.filter(([,x])=>x.name===v.name).length>1;return[k,v.name+(same?' - '+k.replace('HM_','').toLowerCase().replaceAll('_',' '):'')]},mown=mo.filter(([k])=>h&&h.modifiers.includes(k)).map(mopt).sort(byName),mrest=mo.filter(([k])=>!(h&&h.modifiers.includes(k))).map(mopt).sort(byName);
  $('rounds').replaceChildren(...C.rounds.map((r,i)=>{const last=i===4,d=el('div',{className:'round'},el('b',{textContent:last?'Boss round':'Round '+(i+1)}));
+  const both=S.ROUND_BEHEMOTHS[i]>1?' (shared by both)':'';
   const groups=f=>[['',f],...(last?[['Bosses',boss],['Behemoths',[...own,...rest].sort(byName)]]:[...(own.length?[['Normally in this heroic',own]]:[]),['Other behemoths',rest],['Bosses (untested outside the boss round)',boss]])];
-  d.append(select(r.behemoths[0],groups([['',last?"The heroic's own boss":"Game's choice"],['random',last?'Random boss':'Random']]),'Round '+(i+1)+' behemoth',v=>{r.behemoths[0]=v;if(!v)r.behemoths[1]=''}));
+  d.append(select(r.behemoths[0],groups([['',last?"The heroic's own boss":"Game's choice"],['random',last?'Random boss':'Random']]),'Round '+(i+1)+' behemoth',v=>{if(!v)r.behemoths[1]='';else if(S.ROUND_BEHEMOTHS[i]>1&&!r.behemoths[0])r.behemoths[1]='random';r.behemoths[0]=v}));
   if(last)d.append(el('span',{className:'dim',textContent:'Only reached at threat level 80, as in the normal game.'}));
+  else if(S.ROUND_BEHEMOTHS[i]<2)d.append(el('span',{className:'dim',textContent:'One behemoth, as in the normal game.'}));
   else{const b=select(r.behemoths[1],groups([['','No second behemoth'],['random','Random']]),'Round '+(i+1)+' second behemoth',v=>r.behemoths[1]=v);b.disabled=!r.behemoths[0];d.append(b)}
-  if(r.behemoths[0]&&!last)for(const k of[0,1])d.append(select(r.modifiers[k],[['',[['random',k<S.ROUND_MODIFIERS[i]?'Random modifier':'No modifier (as usual)'],['','No modifier']].filter(([v])=>v||k<S.ROUND_MODIFIERS[i]||r.modifiers[k]==='')],...(mown.length?[['Normally in this heroic',mown]]:[]),['Other modifiers',mrest]],'Round '+(i+1)+' modifier '+(k+1),v=>r.modifiers[k]=v));
+  if(r.behemoths[0]&&!last)for(const k of[0,1])d.append(select(r.modifiers[k],[['',[['random',k<S.ROUND_MODIFIERS[i]?'Random modifier'+both:'No modifier (as usual)'],['','No modifier']].filter(([v])=>v||k<S.ROUND_MODIFIERS[i]||r.modifiers[k]==='')],...(mown.length?[['Normally in this heroic',mown]]:[]),['Other modifiers',mrest]],'Round '+(i+1)+' modifier '+(k+1),v=>r.modifiers[k]=v));
   return d}));
  $('on').checked=C.enabled;$('best').checked=C.amps.bestRank;$('count').textContent=C.amps.picks.length+' of '+S.MAX_PICKS;amps();notes()}
 function row(k,...bs){const a=cat.amps[k],i=el('div',{},el('b',{textContent:a.name}),el('div',{className:'dim',textContent:a.desc}));if(a.needs)i.append(el('div',{className:'need',textContent:'Needs '+a.needs}));return el('div',{className:'amp'},i,el('div',{className:'do'},...bs))}
