@@ -69,7 +69,7 @@ function apply(root, raw) {
 function serve(root) {
   const key = crypto.randomBytes(16).toString('hex');
   const page = fs.readFileSync(path.join(__dirname, 'page.html'), 'utf8');
-  const { catalog, ROUND_BEHEMOTHS, ROUND_MODIFIERS, MAX_PICKS } = HEROIC;
+  const { catalog, ROUND_BEHEMOTHS, ROUND_MODIFIERS } = HEROIC;
   const srv = http.createServer((q, s) => {
     const json = (code, o) => { s.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); s.end(JSON.stringify(o)); };
     const u = new URL(q.url, 'http://127.0.0.1');
@@ -77,7 +77,7 @@ function serve(root) {
     if (q.method === 'GET' && u.pathname === '/') { s.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); return s.end(page); }
     const run = (body) => {
       try {
-        if (u.pathname === '/state') return json(200, { catalog, ROUND_BEHEMOTHS, ROUND_MODIFIERS, MAX_PICKS, config: readConfig(root), defaults: HEROIC.defaults(), status: status(root) });
+        if (u.pathname === '/state') return json(200, { catalog, ROUND_BEHEMOTHS, ROUND_MODIFIERS, config: readConfig(root), defaults: HEROIC.defaults(), status: status(root) });
         if (q.method === 'POST' && u.pathname === '/apply') { const config = apply(root, JSON.parse(body)); return json(200, { config, status: status(root) }); }
         if (q.method === 'POST' && u.pathname === '/remove') { remove(root); return json(200, { status: status(root) }); }
         json(404, { error: 'not found' });

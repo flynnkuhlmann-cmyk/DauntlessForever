@@ -16,14 +16,15 @@ const SLOTS = [2, 3, 4, 5, 6, 7, 8];           // hunt servers: UDP 8781-8787 = 
 const MOUNT = '../../../Archon/Content/';
 const SPECS = 'Gameplay/escalation_mode_specs', BUFFS = 'gamemodes/escalation/base_blueprints/escalation_buffs';
 const ROUND_BEHEMOTHS = [1, 2, 1, 2, 1], ROUND_MODIFIERS = [1, 0, 2, 1, 0];   // what the game itself rolls per round
-const MAX_PICKS = 12, MIN_AMPS = 8;
+const RULES = 'gamemodes/escalation/relic_conditions/', RULE = 'has_little_buddies_rc';
+const STATIONS = 4, SLOTS_PER_STATION = 3, MIN_AMPS = 8;                       // an amp station after rounds 1-4, three amps each
 const catalog = JSON.parse(fs.readFileSync(path.join(HERE, 'catalog.json'), 'utf8'));
 const heroicOf = (id) => catalog.heroics.find((h) => h.id === id);
 const has = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
 
 // ---------------------------------------------------------------- settings
 const emptyRound = () => ({ behemoths: ['', ''], modifiers: ['random', 'random'] });
-function defaults() { return { enabled: true, heroic: 'Mint', rounds: [0, 1, 2, 3, 4].map(emptyRound), amps: { picks: [], bans: [], bestRank: false } }; }
+function defaults() { return { enabled: true, heroic: 'Mint', rounds: [0, 1, 2, 3, 4].map(emptyRound), amps: { rounds: Array.from({ length: STATIONS }, () => ['', '', '']), bans: [], bestRank: false } }; }
 // Anything unknown falls back to the game's own behaviour, so a damaged file can never stop a hunt.
 function clean(c) {
   const d = defaults(); if (!c || typeof c !== 'object') return d;
@@ -41,8 +42,13 @@ function clean(c) {
   }
   const list = (a) => [...new Set(Array.isArray(a) ? a.filter((k) => has(catalog.amps, k)) : [])];
   const a = c.amps && typeof c.amps === 'object' ? c.amps : {};
-  d.amps.picks = list(a.picks).slice(0, MAX_PICKS);
-  d.amps.bans = list(a.bans).filter((k) => !d.amps.picks.includes(k));
+  // Settings of the first version were one ordered list ("picks"): three per round, in that order.
+  const old = list(a.picks), plan = Array.isArray(a.rounds) ? a.rounds : d.amps.rounds.map((_, i) => old.slice(i * SLOTS_PER_STATION, (i + 1) * SLOTS_PER_STATION));
+  d.amps.rounds = d.amps.rounds.map((slots, i) => {
+    const r = Array.isArray(plan[i]) ? plan[i] : [], seen = new Set();
+    return slots.map((_, k) => (has(catalog.amps, r[k]) && !seen.has(r[k]) ? (seen.add(r[k]), r[k]) : ''));
+  });
+  d.amps.bans = list(a.bans).filter((k) => !d.amps.rounds.flat().includes(k));
   d.amps.bestRank = !!a.bestRank;
   return d;
 }
@@ -58,6 +64,9 @@ function tables() {
   }
   return out;
 }
+// Header fields that point behind the name list: gatherable text, exports, imports, depends, soft packages,
+// searchable names, thumbnails, asset registry, world tile info, preload dependencies.
+const OFFSETS = [53, 61, 69, 73, 81, 85, 89, 165, 177, 189];
 class Table {
   constructor(ua, ue) {
     this.ua = ua; this.b = ue; this.edits = []; this.names = []; this.added = [];
@@ -74,6 +83,11 @@ class Table {
     if (o !== ue.length - 4) throw new Error('table not read to the end');
   }
   name(o) { const n = this.b.readUInt32LE(o + 4), s = this.names[this.b.readUInt32LE(o)]; if (s === undefined) throw new Error('bad name index'); return n ? s + '_' + (n - 1) : s; }
+  // '/Game/.../x' of an imported class
+  importPath(i) {
+    const at = (n) => this.ua.readUInt32LE(69) + (-n - 1) * 28, o = at(this.ua.readInt32LE(at(i) + 16));
+    return this.names[this.ua.readUInt32LE(o + 20)];
+  }
   // Bytes of a name in the table; a new one is added to the asset's name list.
   id(s) {
     let i = this.names.findIndex((x) => x.toLowerCase() === s.toLowerCase());
@@ -119,9 +133,7 @@ class Table {
     const extra = Buffer.concat(this.added.map((s) => { const r = Buffer.alloc(4 + s.length + 1 + 4); r.writeInt32LE(s.length + 1, 0); r.write(s, 4, 'latin1'); return r; }));
     const ua = Buffer.concat([this.ua.subarray(0, this.namesEnd), extra, this.ua.subarray(this.namesEnd)]), d = extra.length;
     const names = this.names.length; ua.writeUInt32LE(names, 41); ua.writeUInt32LE(names, 117); ua.writeUInt32LE(ua.length, 24);
-    // offsets of everything behind the name list: gatherable text, exports, imports, depends, soft packages,
-    // searchable names, thumbnails, asset registry, world tile info, preload dependencies
-    for (const o of [53, 61, 69, 73, 81, 85, 89, 165, 177, 189]) { const v = ua.readUInt32LE(o); if (v >= this.namesEnd) ua.writeUInt32LE(v + d, o); }
+    for (const o of OFFSETS) { const v = ua.readUInt32LE(o); if (v >= this.namesEnd) ua.writeUInt32LE(v + d, o); }
     const ex = ua.readUInt32LE(61);
     ua.writeBigInt64LE(BigInt(ue.length - 4), ex + 28); ua.writeBigInt64LE(BigInt(ua.length), ex + 36);
     ua.writeBigInt64LE(BigInt(ua.length + ue.length - 4), 169);
@@ -170,39 +182,92 @@ function patchSpecs(t, h, rolled) {
   });
 }
 
+// ---------------------------------------------------------------- drop rules
+// A drop rule is a small blueprint class with one function, Evaluate. Ours is made from the game's has_little_buddies_rc
+// ("holds amp X": it reads the player's amp choices): same start, then a test on how many amps were taken so far.
+// 0 taken = the station after round 1, and so on. mask: bit 0 = after round 1 ... bit 3 = after round 4.
+function ruleScript(old, mask) {
+  const LEN = old.subarray(351, 434), LESS = old.subarray(434, 492), IFNOT = old.subarray(492, 514), RESULT = old.subarray(870, 889);
+  const parts = [Buffer.from(old.subarray(0, 434))], at = (b, i, v) => { b.writeUInt32LE(v, i); return b; };
+  let mem = 286;                                                             // jumps count in-memory bytes: a name path is 8 there, 16 on disk
+  const add = (b, size) => { parts.push(b); mem += size; };
+  const less = (n) => Buffer.concat([LESS.subarray(0, 18), LESS.subarray(18, 23), LEN.subarray(17, 34), Buffer.from([0x1d]), int(n), LESS.subarray(57)]);
+  const LESS_SIZE = 34, STEP = LESS_SIZE + 14 + 11 + 5, end = 286 + STATIONS * STEP;
+  for (let n = 0; n < STATIONS; n++) {
+    const next = mem + STEP, yes = Buffer.from(RESULT); yes[18] = mask & (1 << n) ? 0x27 : 0x28;
+    add(less(n + 1), LESS_SIZE); add(at(Buffer.from(IFNOT), 1, next), 14); add(yes, 11); add(Buffer.concat([Buffer.from([0x06]), int(end + 11)]), 5);
+  }
+  const no = Buffer.from(RESULT); no[18] = 0x28; add(no, 11);
+  at(parts[0], 1, mem);                                                      // where a failed cast goes: straight to the return
+  add(old.subarray(1036, 1055), 11);
+  return { mem, script: Buffer.concat(parts) };
+}
+function makeRule(file, mask) {
+  const f = tables(), ua = f[RULES + RULE + '.uasset'], ue = f[RULES + RULE + '.uexp'], name = file.split('/').pop();
+  const SCRIPT = 726, s = ruleScript(ue.subarray(SCRIPT + 8, SCRIPT + 8 + 1055), mask);
+  const exp = Buffer.concat([ue.subarray(0, SCRIPT), int(s.mem), int(s.script.length), s.script, ue.subarray(SCRIPT + 8 + 1055)]), dx = exp.length - ue.length;
+  const names = []; let p = ua.readUInt32LE(45); const from = p;
+  for (let i = 0, n = ua.readUInt32LE(41); i < n; i++) {
+    const l = ua.readInt32LE(p), old = ua.toString('latin1', p + 4, p + 3 + l), to = old.replace(RULE, name);
+    names.push(old === to ? ua.subarray(p, p + 8 + l) : Buffer.concat([int(to.length + 1), Buffer.from(to + '\0', 'latin1'), int(0)])); p += 8 + l;
+  }
+  const list = Buffer.concat(names), d = list.length - (p - from), out = Buffer.concat([ua.subarray(0, from), list, ua.subarray(p)]);
+  for (const o of OFFSETS) { const v = out.readUInt32LE(o); if (v >= p) out.writeUInt32LE(v + d, o); }
+  out.writeUInt32LE(out.length, 24);
+  for (let i = 0, e = out.readUInt32LE(61); i < out.readUInt32LE(57); i++, e += 104) {
+    if (!i) out.writeBigInt64LE(out.readBigInt64LE(e + 28) + BigInt(dx), e + 28);
+    out.writeBigInt64LE(out.readBigInt64LE(e + 36) + BigInt(d + (i ? dx : 0)), e + 36);
+  }
+  out.writeBigInt64LE(BigInt(out.length + exp.length - 4), 169);
+  return [[RULES + name + '.uasset', out], [RULES + name + '.uexp', exp]];
+}
+
 // ---------------------------------------------------------------- amps
-// The game offers amps whose tags hold the heroic's season tag, drawn by weight without repeats. Picks get that tag, no
-// unlock or drop condition and a weight that dwarfs the rest (in order); bans lose the tag; the others stay as they are.
+// The game offers amps whose tags hold the heroic's season tag, drawn by weight without repeats. Planned amps get that
+// tag, no unlock, a weight that dwarfs the rest, and a drop rule that is true only at their stations; bans lose the tag;
+// the others stay as they are.
+// The rule's class has to be one the table already loads, so rules used only by amps this heroic never offers are
+// replaced by ours (same path and name). Returns { left: amps for the open slots, files: the rules for the pak }.
+function planOf(amps) { const m = new Map(); amps.rounds.forEach((r, i) => r.forEach((k) => { if (k) m.set(k, (m.get(k) || 0) | (1 << i)); })); return m; }
 function patchBuffs(t, h, amps) {
+  const plan = planOf(amps), masks = [...new Set(plan.values())], ruleOf = new Map(), files = [], busy = new Set();
+  const spare = [];
   const tagsOf = (row) => { const a = t.get(row, 'Tags').at, out = []; for (let i = 0, n = t.b.readUInt32LE(a); i < n; i++) out.push(t.name(a + 4 + 8 * i)); return out; };
   const setTags = (row, list) => { const g = t.get(row, 'Tags'), n = int(list.length); t.edit(g.at, g.end, Buffer.concat([n, ...list.map((x) => t.id(x))]), [g.sizeAt]); };
   const best = (row) => { const r = t.each(row, 'RankedTuning'); if (r.length > 1) t.fill(row, 'RankedTuning', [t.b.subarray(r[r.length - 1].at, r[r.length - 1].end)]); };
   let left = 0;
-  const done = new Set();
+  const done = new Set(), rule = (row) => t.b.readInt32LE(t.get(row, 'DropConditionClass').at);
+  if (masks.length) {
+    for (const row of t.rows.values()) if (tagsOf(row).includes(h.tag)) busy.add(rule(row));
+    for (const row of t.rows.values()) { const c = rule(row); if (c < 0 && !busy.has(c) && !spare.includes(c) && !/lantern_base/.test(t.importPath(c))) spare.push(c); }   // that one is a parent of others
+    if (spare.length < masks.length) throw new Error('not enough drop rules for this amp plan');
+    masks.forEach((m, i) => { const at = t.importPath(spare[i]); ruleOf.set(m, spare[i]); files.push(...makeRule(at, m)); });
+  }
   const out = (key) => { for (const id of catalog.amps[key].rows) { const row = t.rows.get(id), g = tagsOf(row); done.add(id); if (g.includes(h.tag)) setTags(row, g.filter((x) => x !== h.tag)); } };
-  amps.picks.forEach((key, i) => {
+  plan.forEach((mask, key) => {
     const ids = catalog.amps[key].rows;
     const mag = (id) => { const r = t.each(t.rows.get(id), 'RankedTuning'); return t.b.readFloatLE(t.get(r[r.length - 1], 'Magnitude').at); };
     const own = ids.filter((id) => tagsOf(t.rows.get(id)).includes(h.tag)), from = own.length ? own : ids;
     const id = from.reduce((a, b) => (mag(b) > mag(a) ? b : a));     // this heroic's own version, else the strongest
-    out(key); left++;
+    out(key);
     const row = t.rows.get(id), g = tagsOf(row), e = t.edits.findIndex((x) => x.at === t.get(row, 'Tags').at);
     if (e >= 0) t.edits.splice(e, 1); else setTags(row, [...g, h.tag]);
     t.edit(t.get(row, 'UnlockedByDefault').flagAt, t.get(row, 'UnlockedByDefault').flagAt + 1, Buffer.from([1]));
-    const c = t.get(row, 'DropConditionClass'); t.edit(c.at, c.end, int(0));
-    const w = t.get(row, 'DropWeight'); t.edit(w.at, w.end, flt(Math.pow(1000, amps.picks.length - i)));
+    const c = t.get(row, 'DropConditionClass'); t.edit(c.at, c.end, int(ruleOf.get(mask)));
+    const w = t.get(row, 'DropWeight'); t.edit(w.at, w.end, flt(1e6));
     if (amps.bestRank) best(row);
   });
   amps.bans.forEach(out);
   for (const [id, row] of t.rows) if (!done.has(id) && tagsOf(row).includes(h.tag)) { left++; if (amps.bestRank) best(row); }
-  return left;
+  return { left, files };
 }
 // How many amps the heroic could still offer: too few and a run could end up with an empty choice.
 function checkAmps(cfg) {
   if (!cfg.amps.bans.length) return '';
+  if (cfg.amps.rounds.every((r) => r.every(Boolean))) return '';
   for (const h of cfg.heroic ? [heroicOf(cfg.heroic)] : catalog.heroics) {
-    const f = tables(), n = patchBuffs(new Table(f[BUFFS + '.uasset'], f[BUFFS + '.uexp']), h, cfg.amps);
-    if (n < MIN_AMPS) return `Only ${n} amps would be left for the ${h.element} heroic. Leave at least ${MIN_AMPS}, or a run can end up with nothing to choose from.`;
+    const f = tables(), n = patchBuffs(new Table(f[BUFFS + '.uasset'], f[BUFFS + '.uexp']), h, cfg.amps).left;
+    if (n < MIN_AMPS) return `Only ${n} amps would be left for the random slots in the ${h.element} heroic. Leave at least ${MIN_AMPS}, or a run can end up with nothing to choose from.`;
   }
   return '';
 }
@@ -224,7 +289,7 @@ function build(cfg, h) {
   const f = tables(), files = [], rolled = cfg.rounds.map((r, i) => rollRound(h, r, i));
   if (rolled.some(Boolean)) { const t = new Table(f[SPECS + '.uasset'], f[SPECS + '.uexp']); patchSpecs(t, h, rolled); const o = t.bytes(); files.push([SPECS + '.uasset', o.ua], [SPECS + '.uexp', o.ue]); }
   const a = cfg.amps;
-  if (a.picks.length || a.bans.length || a.bestRank) { const t = new Table(f[BUFFS + '.uasset'], f[BUFFS + '.uexp']); patchBuffs(t, h, a); const o = t.bytes(); files.push([BUFFS + '.uasset', o.ua], [BUFFS + '.uexp', o.ue]); }
+  if (planOf(a).size || a.bans.length || a.bestRank) { const t = new Table(f[BUFFS + '.uasset'], f[BUFFS + '.uexp']); const p = patchBuffs(t, h, a), o = t.bytes(); files.push([BUFFS + '.uasset', o.ua], [BUFFS + '.uexp', o.ue], ...p.files); }
   return { pak: files.length ? makePak(files) : null, rolled };
 }
 
@@ -263,7 +328,7 @@ function join(b, root) {
   if (h !== asked) { b.hunts = [h.hunt]; b.playerHuntId = h.player; if (b.gameArgs) b.gameArgs = ''; }
   const r = build(cfg, h); place(root, r.pak);
   const say = r.rolled.map((x, i) => x && `round ${i + 1}: ${x.behemoths.concat(x.modifiers).join(' + ')}`).filter(Boolean);
-  console.log(`Heroic Escalation mod: ${h.element} heroic${h !== asked ? ` (asked for ${asked.element})` : ''}; ${say.join('; ') || 'behemoths as rolled by the game'}; ${cfg.amps.picks.length} picked amps, ${cfg.amps.bans.length} banned`);
+  console.log(`Heroic Escalation mod: ${h.element} heroic${h !== asked ? ` (asked for ${asked.element})` : ''}; ${say.join('; ') || 'behemoths as rolled by the game'}; ${planOf(cfg.amps).size} planned amps, ${cfg.amps.bans.length} banned`);
   return h;
 }
-module.exports = { join, load, save, clean, defaults, build, checkAmps, place, tables, Table, catalog, pakFile, PAK, SLOTS, ROUND_BEHEMOTHS, ROUND_MODIFIERS, MAX_PICKS, CONFIG };
+module.exports = { join, load, save, clean, defaults, build, checkAmps, place, tables, Table, catalog, pakFile, PAK, SLOTS, ROUND_BEHEMOTHS, ROUND_MODIFIERS, CONFIG };

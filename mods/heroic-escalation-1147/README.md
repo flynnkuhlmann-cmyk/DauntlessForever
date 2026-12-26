@@ -2,7 +2,7 @@
 
 - **Pick the heroic:** queue for any Heroic Escalation and land in Shock, Blaze, Umbral, Terra, Frost or Radiant.
 - **Pick the behemoths:** one in rounds 1 and 3, two in rounds 2 and 4 (as in the game), the modifiers they share, and the boss of the last round.
-- **Pick the amps:** up to 12 offered first, in your order, from any season; ban others; always the best rank.
+- **Pick the amps:** set what the station after each round offers. Fill all three slots, or one and leave the rest random. Any season's amps; ban others; always the best rank.
 
 Not play-tested yet. It was checked against the game's files and the local backend, not inside a running game.
 
@@ -25,7 +25,10 @@ launcher updates again, then press Save here once more.
 - The boss round still needs threat level 80.
 - Escalation bosses in rounds 1-4, or in another heroic's arena, are allowed but the game never does that itself.
 - Amps that need something (a lantern, a squad, another amp) are offered without it, but may then do nothing.
-- Picks are drawn by a very large weight, so another amp can still slip in about once in a thousand draws.
+- A station is counted by how many amps you took before it. Skip one, and the next offers what the skipped one would have.
+- An amp in one of your slots shows up only there, not in random slots elsewhere. Most amps can be taken once, so one
+  you already hold is replaced by a random one.
+- If you unlocked a fourth choice, it is always random.
 
 ## How it works
 
@@ -33,6 +36,7 @@ launcher updates again, then press Save here once more.
 `backend\recorder-1147.js`. On a heroic queue, `heroic1147.js` changes the requested hunt and writes a small pak to the
 local hunt servers' private homes (`srvhome2`-`srvhome8`). The game folder is never touched.
 
-`files/tables.bin` holds two unmodified 1.14.7 data tables (`escalation_mode_specs`, `escalation_buffs`) that the pak is
-made from; `files/catalog.json` holds names and texts read from the game. Both belong to the game's owners. The code is
+`files/tables.bin` holds two unmodified 1.14.7 data tables (`escalation_mode_specs`, `escalation_buffs`) and one drop rule
+(`has_little_buddies_rc`) that the pak is made from. Planned amps get a drop rule that reads how many amps the player
+has taken; it replaces rules used only by amps the chosen heroic never offers. `files/catalog.json` holds names and texts read from the game. Both files belong to the game's owners. The code is
 AGPL-3.0-only, like the rest of Dauntless Forever.
