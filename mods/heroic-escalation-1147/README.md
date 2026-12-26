@@ -13,7 +13,8 @@ Not play-tested yet. It was checked against the game's files and the local backe
 3. Choose, press **Save**. The first time, close the game and press Play again.
 4. Queue for whichever Heroic Escalation the game offers.
 
-Later changes count from the next heroic you queue for, without a restart. **Remove mod** takes everything out again.
+Later changes count from the next heroic you queue for, without a restart. **Remove mod** on the page, or `UNINSTALL.bat`
+(close the game first), takes everything out again.
 Do that before running the launcher's set-up or repair for 1.14.7. Turn "Keep my server files" off when you want
 launcher updates again, then press Save here once more.
 
