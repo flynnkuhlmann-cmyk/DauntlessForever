@@ -1,0 +1,37 @@
+# Heroic Escalation mod (Dauntless 1.14.7)
+
+- **Pick the heroic:** queue for any Heroic Escalation and land in Shock, Blaze, Umbral, Terra, Frost or Radiant.
+- **Pick the behemoths:** one or two per round, the modifiers with them, and the boss of the last round.
+- **Pick the amps:** up to 12 offered first, in your order, from any season; ban others; always the best rank.
+
+Not play-tested yet. It was checked against the game's files and the local backend, not inside a running game.
+
+## Use
+
+1. In the launcher: Settings, turn on **Keep my server files**. Otherwise the launcher undoes the mod at its next start.
+2. Keep this whole folder together and double-click `HEROIC ESCALATION.bat`. A page opens in your browser.
+3. Choose, press **Save**. The first time, close the game and press Play again.
+4. Queue for whichever Heroic Escalation the game offers.
+
+Later changes count from the next heroic you queue for, without a restart. **Remove mod** takes everything out again.
+Do that before running the launcher's set-up or repair for 1.14.7. Turn "Keep my server files" off when you want
+launcher updates again, then press Save here once more.
+
+## Good to know
+
+- It works for hunts your own PC hosts, for everyone in them. Infinite and other people's hosts are not affected.
+- Easy and Hard escalations stay as they were.
+- The boss round still needs threat level 80.
+- Escalation bosses in rounds 1-4, or in another heroic's arena, are allowed but the game never does that itself.
+- Amps that need something (a lantern, a squad, another amp) are offered without it, but may then do nothing.
+- Picks are drawn by a very large weight, so another amp can still slip in about once in a thousand draws.
+
+## How it works
+
+`picker.cjs` copies `files/` to `data\heroic1147` in the 1.14.7 server files and adds one line to
+`backend\recorder-1147.js`. On a heroic queue, `heroic1147.js` changes the requested hunt and writes a small pak to the
+local hunt servers' private homes (`srvhome2`-`srvhome8`). The game folder is never touched.
+
+`files/tables.bin` holds two unmodified 1.14.7 data tables (`escalation_mode_specs`, `escalation_buffs`) that the pak is
+made from; `files/catalog.json` holds names and texts read from the game. Both belong to the game's owners. The code is
+AGPL-3.0-only, like the rest of Dauntless Forever.

@@ -1,0 +1,2370 @@
+{
+ "heroics": [
+  {
+   "id": "Thunderbird",
+   "element": "Shock",
+   "boss": "thunderbird_heroic",
+   "bossName": "Stormrider Malkarion",
+   "hunt": "CR19_MatchmakerHunt_Escalation_Thunderbird_Heroic",
+   "player": "CR19_PlayerHunt_Escalation_Thunderbird_Heroic",
+   "spec": "Thunderbird_Heroic",
+   "tag": "GameMode.Escalation.Modifiers.LightningS1",
+   "behemoths": [
+    "amber_normal",
+    "beaver_alpha",
+    "beaver_blaze",
+    "beaver_frost",
+    "beaver_heroic",
+    "beaver_normal",
+    "bugbear_blaze",
+    "bugbear_normal",
+    "bullseye_alpha",
+    "bullseye_blaze",
+    "bullseye_heroic",
+    "bullseye_normal",
+    "crowbear_alpha",
+    "crowbear_normal",
+    "electroquill_alpha",
+    "electroquill_heroic",
+    "electroquill_normal",
+    "electroquill_umbral",
+    "fulgar_alpha",
+    "fulgar_normal",
+    "fulgar_umbral",
+    "habanero_normal",
+    "host_heroic",
+    "host_normal",
+    "host_radiant",
+    "lavaroller_alpha",
+    "lavaroller_heroic",
+    "lerawr_alpha",
+    "lerawr_heroic",
+    "lerawr_normal",
+    "mantis_normal",
+    "mcrollin_alpha",
+    "mcrollin_heroic",
+    "mcrollin_normal",
+    "moonface_alpha",
+    "moonface_heroic",
+    "moonface_normal",
+    "paper_radiant",
+    "paper_umbral",
+    "rock_frost",
+    "sally_alpha",
+    "sally_heroic",
+    "sally_normal",
+    "salt_heroic",
+    "shadowcat_heroic",
+    "shadowcat_normal",
+    "shockmane_alpha",
+    "shockmane_heroic",
+    "shockmane_normal",
+    "snowflake_alpha",
+    "snowflake_heroic",
+    "snowflake_normal",
+    "wolf_normal"
+   ],
+   "modifiers": [
+    "HM_DANGER_ZONES_ISLAND",
+    "HM_GLOBAL_SHARKCAT",
+    "HM_GLOBAL_SLIME_SHOCK",
+    "HM_GLOBAL_TESLA_TOWERS",
+    "HM_GLOBAL_UMBRAL_INSTABILITY",
+    "HM_HOST_BOMBER",
+    "HM_HOST_SPITTER",
+    "HM_LIGHTNING_STARS",
+    "HM_TRACKING_LIGHTNING_STRIKES",
+    "HM_WEAKSPOT"
+   ]
+  },
+  {
+   "id": "Armstrong",
+   "element": "Blaze",
+   "boss": "armstrong_heroic",
+   "bossName": "Landbreaker Torgadoro",
+   "hunt": "CR19_MatchmakerHunt_Escalation_Armstrong_Heroic",
+   "player": "CR19_PlayerHunt_Escalation_Armstrong_Heroic",
+   "spec": "Armstrong_Heroic",
+   "tag": "GameMode.Escalation.Modifiers.FireS2",
+   "behemoths": [
+    "amber_normal",
+    "beaver_alpha",
+    "beaver_blaze",
+    "beaver_heroic",
+    "beaver_normal",
+    "bugbear_blaze",
+    "bugbear_normal",
+    "bullseye_alpha",
+    "bullseye_blaze",
+    "bullseye_heroic",
+    "bullseye_normal",
+    "crowbear_alpha",
+    "crowbear_normal",
+    "electroquill_alpha",
+    "electroquill_heroic",
+    "electroquill_normal",
+    "electroquill_umbral",
+    "fulgar_alpha",
+    "fulgar_normal",
+    "fulgar_umbral",
+    "habanero_normal",
+    "host_radiant",
+    "lavaroller_alpha",
+    "lavaroller_heroic",
+    "lavaroller_normal",
+    "lerawr_alpha",
+    "lerawr_heroic",
+    "lerawr_normal",
+    "mantis_normal",
+    "moonface_alpha",
+    "moonface_heroic",
+    "moonface_normal",
+    "paper_heroic",
+    "paper_normal",
+    "paper_radiant",
+    "paper_umbral",
+    "rock_heroic",
+    "rock_normal",
+    "sally_alpha",
+    "sally_heroic",
+    "sally_normal",
+    "sally_terrogg",
+    "salt_heroic",
+    "salt_normal",
+    "scissors_alpha",
+    "scissors_heroic",
+    "scissors_normal",
+    "shadowcat_heroic",
+    "shadowcat_normal",
+    "shockmane_alpha",
+    "shockmane_heroic",
+    "shockmane_normal",
+    "terramane_alpha",
+    "terramane_normal"
+   ],
+   "modifiers": [
+    "HM_BLAZE_BOMBER",
+    "HM_DANGER_ZONES_ISLAND_BLAZE",
+    "HM_DESPERATION",
+    "HM_ELDER_SPIKES",
+    "HM_GLOBAL_BOAR",
+    "HM_GLOBAL_SHARKCAT",
+    "HM_GLOBAL_SLIME_BLAZE",
+    "HM_SPLITTING_LAVA",
+    "HM_WEAKSPOT_BLAZE"
+   ]
+  },
+  {
+   "id": "Randall",
+   "element": "Umbral",
+   "boss": "randall_heroic",
+   "bossName": "Feareater Thrax",
+   "hunt": "CR19_MatchmakerHunt_Escalation_Randall_Heroic",
+   "player": "CR19_PlayerHunt_Escalation_Randall_Heroic",
+   "spec": "Randall_Heroic",
+   "tag": "GameMode.Escalation.Modifiers.UmbralS3",
+   "behemoths": [
+    "beaver_alpha",
+    "beaver_blaze",
+    "beaver_frost",
+    "beaver_heroic",
+    "beaver_normal",
+    "bugbear_blaze",
+    "bullseye_alpha",
+    "bullseye_blaze",
+    "bullseye_heroic",
+    "bullseye_normal",
+    "crowbear_alpha",
+    "crowbear_normal",
+    "electroquill_alpha",
+    "electroquill_heroic",
+    "electroquill_normal",
+    "electroquill_umbral",
+    "fulgar_alpha",
+    "fulgar_normal",
+    "fulgar_umbral",
+    "habanero_normal",
+    "host_heroic",
+    "host_normal",
+    "lavaroller_alpha",
+    "lavaroller_heroic",
+    "lerawr_alpha",
+    "lerawr_heroic",
+    "lerawr_normal",
+    "mantis_normal",
+    "mcrollin_alpha",
+    "mcrollin_heroic",
+    "mcrollin_normal",
+    "moonface_alpha",
+    "moonface_heroic",
+    "moonface_normal",
+    "paper_heroic",
+    "paper_normal",
+    "paper_umbral",
+    "rock_alpha",
+    "rock_frost",
+    "rock_heroic",
+    "rock_normal",
+    "sally_alpha",
+    "sally_heroic",
+    "sally_normal",
+    "sally_terrogg",
+    "scissors_alpha",
+    "scissors_heroic",
+    "scissors_normal",
+    "shadowcat_heroic",
+    "shadowcat_normal",
+    "shockmane_alpha",
+    "shockmane_heroic",
+    "shockmane_normal",
+    "snowflake_alpha",
+    "snowflake_heroic",
+    "snowflake_normal",
+    "terramane_alpha",
+    "terramane_normal",
+    "wolf_normal"
+   ],
+   "modifiers": [
+    "HM_DANGER_ZONES_ISLAND_UMBRAL",
+    "HM_DESPERATION",
+    "HM_GLOBAL_SHARKCAT",
+    "HM_GLOBAL_UMBRAL_INSTABILITY",
+    "HM_HOST_SPITTER",
+    "HM_LESS_NORMAL_MORE_EXPOSE",
+    "HM_PLANAR_VOYAGE_GLOBAL",
+    "HM_SPLITTING_UMBRAL",
+    "HM_UMBRAL_STARS",
+    "HM_WEAKSPOT_UMBRAL"
+   ]
+  },
+  {
+   "id": "Funguy",
+   "element": "Terra",
+   "boss": "funguy_heroic",
+   "bossName": "Blightbringer Agarus",
+   "hunt": "CR19_MatchmakerHunt_Escalation_Funguy_Heroic",
+   "player": "CR19_PlayerHunt_Escalation_Funguy_Heroic",
+   "spec": "Funguy_Heroic",
+   "tag": "GameMode.Escalation.Modifiers.TerraS4",
+   "behemoths": [
+    "amber_normal",
+    "beaver_alpha",
+    "beaver_blaze",
+    "beaver_frost",
+    "beaver_heroic",
+    "beaver_normal",
+    "bugbear_blaze",
+    "bugbear_normal",
+    "bullseye_alpha",
+    "bullseye_blaze",
+    "bullseye_heroic",
+    "bullseye_normal",
+    "crowbear_alpha",
+    "crowbear_normal",
+    "electroquill_umbral",
+    "fulgar_umbral",
+    "habanero_normal",
+    "host_heroic",
+    "host_normal",
+    "host_radiant",
+    "lavaroller_alpha",
+    "lavaroller_heroic",
+    "lerawr_alpha",
+    "lerawr_heroic",
+    "mcrollin_alpha",
+    "mcrollin_heroic",
+    "mcrollin_normal",
+    "moonface_alpha",
+    "moonface_heroic",
+    "moonface_normal",
+    "paper_heroic",
+    "paper_normal",
+    "paper_radiant",
+    "paper_umbral",
+    "rock_alpha",
+    "rock_frost",
+    "rock_heroic",
+    "rock_normal",
+    "sally_alpha",
+    "sally_heroic",
+    "sally_normal",
+    "sally_terrogg",
+    "salt_heroic",
+    "scissors_alpha",
+    "scissors_heroic",
+    "scissors_normal",
+    "shadowcat_heroic",
+    "shadowcat_normal",
+    "snowflake_heroic",
+    "snowflake_normal",
+    "terramane_alpha",
+    "terramane_normal",
+    "wolf_normal"
+   ],
+   "modifiers": [
+    "HM_BLEEDOUTVINES",
+    "HM_DANGER_ZONES_ISLAND_TERRA",
+    "HM_DESPERATION",
+    "HM_FAST_ATTACKS",
+    "HM_GLOBAL_BOAR",
+    "HM_HOST_STALKER",
+    "HM_PAPER_VINES_ISLAND_TERRA",
+    "HM_PLANAR_VOYAGE_GLOBAL",
+    "HM_POISON_BLOOD",
+    "HM_TERRA_BUFF_PYLONS",
+    "HM_WEAKSPOT_TERRA"
+   ]
+  },
+  {
+   "id": "Mint",
+   "element": "Frost",
+   "boss": "mint_heroic",
+   "bossName": "Bonechiller Urska",
+   "hunt": "CR19_MatchmakerHunt_Escalation_Mint_Heroic",
+   "player": "CR19_PlayerHunt_Escalation_Mint_Heroic",
+   "spec": "Mint_Heroic",
+   "tag": "GameMode.Escalation.Modifiers.FrostS5",
+   "behemoths": [
+    "amber_normal",
+    "beaver_alpha",
+    "beaver_frost",
+    "beaver_heroic",
+    "beaver_normal",
+    "bugbear_normal",
+    "bullseye_alpha",
+    "bullseye_heroic",
+    "bullseye_normal",
+    "crowbear_alpha",
+    "crowbear_normal",
+    "electroquill_alpha",
+    "electroquill_heroic",
+    "electroquill_normal",
+    "electroquill_umbral",
+    "fulgar_alpha",
+    "fulgar_umbral",
+    "host_heroic",
+    "host_normal",
+    "host_radiant",
+    "mantis_normal",
+    "mcrollin_alpha",
+    "mcrollin_heroic",
+    "mcrollin_normal",
+    "moonface_alpha",
+    "moonface_heroic",
+    "moonface_normal",
+    "paper_heroic",
+    "paper_normal",
+    "paper_radiant",
+    "paper_umbral",
+    "rock_alpha",
+    "rock_frost",
+    "rock_heroic",
+    "rock_normal",
+    "sally_terrogg",
+    "salt_heroic",
+    "scissors_alpha",
+    "scissors_heroic",
+    "scissors_normal",
+    "shadowcat_heroic",
+    "shadowcat_normal",
+    "shockmane_alpha",
+    "shockmane_heroic",
+    "shockmane_normal",
+    "snowflake_alpha",
+    "snowflake_heroic",
+    "snowflake_normal",
+    "terramane_alpha",
+    "terramane_normal",
+    "wolf_normal"
+   ],
+   "modifiers": [
+    "HM_COMPLEX_ICY_GRASP",
+    "HM_DEADLY",
+    "HM_ELDER_SPIKES",
+    "HM_FRIGID_TOUCH",
+    "HM_FROZEN_STARS",
+    "HM_HOST_BOMBER",
+    "HM_HOST_SPITTER",
+    "HM_PLANAR_VOYAGE_GLOBAL",
+    "HM_SLIME_FROST",
+    "HM_WEAKSPOT_BLAZE"
+   ]
+  },
+  {
+   "id": "Glitter",
+   "element": "Radiant",
+   "boss": "glitter_heroic",
+   "bossName": "Soulreaper Chronovore",
+   "hunt": "CR19_MatchmakerHunt_Escalation_Glitter_heroic",
+   "player": "CR19_PlayerHunt_Escalation_Glitter_Heroic",
+   "spec": "Glitter_Heroic",
+   "tag": "GameMode.Escalation.Modifiers.RadiantS6",
+   "behemoths": [
+    "amber_normal",
+    "beaver_alpha",
+    "beaver_blaze",
+    "beaver_frost",
+    "beaver_heroic",
+    "beaver_normal",
+    "bugbear_blaze",
+    "bugbear_normal",
+    "bullseye_alpha",
+    "bullseye_blaze",
+    "bullseye_heroic",
+    "bullseye_normal",
+    "electroquill_alpha",
+    "electroquill_heroic",
+    "electroquill_normal",
+    "fulgar_alpha",
+    "fulgar_normal",
+    "habanero_normal",
+    "host_heroic",
+    "host_normal",
+    "host_radiant",
+    "lavaroller_alpha",
+    "lavaroller_heroic",
+    "lavaroller_normal",
+    "lerawr_alpha",
+    "lerawr_heroic",
+    "lerawr_normal",
+    "mantis_normal",
+    "mcrollin_alpha",
+    "mcrollin_heroic",
+    "mcrollin_normal",
+    "moonface_alpha",
+    "moonface_heroic",
+    "moonface_normal",
+    "paper_heroic",
+    "paper_normal",
+    "paper_radiant",
+    "rock_alpha",
+    "rock_frost",
+    "rock_heroic",
+    "rock_normal",
+    "sally_alpha",
+    "sally_heroic",
+    "sally_normal",
+    "sally_terrogg",
+    "salt_heroic",
+    "salt_normal",
+    "scissors_alpha",
+    "scissors_heroic",
+    "scissors_normal",
+    "shockmane_alpha",
+    "shockmane_heroic",
+    "shockmane_normal",
+    "snowflake_heroic",
+    "snowflake_normal",
+    "terramane_alpha",
+    "terramane_normal",
+    "wolf_normal"
+   ],
+   "modifiers": [
+    "HM_BLEEDOUT_RADIANT_JAIL",
+    "HM_DEADLY",
+    "HM_DESPERATION",
+    "HM_ELDER_SPIKES",
+    "HM_GLOBAL_UMBRAL_INSTABILITY",
+    "HM_PLANAR_VOYAGE_GLOBAL",
+    "HM_SLIME_RADIANT",
+    "HM_SPLITTING_UMBRAL",
+    "HM_WEAKSPOT_UMBRAL"
+   ]
+  }
+ ],
+ "behemoths": {
+  "funguy_heroic": {
+   "name": "Blightbringer Agarus",
+   "element": "Terra",
+   "complexity": 5.0,
+   "boss": true
+  },
+  "amber_normal": {
+   "name": "Alyra",
+   "element": "Radiant",
+   "complexity": 8.0
+  },
+  "host_normal": {
+   "name": "Boreus",
+   "element": "Frost",
+   "complexity": 4.0
+  },
+  "host_heroic": {
+   "name": "Dreadfrost Boreus (Heroic)",
+   "element": "Frost",
+   "complexity": 7.0
+  },
+  "host_radiant": {
+   "name": "Lightbound Boreus",
+   "element": "Radiant",
+   "complexity": 4.0
+  },
+  "sally_normal": {
+   "name": "Charrogg",
+   "element": "Blaze",
+   "complexity": 3.0
+  },
+  "sally_alpha": {
+   "name": "Firebrand Charrogg",
+   "element": "Blaze",
+   "complexity": 5.0
+  },
+  "sally_heroic": {
+   "name": "Firebrand Charrogg (Heroic)",
+   "element": "Blaze",
+   "complexity": 5.0
+  },
+  "sally_terrogg": {
+   "name": "Sporestruck Charrogg",
+   "element": "Terra",
+   "complexity": 5.0
+  },
+  "glitter_heroic": {
+   "name": "Soulreaper Chronovore",
+   "element": "Radiant",
+   "complexity": 5.0,
+   "boss": true
+  },
+  "fulgar_normal": {
+   "name": "Drask",
+   "element": "Shock",
+   "complexity": 2.0
+  },
+  "fulgar_alpha": {
+   "name": "Thunderdeep Drask",
+   "element": "Shock",
+   "complexity": 3.0
+  },
+  "fulgar_umbral": {
+   "name": "Shadowtouched Drask",
+   "element": "Umbral",
+   "complexity": 6.0
+  },
+  "lerawr_normal": {
+   "name": "Embermane",
+   "element": "Blaze",
+   "complexity": 2.0
+  },
+  "lerawr_alpha": {
+   "name": "Bloodfire Embermane",
+   "element": "Blaze",
+   "complexity": 5.0
+  },
+  "lerawr_heroic": {
+   "name": "Bloodfire Embermane (Heroic)",
+   "element": "Blaze",
+   "complexity": 5.0
+  },
+  "terramane_normal": {
+   "name": "Fenroar",
+   "element": "Terra",
+   "complexity": 5.0
+  },
+  "terramane_alpha": {
+   "name": "Earthshaper Fenroar",
+   "element": "Terra",
+   "complexity": 5.0
+  },
+  "wolf_normal": {
+   "name": "Frostwülf",
+   "element": "Frost",
+   "complexity": 9.0
+  },
+  "beaver_normal": {
+   "name": "Gnasher",
+   "element": "Neutral",
+   "complexity": 1.0
+  },
+  "beaver_alpha": {
+   "name": "Ragetail Gnasher",
+   "element": "Neutral",
+   "complexity": 4.0
+  },
+  "beaver_heroic": {
+   "name": "Ragetail Gnasher (Heroic)",
+   "element": "Neutral",
+   "complexity": 4.0
+  },
+  "beaver_frost": {
+   "name": "Deepfrost Gnasher",
+   "element": "Frost",
+   "complexity": 5.0
+  },
+  "beaver_blaze": {
+   "name": "Flameborn Gnasher",
+   "element": "Blaze",
+   "complexity": 5.0
+  },
+  "lavaroller_normal": {
+   "name": "Hellion",
+   "element": "Blaze",
+   "complexity": 5.0
+  },
+  "lavaroller_alpha": {
+   "name": "Scorchstone Hellion",
+   "element": "Blaze",
+   "complexity": 8.0
+  },
+  "lavaroller_heroic": {
+   "name": "Scorchstone Hellion (Heroic)",
+   "element": "Blaze",
+   "complexity": 8.0
+  },
+  "scissors_normal": {
+   "name": "Kharabak",
+   "element": "Terra",
+   "complexity": 6.0
+  },
+  "scissors_alpha": {
+   "name": "Razorwing Kharabak",
+   "element": "Terra",
+   "complexity": 7.0
+  },
+  "scissors_heroic": {
+   "name": "Razorwing Kharabak (Heroic)",
+   "element": "Terra",
+   "complexity": 7.0
+  },
+  "paper_normal": {
+   "name": "Koshai",
+   "element": "Terra",
+   "complexity": 7.0
+  },
+  "paper_heroic": {
+   "name": "Koshai (Heroic)",
+   "element": "Terra",
+   "complexity": 8.0
+  },
+  "paper_radiant": {
+   "name": "Lightbound Koshai",
+   "element": "Radiant",
+   "complexity": 7.0
+  },
+  "paper_umbral": {
+   "name": "Shadowtouched Koshai",
+   "element": "Umbral",
+   "complexity": 7.0
+  },
+  "thunderbird_heroic": {
+   "name": "Stormrider Malkarion",
+   "element": "Shock",
+   "complexity": 5.0,
+   "boss": true
+  },
+  "electroquill_normal": {
+   "name": "Nayzaga",
+   "element": "Shock",
+   "complexity": 6.0
+  },
+  "electroquill_alpha": {
+   "name": "Shockjaw Nayzaga",
+   "element": "Shock",
+   "complexity": 7.0
+  },
+  "electroquill_heroic": {
+   "name": "Shockjaw Nayzaga (Heroic)",
+   "element": "Shock",
+   "complexity": 8.0
+  },
+  "electroquill_umbral": {
+   "name": "Shadowtouched Nayzaga",
+   "element": "Umbral",
+   "complexity": 6.0
+  },
+  "mcrollin_normal": {
+   "name": "Pangar",
+   "element": "Frost",
+   "complexity": 5.0
+  },
+  "mcrollin_alpha": {
+   "name": "Frostback Pangar",
+   "element": "Frost",
+   "complexity": 6.0
+  },
+  "mcrollin_heroic": {
+   "name": "Frostback Pangar (Heroic)",
+   "element": "Frost",
+   "complexity": 6.0
+  },
+  "habanero_normal": {
+   "name": "Phaelanx",
+   "element": "Blaze",
+   "complexity": 3.0
+  },
+  "bullseye_normal": {
+   "name": "Quillshot",
+   "element": "Neutral",
+   "complexity": 2.0
+  },
+  "bullseye_alpha": {
+   "name": "Deadeye Quillshot",
+   "element": "Neutral",
+   "complexity": 5.0
+  },
+  "bullseye_heroic": {
+   "name": "Deadeye Quillshot (Heroic)",
+   "element": "Neutral",
+   "complexity": 5.0
+  },
+  "bullseye_blaze": {
+   "name": "Flameborn Quillshot",
+   "element": "Blaze",
+   "complexity": 4.0
+  },
+  "bugbear_normal": {
+   "name": "Rezakiri",
+   "element": "Radiant",
+   "complexity": 8.0
+  },
+  "bugbear_blaze": {
+   "name": "Flameborn Rezakiri",
+   "element": "Blaze",
+   "complexity": 11.0
+  },
+  "shadowcat_normal": {
+   "name": "Riftstalker",
+   "element": "Umbral",
+   "complexity": 7.0
+  },
+  "shadowcat_heroic": {
+   "name": "Riftstalker (Heroic)",
+   "element": "Umbral",
+   "complexity": 8.0
+  },
+  "mantis_normal": {
+   "name": "Sahvyt",
+   "element": "Shock",
+   "complexity": 4.0
+  },
+  "moonface_normal": {
+   "name": "Shrike",
+   "element": "Neutral",
+   "complexity": 2.0
+  },
+  "moonface_alpha": {
+   "name": "Moonreaver Shrike",
+   "element": "Neutral",
+   "complexity": 3.0
+  },
+  "moonface_heroic": {
+   "name": "Moonreaver Shrike (Heroic)",
+   "element": "Neutral",
+   "complexity": 3.0
+  },
+  "crowbear_normal": {
+   "name": "Shrowd",
+   "element": "Umbral",
+   "complexity": 8.0
+  },
+  "crowbear_alpha": {
+   "name": "Bloodshot Shrowd",
+   "element": "Umbral",
+   "complexity": 9.0
+  },
+  "rock_normal": {
+   "name": "Skarn",
+   "element": "Terra",
+   "complexity": 3.0
+  },
+  "rock_alpha": {
+   "name": "Rockfall Skarn",
+   "element": "Terra",
+   "complexity": 6.0
+  },
+  "rock_heroic": {
+   "name": "Rockfall Skarn (Heroic)",
+   "element": "Terra",
+   "complexity": 6.0
+  },
+  "rock_frost": {
+   "name": "Deepfrost Skarn",
+   "element": "Frost",
+   "complexity": 6.0
+  },
+  "snowflake_normal": {
+   "name": "Skraev",
+   "element": "Frost",
+   "complexity": 3.0
+  },
+  "snowflake_alpha": {
+   "name": "Winterhorn Skraev",
+   "element": "Frost",
+   "complexity": 8.0
+  },
+  "snowflake_heroic": {
+   "name": "Winterhorn Skraev (Heroic)",
+   "element": "Frost",
+   "complexity": 9.0
+  },
+  "shockmane_normal": {
+   "name": "Stormclaw",
+   "element": "Shock",
+   "complexity": 8.0
+  },
+  "shockmane_alpha": {
+   "name": "Tempestborne Stormclaw",
+   "element": "Shock",
+   "complexity": 10.0
+  },
+  "shockmane_heroic": {
+   "name": "Tempestborne Stormclaw (Heroic)",
+   "element": "Shock",
+   "complexity": 10.0
+  },
+  "randall_heroic": {
+   "name": "Feareater Thrax",
+   "element": "Umbral",
+   "complexity": 5.0,
+   "boss": true
+  },
+  "armstrong_heroic": {
+   "name": "Landbreaker Torgadoro",
+   "element": "Blaze",
+   "complexity": 5.0,
+   "boss": true
+  },
+  "mint_heroic": {
+   "name": "Bonechiller Urska",
+   "element": "Frost",
+   "complexity": 5.0,
+   "boss": true
+  },
+  "salt_heroic": {
+   "name": "Valomyr (Heroic)",
+   "element": "Radiant",
+   "complexity": 8.0
+  },
+  "salt_normal": {
+   "name": "Valomyr",
+   "element": "Radiant",
+   "complexity": 8.0
+  }
+ },
+ "modifiers": {
+  "HM_BLAZE_BOMBER": {
+   "name": "Blaze Bombers",
+   "desc": "Blaze Bombers spawn periodically. Killing them before they self-destruct grants a stacking damage buff.",
+   "level": 2,
+   "complexity": 2.0
+  },
+  "HM_BLEEDOUTVINES": {
+   "name": "Bleedout Vines",
+   "desc": "When you enter bleedout, vines surround you.",
+   "level": 1,
+   "complexity": 1.0
+  },
+  "HM_BLEEDOUT_RADIANT_JAIL": {
+   "name": "Incandescent Incarceration",
+   "desc": "Slayers that go down will be trapped by a radiant orb.",
+   "level": 2,
+   "complexity": 1.0
+  },
+  "HM_COMPLEX_ICY_GRASP": {
+   "name": "Icy Grasp",
+   "desc": "Behemoths have been touched by frost energy, and will periodically cause icy spikes to erupt.",
+   "level": 1,
+   "complexity": 3.0
+  },
+  "HM_DANGER_ZONES_ISLAND": {
+   "name": "Danger Zones",
+   "desc": "Danger Zones periodically appear on the island. Avoid them before they explode!",
+   "level": 2,
+   "complexity": 2.0
+  },
+  "HM_DANGER_ZONES_ISLAND_BLAZE": {
+   "name": "Danger Zones",
+   "desc": "Danger Zones periodically appear on the island. Avoid them before they explode!",
+   "level": 2,
+   "complexity": 2.0
+  },
+  "HM_DANGER_ZONES_ISLAND_TERRA": {
+   "name": "Poison Pools",
+   "desc": "Poison Pools periodically appear on the island. Avoid them to minimize damage.",
+   "level": 2,
+   "complexity": 2.0
+  },
+  "HM_DANGER_ZONES_ISLAND_UMBRAL": {
+   "name": "Danger Zones",
+   "desc": "Danger Zones periodically appear on the island. Avoid them before they explode!",
+   "level": 2,
+   "complexity": 2.0
+  },
+  "HM_DEADLY": {
+   "name": "Deadly",
+   "desc": "Behemoth physical attacks deal increased damage.",
+   "level": 1,
+   "complexity": 0.0
+  },
+  "HM_DESPERATION": {
+   "name": "Desperation",
+   "desc": "Behemoths are unable to enter rage. Once below half health, they become enraged until defeated.",
+   "level": 1,
+   "complexity": 3.0
+  },
+  "HM_ELDER_SPIKES": {
+   "name": "Elder Shields",
+   "desc": "Behemoth is surrounded by spiked shields that shock slayers that attack it.",
+   "level": 2,
+   "complexity": 4.0
+  },
+  "HM_FAST_ATTACKS": {
+   "name": "Behemoth Blitz",
+   "desc": "Behemoth attack speed is increased.",
+   "level": 1,
+   "complexity": 1.0
+  },
+  "HM_FRIGID_TOUCH": {
+   "name": "Frigid Touch",
+   "desc": "Behemoth physical attacks apply Chilled to Slayers.",
+   "level": 1,
+   "complexity": 0.0
+  },
+  "HM_FROZEN_STARS": {
+   "name": "Lightning Stars",
+   "desc": "Crystals periodically spawn near Slayers and then detonate after a short duration. If destroyed by Slayers, they spawn a buff.",
+   "level": 2,
+   "complexity": 3.0
+  },
+  "HM_GLOBAL_BOAR": {
+   "name": "Gruk-gruks",
+   "desc": "Gruk-gruks periodically spawn and charge at Slayers.",
+   "level": 2,
+   "complexity": 3.0
+  },
+  "HM_GLOBAL_SHARKCAT": {
+   "name": "Styxian Sacrifice",
+   "desc": "Styxian predator fauna will hunt lone and injured Slayers, but will keep their distance from Behemoths.",
+   "level": 2,
+   "complexity": 4.0
+  },
+  "HM_GLOBAL_SLIME_BLAZE": {
+   "name": "Blaze Smollusks",
+   "desc": "Blaze smollusks inhabit the area and will lay trails of dangerous blaze slime wherever they traverse.",
+   "level": 2,
+   "complexity": 2.0
+  },
+  "HM_GLOBAL_SLIME_SHOCK": {
+   "name": "Shock Smollusks",
+   "desc": "Shock Smollusks inhabit the area and will lay trails of dangerous shock slime wherever they traverse.",
+   "level": 2,
+   "complexity": 2.0
+  },
+  "HM_GLOBAL_TESLA_TOWERS": {
+   "name": "Static Shock",
+   "desc": "Spires periodically spawn and target Slayers with Shock projectiles.",
+   "level": 2,
+   "complexity": 3.0
+  },
+  "HM_GLOBAL_UMBRAL_INSTABILITY": {
+   "name": "Umbral Instability",
+   "desc": "Behemoths have been touched by unstable umbral energy and will periodically create black holes that must be destroyed.",
+   "level": 3,
+   "complexity": 3.0
+  },
+  "HM_HOST_BOMBER": {
+   "name": "Bombers",
+   "desc": "Bombers spawn periodically. Killing them grants a bonus the next time you deal damage to a behemoth. Stacks multiple times.",
+   "level": 2,
+   "complexity": 1.0
+  },
+  "HM_HOST_SPITTER": {
+   "name": "Spitters",
+   "desc": "Spitters spawn periodically. Killing them grants a bonus the next time you deal damage to a behemoth. Stacks multiple times.",
+   "level": 3,
+   "complexity": 3.0
+  },
+  "HM_HOST_STALKER": {
+   "name": "Stalkers",
+   "desc": "Stalkers spawn periodically. Killing them grants a bonus the next time you deal damage to a behemoth. Stacks multiple times.",
+   "level": 3,
+   "complexity": 3.0
+  },
+  "HM_LESS_NORMAL_MORE_EXPOSE": {
+   "name": "Tough Hide",
+   "desc": "Behemoth parts take less damage, but wounded parts take much more damage.",
+   "level": 1,
+   "complexity": 3.0
+  },
+  "HM_LIGHTNING_STARS": {
+   "name": "Lightning Stars",
+   "desc": "Crystals periodically spawn near Slayers and then detonate after a short duration. If destroyed by Slayers, they spawn a buff.",
+   "level": 2,
+   "complexity": 3.0
+  },
+  "HM_PAPER_VINES_ISLAND_TERRA": {
+   "name": "Thorn Pods",
+   "desc": "Thorn Pods spawn in the arena, preventing evasion and dealing damage over time. Vines can be destroyed, or destroy the pods to eliminate the whole patch.",
+   "level": 2,
+   "complexity": 2.0
+  },
+  "HM_PLANAR_VOYAGE_GLOBAL": {
+   "name": "Planar Voyage",
+   "desc": "Step on a portal to visit the Umbral realm.. Slayers in the Umbral realm cannot be staggered and take 50% less damage. Upon returning, for every 750 damage dealt, allies get a short 10% damage buff.",
+   "level": 1,
+   "complexity": 3.0
+  },
+  "HM_POISON_BLOOD": {
+   "name": "Poison Blood",
+   "desc": "Breaking a behemoth part spawns a pool of poison",
+   "level": 1,
+   "complexity": 2.0
+  },
+  "HM_SLIME_FROST": {
+   "name": "Frost Smollusks",
+   "desc": "Frost smollusks inhabit the area and will lay trails of dangerous frost slime wherever they traverse.",
+   "level": 2,
+   "complexity": 2.0
+  },
+  "HM_SLIME_RADIANT": {
+   "name": "Radiant Smollusks",
+   "desc": "Radiant smollusks inhabit the area and will lay trails of dangerous radiant slime wherever they traverse.",
+   "level": 2,
+   "complexity": 2.0
+  },
+  "HM_SPLITTING_LAVA": {
+   "name": "Splitting Lava",
+   "desc": "A lava ball periodically spawns and repeatedly divides in two. Destroying a lava ball grants a buff.",
+   "level": 3,
+   "complexity": 3.0
+  },
+  "HM_SPLITTING_UMBRAL": {
+   "name": "Splitting Umbral",
+   "desc": "An umbral projectile periodically spawns and repeatedly divides in two. Destroying an umbral projectile grants a buff.",
+   "level": 3,
+   "complexity": 3.0
+  },
+  "HM_TERRA_BUFF_PYLONS": {
+   "name": "Crystal Pylons",
+   "desc": "Crystal Pylons occasionally spawn in the arena. Destroying a pylon grants all nearby slayers 30% increased Attack Speed for a short time.",
+   "level": 1,
+   "complexity": 1.0
+  },
+  "HM_TRACKING_LIGHTNING_STRIKES": {
+   "name": "Tracking Lightning",
+   "desc": "Slayers will periodically be targeted by a lightning curse that predicts their movements.",
+   "level": 2,
+   "complexity": 3.0
+  },
+  "HM_UMBRAL_STARS": {
+   "name": "Umbral Stars",
+   "desc": "Crystals periodically spawn near Slayers and then detonate causing corruption after a short duration. If destroyed by Slayers, they spawn a buff.",
+   "level": 2,
+   "complexity": 3.0
+  },
+  "HM_WEAKSPOT": {
+   "name": "Weak Spot",
+   "desc": "Behemoths are more durable, but have a conductive weak point.",
+   "level": 1,
+   "complexity": 0.0
+  },
+  "HM_WEAKSPOT_BLAZE": {
+   "name": "Weak Spot",
+   "desc": "Behemoths are more durable, but have a combustible weak point.",
+   "level": 1,
+   "complexity": 0.0
+  },
+  "HM_WEAKSPOT_TERRA": {
+   "name": "Weak Spot",
+   "desc": "Behemoths are more durable, but have an unstable weak point.",
+   "level": 1,
+   "complexity": 0.0
+  },
+  "HM_WEAKSPOT_UMBRAL": {
+   "name": "Weak Spot",
+   "desc": "Behemoths are more durable, but have an unstable weak point.",
+   "level": 1,
+   "complexity": 0.0
+  }
+ },
+ "amps": {
+  "ravenous-eidolon": {
+   "name": "Ravenous Eidolon",
+   "desc": "Gain an Eidolon that periodically deals 350 damage to a nearby enemy. Consumable use doubles all Eidolon attack speed for 15 seconds.",
+   "rows": [
+    "ESC_BUFF_BUDDY_LANTERN_CONSUMABLE"
+   ],
+   "seasons": [
+    "Thunderbird",
+    "Armstrong",
+    "Funguy"
+   ],
+   "needs": "an Eidolon amp first",
+   "rarity": "Common"
+  },
+  "cautious-eidolon": {
+   "name": "Cautious Eidolon",
+   "desc": "Gain an Eidolon that periodically deals 350 damage to a nearby enemy. Dodging through an attack doubles all Eidolon attack speed for 15 seconds.",
+   "rows": [
+    "ESC_BUFF_BUDDY_LANTERN_DODGE"
+   ],
+   "seasons": [
+    "Thunderbird",
+    "Armstrong",
+    "Funguy"
+   ],
+   "needs": "an Eidolon amp first",
+   "rarity": "Uncommon"
+  },
+  "violent-eidolon": {
+   "name": "Violent Eidolon",
+   "desc": "Gain an Eidolon that periodically deals 350 damage to a nearby enemy. A Behemoth part getting broken doubles all Eidolon attack speed for 15 seconds. Unlocks the ability to see additional Eidolon Amps.",
+   "rows": [
+    "ESC_BUFF_BUDDY_LANTERN_HOLD"
+   ],
+   "seasons": [
+    "Thunderbird",
+    "Armstrong",
+    "Funguy"
+   ],
+   "rarity": "Common"
+  },
+  "zealous-eidolon": {
+   "name": "Zealous Eidolon",
+   "desc": "Gain an Eidolon that periodically deals 350 damage to a nearby enemy. Lantern Hold use doubles all Eidolon attack speed for 15 seconds.",
+   "rows": [
+    "ESC_BUFF_BUDDY_LANTERN_TAP"
+   ],
+   "seasons": [
+    "Thunderbird",
+    "Armstrong",
+    "Funguy"
+   ],
+   "needs": "an Eidolon amp first",
+   "rarity": "Common"
+  },
+  "pact-of-might": {
+   "name": "Pact of Might",
+   "desc": "For the next encounter, take 20% more damage. Afterwards, deal +20% damage.",
+   "rows": [
+    "ESC_BUFF_NEXT_FIGHT_DRAWBACK_DAMAGE"
+   ],
+   "seasons": [
+    "Thunderbird",
+    "Armstrong"
+   ],
+   "rarity": "Uncommon"
+  },
+  "pact-of-swiftness": {
+   "name": "Pact of Swiftness",
+   "desc": "For the next encounter, take 25% more damage. Afterwards, gain +20% Attack Speed and 15% move speed.",
+   "rows": [
+    "ESC_BUFF_NEXT_FIGHT_DRAWBACK_ATTACKSPEED",
+    "ESC_BUFF_NEXT_FIGHT_DRAWBACK_ATTACKSPEED_FROST_SCOUT"
+   ],
+   "seasons": [
+    "Armstrong",
+    "Randall",
+    "Funguy",
+    "Mint"
+   ],
+   "rarity": "Uncommon"
+  },
+  "pact-of-hunger": {
+   "name": "Pact of Hunger",
+   "desc": "For the next encounter, consumables are disabled. Afterwards, gain +10% Lifesteal.",
+   "rows": [
+    "ESC_BUFF_NEXT_FIGHT_DRAWBACK_LIFESTEAL",
+    "ESC_BUFF_NEXT_FIGHT_DRAWBACK_LIFESTEAL_FROST_DEFENDER",
+    "ESC_BUFF_NEXT_FIGHT_DRAWBACK_LIFESTEAL_SPECIAL_UNLOCK"
+   ],
+   "seasons": [
+    "Funguy",
+    "Mint",
+    "Thunderbird",
+    "Armstrong",
+    "Randall",
+    "Glitter"
+   ],
+   "rarity": "Uncommon"
+  },
+  "pact-of-vitality": {
+   "name": "Pact of Vitality",
+   "desc": "For the next encounter, heal 50% less from all sources. Afterwards, gain +250 max health and heal 35% more from all sources.",
+   "rows": [
+    "ESC_BUFF_NEXT_FIGHT_DRAWBACK_HEALING"
+   ],
+   "seasons": [
+    "Thunderbird",
+    "Armstrong"
+   ],
+   "rarity": "Uncommon"
+  },
+  "stregas-bulwark": {
+   "name": "Strega's Bulwark",
+   "desc": "Refills your flask to 5 charges. Your flask also grants you the effect of Bulwark Tonic.",
+   "rows": [
+    "ESC_BUFF_REFILL_FLASK_BULWARK",
+    "ESC_BUFF_REFILL_FLASK_BULWARK_FROST_DEFENDER"
+   ],
+   "seasons": [
+    "Thunderbird",
+    "Randall",
+    "Mint"
+   ],
+   "rarity": "Uncommon"
+  },
+  "torgadoros-strength": {
+   "name": "Torgadoro's Strength",
+   "desc": "Breaking a Behemoth part activates all currently-held Torgadoro's amps, granting you 16 seconds of Torgadoro's Power",
+   "rows": [
+    "ESC_BUFF_ASTRONG_BONUS_STAGGER",
+    "ESC_BUFF_ASTRONG_BONUS_STAGGER_SPECIAL_UNLOCK"
+   ],
+   "seasons": [
+    "Armstrong",
+    "Funguy",
+    "Randall",
+    "Thunderbird",
+    "Glitter"
+   ],
+   "rarity": "Common"
+  },
+  "torgadoros-endurance": {
+   "name": "Torgadoro's Endurance",
+   "desc": "Using your lantern hold ability activates all currently-held Torgadoro’s amps, granting you 16 seconds of Torgadoro's Power",
+   "rows": [
+    "ESC_BUFF_ASTRONG_BONUS_STAMINA",
+    "ESC_BUFF_ASTRONG_BONUS_STAMINA_SPECIAL_UNLOCK"
+   ],
+   "seasons": [
+    "Armstrong",
+    "Funguy"
+   ],
+   "rarity": "Common"
+  },
+  "torgadoros-fury": {
+   "name": "Torgadoro's Fury",
+   "desc": "Dodging through an attack activates all currently-held Torgadoro’s amps, granting you 16 seconds of Torgadoro's Power",
+   "rows": [
+    "ESC_BUFF_ASTRONG_BONUS_DAMAGE",
+    "ESC_BUFF_ASTRONG_BONUS_DAMAGE_SPECIAL_UNLOCK"
+   ],
+   "seasons": [
+    "Armstrong",
+    "Funguy",
+    "Thunderbird",
+    "Randall",
+    "Glitter"
+   ],
+   "rarity": "Common"
+  },
+  "torgadoros-resilience": {
+   "name": "Torgadoro's Resilience",
+   "desc": "Reviving another player activates all currently-held Torgadoro’s amps, granting you 16 seconds of Torgadoro's Power",
+   "rows": [
+    "ESC_BUFF_ASTRONG_TEAM_SHIELD",
+    "ESC_BUFF_ASTRONG_TEAM_SHIELD_SPECIAL_UNLOCK"
+   ],
+   "seasons": [
+    "Armstrong",
+    "Funguy"
+   ],
+   "needs": "a squad",
+   "rarity": "Common"
+  },
+  "stregas-assault": {
+   "name": "Strega's Assault",
+   "desc": "Refills your flask to 5 charges. Your flask also grants you the effect of Assault Tonic.",
+   "rows": [
+    "ESC_BUFF_REFILL_FLASK_ASSAULT",
+    "ESC_BUFF_REFILL_FLASK_ASSAULT_FROST_WARRIOR"
+   ],
+   "seasons": [
+    "Armstrong",
+    "Mint"
+   ],
+   "rarity": "Uncommon"
+  },
+  "stregas-aetherdrive": {
+   "name": "Strega's Aetherdrive",
+   "desc": "Refills your flask to 5 charges. Your flask also grants you the effect of Aetherdrive Tonic.",
+   "rows": [
+    "ESC_BUFF_REFILL_FLASK_AETHERDRIVE"
+   ],
+   "seasons": [
+    "Armstrong",
+    "Glitter"
+   ],
+   "rarity": "Common"
+  },
+  "stregas-frenzy": {
+   "name": "Strega's Frenzy",
+   "desc": "Refills your flask to 5 charges. Your flask also grants you the effect of Frenzy Tonic.",
+   "rows": [
+    "ESC_BUFF_REFILL_FLASK_FRENZY"
+   ],
+   "seasons": [
+    "Thunderbird",
+    "Randall",
+    "Funguy"
+   ],
+   "rarity": "Common"
+  },
+  "stregas-revival": {
+   "name": "Strega's Revival",
+   "desc": "Refills your flask to 5 charges. Your revive stims are also refilled to 3.",
+   "rows": [
+    "ESC_BUFF_REFILL_FLASK_STIMS"
+   ],
+   "seasons": [
+    "Randall",
+    "Funguy"
+   ],
+   "rarity": "Common"
+  },
+  "critical-dominion": {
+   "name": "Critical Dominion",
+   "desc": "Crits against a Behemoth build an aura that slowly decays. When fully built, Slayers within it gain +25% damage.",
+   "rows": [
+    "ESC_BUFF_SPECIAL_AURA_ON_CRIT",
+    "ESC_BUFF_SPECIAL_AURA_ON_CRIT_SPECIAL_UNLOCK"
+   ],
+   "seasons": [
+    "Thunderbird",
+    "Funguy",
+    "Randall"
+   ],
+   "rarity": "Common"
+  },
+  "duelists-precision": {
+   "name": "Duelist's Precision",
+   "desc": "Gain 3% stacking critical strike chance every half second that resets when you critically strike.",
+   "rows": [
+    "ESC_BUFF_SPECIAL_GAIN_CRIT",
+    "ESC_BUFF_SPECIAL_GAIN_CRIT_SPECIAL_UNLOCK"
+   ],
+   "seasons": [
+    "Thunderbird",
+    "Funguy",
+    "Randall"
+   ],
+   "rarity": "Common"
+  },
+  "earthshaker": {
+   "name": "Earthshaker",
+   "desc": "Landing from a jump creates a radiant explosion that deals up to 1000 damage and can interrupt behemoths. Cannot occur more than once every 5 seconds.",
+   "rows": [
+    "ESC_BUFF_JUMP_EXPLOSION"
+   ],
+   "seasons": [],
+   "rarity": "Epic"
+  },
+  "homefield-advantage": {
+   "name": "Homefield Advantage",
+   "desc": "Planting your Banner creates a power zone that grants +20% Attack Speed, +25% Damage, and +20% Damage Reduction to slayers within it.",
+   "rows": [
+    "ESC_BUFF_HOMEFIELD_ADVANTAGE"
+   ],
+   "seasons": [],
+   "rarity": "Rare"
+  },
+  "rapture-eruption": {
+   "name": "Rapture Eruption",
+   "desc": "Lantern use also leaves behind a zone that damages behemoths, and grants Slayers within it 25% bonus Attack Speed. Lasts until end of round.",
+   "rows": [
+    "ESC_BUFF_LANTERN_LERAWR_RAPTURE"
+   ],
+   "seasons": [
+    "Armstrong",
+    "Thunderbird",
+    "Randall",
+    "Funguy",
+    "Mint"
+   ],
+   "needs": "its matching lantern",
+   "rarity": "Legendary"
+  },
+  "broadside-barrage": {
+   "name": "Broadside Barrage",
+   "desc": "Lantern use sends out a line of explosives that deal high damage and can interrupt Behemoths.",
+   "rows": [
+    "ESC_BUFF_LANTERN_TRIALS_BARRAGE"
+   ],
+   "seasons": [
+    "Armstrong",
+    "Thunderbird",
+    "Randall",
+    "Funguy",
+    "Mint"
+   ],
+   "needs": "its matching lantern",
+   "rarity": "Legendary"
+  },
+  "zealous-strikes": {
+   "name": "Zealous Strikes",
+   "desc": "While under the effect of Shrike's Zeal, slayers attacks strike twice.",
+   "rows": [
+    "ESC_BUFF_LANTERN_MOONFACE_ZEAL"
+   ],
+   "seasons": [
+    "Armstrong",
+    "Thunderbird",
+    "Randall",
+    "Funguy",
+    "Mint"
+   ],
+   "needs": "its matching lantern",
+   "rarity": "Legendary"
+  },
+  "eye-of-the-lightning-rod": {
+   "name": "Eye of the Lightning Rod",
+   "desc": "Lantern use also spawns a shock tower that fires shock bolts at nearby Behemoths.",
+   "rows": [
+    "ESC_BUFF_LANTERN_FULGAR_EYE"
+   ],
+   "seasons": [
+    "Armstrong",
+    "Thunderbird",
+    "Randall",
+    "Funguy",
+    "Mint"
+   ],
+   "needs": "its matching lantern",
+   "rarity": "Legendary"
+  },
+  "defiant-stone": {
+   "name": "Defiant Stone",
+   "desc": "Lantern use sets max health to 1 for its duration, and grants twice as much shield as you had health.",
+   "rows": [
+    "ESC_BUFF_LANTERN_ROCK_STONE"
+   ],
+   "seasons": [
+    "Armstrong",
+    "Thunderbird",
+    "Randall",
+    "Funguy",
+    "Mint"
+   ],
+   "needs": "its matching lantern",
+   "rarity": "Legendary"
+  },
+  "echo-bloom": {
+   "name": "Echo Bloom",
+   "desc": "Your Lantern recharges 500% faster.",
+   "rows": [
+    "ESC_BUFF_LANTERN_PAPER_ECHO"
+   ],
+   "seasons": [
+    "Armstrong",
+    "Thunderbird",
+    "Randall",
+    "Funguy",
+    "Mint"
+   ],
+   "needs": "its matching lantern",
+   "rarity": "Legendary"
+  },
+  "winters-shine": {
+   "name": "Winter's Shine",
+   "desc": "Pangar's Shine effect now travels with you, and stops stamina from decreasing or regenerating for its duration.",
+   "rows": [
+    "ESC_BUFF_LANTERN_MCROLLIN_SHINE"
+   ],
+   "seasons": [
+    "Armstrong",
+    "Thunderbird",
+    "Randall",
+    "Funguy",
+    "Mint"
+   ],
+   "needs": "its matching lantern",
+   "rarity": "Legendary"
+  },
+  "virulent-impact": {
+   "name": "Virulent Impact",
+   "desc": "After you critically strike, deal 75% of the crit's damage to all Behemoths.",
+   "rows": [
+    "ESC_BUFF_SPECIAL_ON_CRIT_PULSE",
+    "ESC_BUFF_SPECIAL_ON_CRIT_PULSE_SPECIAL_UNLOCK"
+   ],
+   "seasons": [
+    "Thunderbird",
+    "Funguy"
+   ],
+   "rarity": "Rare"
+  },
+  "pack-tactics": {
+   "name": "Pack Tactics",
+   "desc": "After a Behemoth is interrupted, grant +25% attack speed to all Slayers for 15 seconds. Does not stack.",
+   "rows": [
+    "ESC_BUFF_SPECIAL_ON_INTERRUPT_TEAM_ATTACKSPEED",
+    "ESC_BUFF_SPECIAL_ON_INTERRUPT_TEAM_ATTACKSPEED_S4"
+   ],
+   "seasons": [
+    "Thunderbird",
+    "Armstrong",
+    "Funguy"
+   ],
+   "rarity": "Rare"
+  },
+  "locus-of-power": {
+   "name": "Locus of Power",
+   "desc": "After using your Lantern Hold, create a power circle that grants +30% damage to a Slayer within it. Prefers the Amp owner.",
+   "rows": [
+    "ESC_BUFF_SPECIAL_ON_LANTERN_POWER_CIRCLE",
+    "ESC_BUFF_SPECIAL_ON_LANTERN_POWER_CIRCLE_FROST_WARRIOR",
+    "ESC_BUFF_SPECIAL_ON_LANTERN_POWER_CIRCLE_S4"
+   ],
+   "seasons": [
+    "Armstrong",
+    "Thunderbird",
+    "Mint",
+    "Funguy"
+   ],
+   "rarity": "Rare"
+  },
+  "flicker": {
+   "name": "Flicker",
+   "desc": "Lantern ability also causes you to enter Resolve for 1 second, making you immune to stagger, and reducing damage taken by 50%.",
+   "rows": [
+    "ESC_BUFF_SPECIAL_ON_LANTERN_RESOLVE"
+   ],
+   "seasons": [],
+   "rarity": "Rare"
+  },
+  "thunderous-mantle": {
+   "name": "Thunderous Mantle",
+   "desc": "Sprinting costs no stamina and builds static charge. At max stacks, your next attack within 3 seconds deals 1000 bonus damage.",
+   "rows": [
+    "ESC_BUFF_SPECIAL_RUNNING_STATIC_SHOCK",
+    "ESC_BUFF_SPECIAL_RUNNING_STATIC_SHOCK_FROST_SCOUT"
+   ],
+   "seasons": [
+    "Thunderbird",
+    "Mint"
+   ],
+   "rarity": "Epic"
+  },
+  "void-mantle": {
+   "name": "Void Mantle",
+   "desc": "Sprinting costs no stamina and builds Umbral charge. At max stacks, your next attack within 3 seconds deals 1000 bonus damage.",
+   "rows": [
+    "ESC_BUFF_SPECIAL_RUNNING_UMBRAL_SHOCK",
+    "ESC_BUFF_SPECIAL_RUNNING_UMBRAL_SHOCK_SPECIAL_UNLOCK"
+   ],
+   "seasons": [
+    "Randall",
+    "Funguy",
+    "Armstrong"
+   ],
+   "rarity": "Common"
+  },
+  "elemental-form-umbral": {
+   "name": "Elemental Form: Umbral",
+   "desc": "On Lantern Hold, enter Umbral Form for 18 seconds, granting 15% increased damage dealt. Entering any form while this is active causes an Umbral explosion, damaging nearby Behemoths for 500.",
+   "rows": [
+    "ESC_BUFF_SPECIAL_UMBRAL_POWER",
+    "ESC_BUFF_SPECIAL_UMBRAL_POWER_FROST_WARRIOR",
+    "ESC_BUFF_SPECIAL_UMBRAL_POWER_SPECIAL_UNLOCK"
+   ],
+   "seasons": [
+    "Randall",
+    "Glitter",
+    "Mint",
+    "Funguy"
+   ],
+   "rarity": "Common"
+  },
+  "umbral-warrior": {
+   "name": "Umbral Warrior",
+   "desc": "Elemental Form: Umbral now also grants 1800% Stagger Damage while active.",
+   "rows": [
+    "ESC_BUFF_SPECIAL_UMBRAL_POWER_UPGRADE"
+   ],
+   "seasons": [
+    "Randall"
+   ],
+   "rarity": "Uncommon"
+  },
+  "elemental-form-radiant": {
+   "name": "Elemental Form: Radiant",
+   "desc": "On Omnicell activation (max once every 30 seconds), enter Radiant Form for 18 seconds, granting 5% of damage dealt as healing to the lowest health Slayer. Entering any form while this is active causes a Radiant explosion, healing nearby allies for 250.",
+   "rows": [
+    "ESC_BUFF_SPECIAL_RADIANT_POWER",
+    "ESC_BUFF_SPECIAL_RADIANT_POWER_FROST_MENDER",
+    "ESC_BUFF_SPECIAL_RADIANT_POWER_SPECIAL_UNLOCK"
+   ],
+   "seasons": [
+    "Randall",
+    "Glitter",
+    "Mint",
+    "Funguy"
+   ],
+   "rarity": "Common"
+  },
+  "elemental-form-terra": {
+   "name": "Elemental Form: Terra",
+   "desc": "After dodging through a Behemoth attack, enter Terra Form for 18 seconds, granting 40% damage reduction. Entering any form while this is active causes a Terra explosion, shielding nearby allies for 250.",
+   "rows": [
+    "ESC_BUFF_SPECIAL_TERRA_POWER"
+   ],
+   "seasons": [
+    "Funguy"
+   ],
+   "rarity": "Uncommon"
+  },
+  "elemental-form-shock": {
+   "name": "Elemental Form: Shock",
+   "desc": "After 15 successful attacks, enter Shock Form for 18 seconds, gaining 30% critical strike chance. Entering any form while this is active causes a Shock explosion, increasing the move and attack speed of nearby allies by 15%.",
+   "rows": [
+    "ESC_BUFF_SPECIAL_SHOCK_POWER"
+   ],
+   "seasons": [
+    "Funguy"
+   ],
+   "rarity": "Uncommon"
+  },
+  "radiant-medic": {
+   "name": "Radiant Medic",
+   "desc": "Elemental Form: Radiant now also grants 1800% increased Attack Speed while active.",
+   "rows": [
+    "ESC_BUFF_SPECIAL_RADIANT_POWER_UPGRADE"
+   ],
+   "seasons": [],
+   "rarity": "Uncommon"
+  },
+  "bonds-of-conflict": {
+   "name": "Bonds of Conflict",
+   "desc": "For each enraged Behemoth, gain +20% critical strike chance. For each aethercharged Behemoth, gain +50% bonus lantern charge from attacks.",
+   "rows": [
+    "ESC_BUFF_ENRAGED_AETHERCHARGED_BONUSES"
+   ],
+   "seasons": [
+    "Thunderbird",
+    "Armstrong",
+    "Funguy"
+   ],
+   "rarity": "Rare"
+  },
+  "bonds-of-corruption": {
+   "name": "Bonds of Corruption",
+   "desc": "For each enraged Behemoth, gain 15% bonus damage. For each aethercharged Behemoth, gain +5% lifesteal from attacks.",
+   "rows": [
+    "ESC_BUFF_ENRAGED_AETHERCHARGED_BONUSES_TWO"
+   ],
+   "seasons": [
+    "Randall"
+   ],
+   "rarity": "Rare"
+  },
+  "menders-gift": {
+   "name": "Mender's Gift",
+   "desc": "Any time the Aether Vent is used, heal 3 additional 3|plural(one=Slayer,few=Slayers,many=Slayers,other=Slayers) for 200.",
+   "rows": [
+    "ESC_BUFF_STANDARD_AETHER_VENT_HEALS"
+   ],
+   "seasons": [
+    "Thunderbird",
+    "Armstrong",
+    "Funguy"
+   ],
+   "needs": "a squad",
+   "rarity": "Common"
+  },
+  "menders-shield": {
+   "name": "Mender's Shield",
+   "desc": "Any time the Aether Vent is used, grant all Slayers 200 Shield.",
+   "rows": [
+    "ESC_BUFF_STANDARD_AETHER_VENT_SHIELDS"
+   ],
+   "seasons": [
+    "Glitter"
+   ],
+   "rarity": "Common"
+  },
+  "thrill-of-the-hunt": {
+   "name": "Thrill of the Hunt",
+   "desc": "Each time a Behemoth is defeated, deal +5% damage.",
+   "rows": [
+    "ESC_BUFF_STANDARD_BEHEMOTH_DEATH_GROWTH"
+   ],
+   "seasons": [
+    "Thunderbird",
+    "Armstrong",
+    "Randall",
+    "Funguy"
+   ],
+   "rarity": "Uncommon"
+  },
+  "executioner": {
+   "name": "Executioner",
+   "desc": "Deal +25% damage for each Behemoth below 50% health.",
+   "rows": [
+    "ESC_BUFF_STANDARD_DAMAGE_PER_LOW_HEALTH_BEHEMOTH",
+    "ESC_BUFF_STANDARD_DAMAGE_PER_LOW_HEALTH_BEHEMOTH_FROST_WARRIOR",
+    "ESC_BUFF_STANDARD_DAMAGE_PER_LOW_HEALTH_BEHEMOTH_TERRA"
+   ],
+   "seasons": [
+    "Thunderbird",
+    "Randall",
+    "Mint",
+    "Funguy"
+   ],
+   "rarity": "Common"
+  },
+  "torrent-shield": {
+   "name": "Torrent Shield",
+   "desc": "Using your Lantern Hold ability grants +300 health shield to all Slayers for 15 seconds.",
+   "rows": [
+    "ESC_BUFF_STANDARD_LANTERN_TEAMSHIELD",
+    "ESC_BUFF_STANDARD_LANTERN_TEAMSHIELD_FROST_DEFENDER"
+   ],
+   "seasons": [
+    "Thunderbird",
+    "Armstrong",
+    "Randall",
+    "Funguy",
+    "Glitter",
+    "Mint"
+   ],
+   "rarity": "Uncommon"
+  },
+  "breath-of-life": {
+   "name": "Breath of Life",
+   "desc": "After taking damage, gain 8% lifesteal for 8 seconds.",
+   "rows": [
+    "ESC_BUFF_STANDARD_LIFESTEAL_AFTER_DAMAGE"
+   ],
+   "seasons": [
+    "Thunderbird",
+    "Armstrong"
+   ],
+   "rarity": "Common"
+  },
+  "last-seconds": {
+   "name": "Last Seconds",
+   "desc": "After taking damage from an attack, heal for 50% of the damage taken over 5 seconds",
+   "rows": [
+    "ESC_BUFF_STANDARD_REGEN_AFTER_DAMAGE"
+   ],
+   "seasons": [
+    "Glitter"
+   ],
+   "rarity": "Rare"
+  },
+  "paragons-blessing": {
+   "name": "Paragon's Blessing",
+   "desc": "Dodging through an attack grants +20% damage to all Slayers for 20 seconds or until you take damage.",
+   "rows": [
+    "ESC_BUFF_STANDARD_PDODGE_TEAM_DAMAGE"
+   ],
+   "seasons": [
+    "Thunderbird",
+    "Armstrong"
+   ],
+   "rarity": "Common"
+  },
+  "squad-goals": {
+   "name": "Squad Goals",
+   "desc": "Deal +5% damage. For each other player with Squad Goals, deal +5% additional damage.",
+   "rows": [
+    "ESC_BUFF_STANDARD_SQUAD_GOALS",
+    "ESC_BUFF_STANDARD_SQUAD_GOALS_FROST_MENDER"
+   ],
+   "seasons": [
+    "Thunderbird",
+    "Armstrong",
+    "Randall",
+    "Glitter",
+    "Mint"
+   ],
+   "needs": "a squad",
+   "rarity": "Common"
+  },
+  "crash-course": {
+   "name": "Crash Course",
+   "desc": "Gain 50 bonus Stagger damage per hit, and +5% base stagger damage for each player with Crash Course.",
+   "rows": [
+    "ESC_BUFF_STANDARD_CRASH_COURSE"
+   ],
+   "seasons": [
+    "Glitter"
+   ],
+   "needs": "a squad",
+   "rarity": "Common"
+  },
+  "full-throttle": {
+   "name": "Full Throttle",
+   "desc": "Until the next Behemoth is defeated, gain +30% critical strike chance.",
+   "rows": [
+    "ESC_BUFF_STANDARD_UNTIL_NEXT_KILL_BONUS",
+    "ESC_BUFF_STANDARD_UNTIL_NEXT_KILL_BONUS_SPECIAL_UNLOCK"
+   ],
+   "seasons": [
+    "Thunderbird",
+    "Armstrong",
+    "Randall",
+    "Funguy"
+   ],
+   "rarity": "Uncommon"
+  },
+  "reckoning": {
+   "name": "Reckoning",
+   "desc": "Until the next Behemoth is defeated, deal +70% damage but take 50% more damage.",
+   "rows": [
+    "ESC_BUFF_STANDARD_UNTIL_NEXT_KILL_BONUS_DAMAGE"
+   ],
+   "seasons": [
+    "Funguy"
+   ],
+   "rarity": "Uncommon"
+  },
+  "overclock": {
+   "name": "Overclock",
+   "desc": "Until the next Behemoth is defeated, gain +25% attack speed.",
+   "rows": [
+    "ESC_BUFF_STANDARD_UNTIL_NEXT_KILL_BONUS_AS"
+   ],
+   "seasons": [
+    "Armstrong",
+    "Randall"
+   ],
+   "rarity": "Uncommon"
+  },
+  "transcendent-spite": {
+   "name": "Transcendent Spite",
+   "desc": "While Malkarion's Spite is active, gain +125% critical strike damage.",
+   "rows": [
+    "ESC_BUFF_TBFURY_BONUS_CRIT",
+    "ESC_BUFF_TBFURY_BONUS_CRIT_SPECIAL_UNLOCK"
+   ],
+   "seasons": [
+    "Thunderbird",
+    "Funguy",
+    "Armstrong"
+   ],
+   "needs": "a Spiteful amp first",
+   "rarity": "Common"
+  },
+  "spiteful-evasion": {
+   "name": "Spiteful Evasion",
+   "desc": "After dodging through an attack, gain Malkarion's Spite (+15% crit chance, +15% movespeed) for 20 seconds.",
+   "rows": [
+    "ESC_BUFF_TBFURY_ON_PDODGE",
+    "ESC_BUFF_TBFURY_ON_PDODGE_SPECIAL_UNLOCK"
+   ],
+   "seasons": [
+    "Thunderbird",
+    "Funguy",
+    "Armstrong",
+    "Randall"
+   ],
+   "rarity": "Common"
+  },
+  "spiteful-onslaught": {
+   "name": "Spiteful Onslaught",
+   "desc": "After using your lantern hold, gain Malkarion's Spite (+15% crit chance, +15% movespeed) for 20 seconds.",
+   "rows": [
+    "ESC_BUFF_TBFURY_ON_TAP",
+    "ESC_BUFF_TBFURY_ON_TAP_SPECIAL_UNLOCK"
+   ],
+   "seasons": [
+    "Thunderbird",
+    "Funguy",
+    "Armstrong"
+   ],
+   "rarity": "Common"
+  },
+  "heros-call": {
+   "name": "Hero's Call",
+   "desc": "After any Slayer is downed, grant all living Slayers a 200 health shield and +15% movespeed for 12 seconds.",
+   "rows": [
+    "ESC_BUFF_ON_ANY_DEATH_GRANT_SHIELD",
+    "ESC_BUFF_ON_ANY_DEATH_GRANT_SHIELD_FROST_MENDER"
+   ],
+   "seasons": [
+    "Thunderbird",
+    "Armstrong",
+    "Mint"
+   ],
+   "needs": "a squad",
+   "rarity": "Uncommon"
+  },
+  "hot-shot": {
+   "name": "Hot Shot",
+   "desc": "When not close to a Behemoth, occasionally spawn a ball of molten rock that can be launched for 1000 damage by an attack.",
+   "rows": [
+    "ESC_BUFF_STANDARD_MOLTENORB",
+    "ESC_BUFF_STANDARD_MOLTENORB_FROST_SCOUT"
+   ],
+   "seasons": [
+    "Armstrong",
+    "Funguy",
+    "Mint"
+   ],
+   "rarity": "Rare"
+  },
+  "void-blast": {
+   "name": "Void Blast",
+   "desc": "When a short distance from a Behemoth, occasionally spawn a ball of unstable Umbral energy that can be launched in a cone of projectiles that do 300 damage each.",
+   "rows": [
+    "ESC_BUFF_STANDARD_UMBRALSHOT",
+    "ESC_BUFF_STANDARD_UMBRALSHOT_SPECIAL_UNLOCK"
+   ],
+   "seasons": [
+    "Randall",
+    "Armstrong"
+   ],
+   "rarity": "Common"
+  },
+  "shield-sphere": {
+   "name": "Shield Sphere",
+   "desc": "When a short distance from a Behemoth, occasionally spawn a ball of shield energy that grants all nearby players 450 shields when destroyed.",
+   "rows": [
+    "ESC_BUFF_STANDARD_SHIELD_SPHERE",
+    "ESC_BUFF_STANDARD_SHIELD_SPHERE_FROST_MENDER",
+    "ESC_BUFF_STANDARD_SHIELD_SPHERE_SPECIAL_UNLOCK"
+   ],
+   "seasons": [
+    "Funguy",
+    "Mint",
+    "Thunderbird",
+    "Randall",
+    "Armstrong",
+    "Glitter"
+   ],
+   "rarity": "Common"
+  },
+  "lady-lucks-barrage": {
+   "name": "Lady Luck's Barrage",
+   "desc": "Dealing stagger damage builds up a reserve of cannon balls, which are fired from above every minute.",
+   "rows": [
+    "ESC_BUFF_STANDARD_EARTHSHAKER",
+    "ESC_BUFF_STANDARD_EARTHSHAKER_SPECIAL_UNLOCK"
+   ],
+   "seasons": [
+    "Armstrong",
+    "Funguy",
+    "Thunderbird",
+    "Randall",
+    "Glitter"
+   ],
+   "rarity": "Common"
+  },
+  "healing-stream": {
+   "name": "Healing Stream",
+   "desc": "Dodging through an attack restores up to 250 health to the most-damaged Slayer.",
+   "rows": [
+    "ESC_BUFF_STANDARD_BULWARK",
+    "ESC_BUFF_STANDARD_BULWARK_FROST_MENDER"
+   ],
+   "seasons": [
+    "Armstrong",
+    "Randall",
+    "Mint"
+   ],
+   "rarity": "Uncommon"
+  },
+  "healing-dream": {
+   "name": "Healing Dream",
+   "desc": "While downed, continuously heal the ally with the lowest health for 50 health every second.",
+   "rows": [
+    "ESC_BUFF_HEALING_DREAM"
+   ],
+   "seasons": [
+    "Glitter"
+   ],
+   "rarity": "Uncommon"
+  },
+  "flamebane": {
+   "name": "Flamebane",
+   "desc": "Adds 20% Blaze Resistance, Lantern Hold grants +800 damage as Frost on next hit.",
+   "rows": [
+    "ESC_BUFF_STANDARD_FLAMEBANE"
+   ],
+   "seasons": [],
+   "rarity": "Rare"
+  },
+  "defensive-revive": {
+   "name": "Defensive Revive",
+   "desc": "While reviving an ally, you are unstaggerable, and take 50% less damage.",
+   "rows": [
+    "ESC_BUFF_STANDARD_REVIVE_RESOLVE",
+    "ESC_BUFF_STANDARD_REVIVE_RESOLVE_FROST_DEFENDER"
+   ],
+   "seasons": [
+    "Armstrong",
+    "Randall",
+    "Funguy",
+    "Mint"
+   ],
+   "needs": "a squad",
+   "rarity": "Uncommon"
+  },
+  "from-the-ashes": {
+   "name": "From the Ashes",
+   "desc": "Once per round, when you would die, gain 25% increased damage and Heal over Time for 30 seconds.",
+   "rows": [
+    "ESC_BUFF_STANDARD_DEATH_PREVENTION"
+   ],
+   "seasons": [
+    "Armstrong",
+    "Funguy",
+    "Glitter"
+   ],
+   "rarity": "Epic"
+  },
+  "go-time": {
+   "name": "Go Time",
+   "desc": "Lantern Hold grants +15% attack speed to all players for 20 seconds or until you take damage.",
+   "rows": [
+    "ESC_BUFF_STANDARD_LANTERN_HOLD_AS",
+    "ESC_BUFF_STANDARD_LANTERN_HOLD_AS_FROST_SCOUT",
+    "ESC_BUFF_STANDARD_LANTERN_HOLD_AS_TERRA"
+   ],
+   "seasons": [
+    "Armstrong",
+    "Randall",
+    "Glitter",
+    "Mint",
+    "Funguy"
+   ],
+   "rarity": "Rare"
+  },
+  "exposed-weakness": {
+   "name": "Exposed Weakness",
+   "desc": "Add 200 wound damage to each weapon attack.",
+   "rows": [
+    "ESC_BUFF_STANDARD_LANTERN_TAP_WOUNDING",
+    "ESC_BUFF_STANDARD_LANTERN_TAP_WOUNDING_SPECIAL_UNLOCK"
+   ],
+   "seasons": [
+    "Randall",
+    "Thunderbird",
+    "Glitter"
+   ],
+   "rarity": "Common"
+  },
+  "shadow-dodge": {
+   "name": "Shadow Dodge",
+   "desc": "Dealing damage accumulates charges of Shadow Dodge. Dodging through an attack expends a charge, causing an umbral explosion that can interrupt behemoths.",
+   "rows": [
+    "ESC_BUFF_STANDARD_DODGE_DAMAGE_BUFF",
+    "ESC_BUFF_STANDARD_DODGE_DAMAGE_BUFF_SPECIAL_UNLOCK"
+   ],
+   "seasons": [
+    "Randall",
+    "Funguy",
+    "Armstrong"
+   ],
+   "rarity": "Common"
+  },
+  "elemental-summoner": {
+   "name": "Elemental Summoner",
+   "desc": "Dealing 2000 wound damage summons a random stationary elemental to assist you for thirty seconds. Attacks deal additional wound damage per hit.",
+   "rows": [
+    "ESC_BUFF_SPECIAL_WOUNDING_SUMMON_BUFF",
+    "ESC_BUFF_SPECIAL_WOUNDING_SUMMON_BUFF_SPECIAL_UNLOCK"
+   ],
+   "seasons": [
+    "Randall",
+    "Thunderbird",
+    "Glitter"
+   ],
+   "rarity": "Common"
+  },
+  "shield-elemental-summoner": {
+   "name": "Shield Elemental Summoner",
+   "desc": "Gaining 1500 total shield from any source summons a random stationary elemental to assist you for thirty seconds.",
+   "rows": [
+    "ESC_BUFF_SPECIAL_SHIELD_SUMMON_BUFF"
+   ],
+   "seasons": [
+    "Funguy"
+   ],
+   "rarity": "Epic"
+  },
+  "lantern-summoner": {
+   "name": "Lantern Summoner",
+   "desc": "Lantern Ability also summons a random stationary elemental to assist you for thirty seconds.",
+   "rows": [
+    "ESC_BUFF_SPECIAL_LANTERN_SUMMON_BUFF"
+   ],
+   "seasons": [],
+   "rarity": "Epic"
+  },
+  "surgical-precision": {
+   "name": "Surgical Precision",
+   "desc": "Grants a 3% damage buff for the remainder of the run when a wounded part is broken. Gain an additional 3% each break for every player that has Surgical Precision.",
+   "rows": [
+    "ESC_BUFF_STANDARD_RAMPING_DAMAGE_WOUNDING_BUFF"
+   ],
+   "seasons": [
+    "Randall"
+   ],
+   "rarity": "Uncommon"
+  },
+  "surgical-destruction": {
+   "name": "Surgical Destruction",
+   "desc": "Grants a 6% damage buff for the remainder of the run when a wounded part is broken.",
+   "rows": [
+    "ESC_BUFF_STANDARD_RAMPING_DAMAGE_WOUNDING_BUFF_SPECIAL_UNLOCK"
+   ],
+   "seasons": [
+    "Thunderbird",
+    "Glitter"
+   ],
+   "rarity": "Common"
+  },
+  "avatar-of-corruption": {
+   "name": "Avatar of Corruption",
+   "desc": "Immune to Corruption status. Entering a pool of corruption absorbs it, granting 15% damage and attack speed for 10 seconds. Only one pool can be absorbed at a time.",
+   "rows": [
+    "ESC_BUFF_STANDARD_AVATAR_OF_CORRUPTION_BUFF"
+   ],
+   "seasons": [
+    "Randall"
+   ],
+   "rarity": "Rare"
+  },
+  "shrapnel": {
+   "name": "Shrapnel",
+   "desc": "When any shield expires or is refreshed, it explodes, dealing damage in an AoE equal to 3 times the remaining shield value.",
+   "rows": [
+    "ESC_BUFF_STANDARD_SHIELD_SHRAPNEL_BUFF",
+    "ESC_BUFF_STANDARD_SHIELD_SHRAPNEL_BUFF_SPECIAL_UNLOCK"
+   ],
+   "seasons": [
+    "Funguy",
+    "Thunderbird",
+    "Armstrong",
+    "Randall",
+    "Glitter"
+   ],
+   "rarity": "Common"
+  },
+  "explosive-force": {
+   "name": "Explosive Force",
+   "desc": "Hammer Only - Gain an additional 100% stagger per hit, and cause a 1000 damage Terra explosion every 5000 stagger dealt.",
+   "rows": [
+    "ESC_BUFF_STANDARD_IH_TERRA"
+   ],
+   "seasons": [],
+   "rarity": "Rare"
+  },
+  "avatar-of-control": {
+   "name": "Avatar of Control",
+   "desc": "Deal 50% increased Stagger Damage per hit. Reduce Frostbite for all Slayers when a Behemoth is Staggered or Interrupted.",
+   "rows": [
+    "ESC_BUFF_SPECIAL_WARDEN_DEFENDER"
+   ],
+   "seasons": [],
+   "rarity": "Rare"
+  },
+  "controlled-subtlety": {
+   "name": "Controlled Subtlety",
+   "desc": "Your Avatar of Control slows the actions of Behemoths for a short time when staggering them.",
+   "rows": [
+    "ESC_BUFF_SPECIAL_WARDEN_DEFENDER_SCOUT_UPGRADE"
+   ],
+   "seasons": [
+    "Mint"
+   ],
+   "needs": "Avatar of Control first",
+   "rarity": "Rare"
+  },
+  "controlled-unity": {
+   "name": "Controlled Unity",
+   "desc": "Your Avatar of Control now also buffs you and all allies 15% increased damage and 2% life steal for 15 seconds after a Behemoth becomes staggered.",
+   "rows": [
+    "ESC_BUFF_SPECIAL_WARDEN_DEFENDER_MEND_UPGRADE"
+   ],
+   "seasons": [
+    "Mint"
+   ],
+   "needs": "Avatar of Control first",
+   "rarity": "Rare"
+  },
+  "controlled-destruction": {
+   "name": "Controlled Destruction",
+   "desc": "Your Avatar of Control now grants 70% increased stagger damage, and 15% increased attack speed.",
+   "rows": [
+    "ESC_BUFF_SPECIAL_WARDEN_DEFENDER_WAR_UPGRADE"
+   ],
+   "seasons": [
+    "Mint"
+   ],
+   "needs": "Avatar of Control first",
+   "rarity": "Rare"
+  },
+  "avatar-of-destruction": {
+   "name": "Avatar of Destruction",
+   "desc": "Gain 15% chance to Critically Strike. Reduce Frostbite for all Slayers by a small percentage of Critical Damage done.",
+   "rows": [
+    "ESC_BUFF_SPECIAL_WARDEN_WARRIOR"
+   ],
+   "seasons": [],
+   "rarity": "Rare"
+  },
+  "destructive-control": {
+   "name": "Destructive Control",
+   "desc": "Your Avatar of Destruction also grants you increased 10% increased move speed, 50% reduced sprint cost, and grants a guaranteed crit after a short sprint no more than once every 5 seconds.",
+   "rows": [
+    "ESC_BUFF_SPECIAL_WARDEN_WARRIOR_DEF_UPGRADE"
+   ],
+   "seasons": [
+    "Mint"
+   ],
+   "needs": "Avatar of Destruction first",
+   "rarity": "Rare"
+  },
+  "destructive-unity": {
+   "name": "Destructive Unity",
+   "desc": "Your Avatar of Destruction also heals all Slayers for a small percentage of any of your crit damage dealt.",
+   "rows": [
+    "ESC_BUFF_SPECIAL_WARDEN_WARRIOR_MEND_UPGRADE"
+   ],
+   "seasons": [
+    "Mint"
+   ],
+   "needs": "Avatar of Destruction first",
+   "rarity": "Rare"
+  },
+  "destructive-subtlety": {
+   "name": "Destructive Subtlety",
+   "desc": "Your Avatar of Destruction also causes you to do 50% increased critical strike damage.",
+   "rows": [
+    "ESC_BUFF_SPECIAL_WARDEN_WARRIOR_SCOUT_UPGRADE"
+   ],
+   "seasons": [
+    "Mint"
+   ],
+   "needs": "Avatar of Destruction first",
+   "rarity": "Epic"
+  },
+  "avatar-of-unity": {
+   "name": "Avatar of Unity",
+   "desc": "Gain a chance to grant +7 shields to all Slayers when dealing damage. Slightly reduce frostbite on all Slayers who gain these shields. Frostbite is not reduced by other shield sources.",
+   "rows": [
+    "ESC_BUFF_SPECIAL_WARDEN_MENDER"
+   ],
+   "seasons": [],
+   "rarity": "Rare"
+  },
+  "unifying-control": {
+   "name": "Unifying Control",
+   "desc": "Your Avatar of Unity now grants 14 shielding to Slayers on each activation.",
+   "rows": [
+    "ESC_BUFF_SPECIAL_WARDEN_MENDER_DEF_UPGRADE"
+   ],
+   "seasons": [
+    "Mint"
+   ],
+   "needs": "Avatar of Unity first",
+   "rarity": "Rare"
+  },
+  "unifying-destruction": {
+   "name": "Unifying Destruction",
+   "desc": "Slayers with your Unity Shield active deal 10% increased damage.",
+   "rows": [
+    "ESC_BUFF_SPECIAL_WARDEN_MENDER_WAR_UPGRADE"
+   ],
+   "seasons": [
+    "Mint"
+   ],
+   "needs": "Avatar of Unity first",
+   "rarity": "Rare"
+  },
+  "unifying-subtlety": {
+   "name": "Unifying Subtlety",
+   "desc": "Your Avatar of Unity now causes a 40 damage detonation of Frost Damage around you every time it activates.",
+   "rows": [
+    "ESC_BUFF_SPECIAL_WARDEN_MENDER_SCOUT_UPGRADE"
+   ],
+   "seasons": [
+    "Mint"
+   ],
+   "needs": "Avatar of Unity first",
+   "rarity": "Rare"
+  },
+  "avatar-of-subtlety": {
+   "name": "Avatar of Subtlety",
+   "desc": "Deal 50% increased Wound Damage per hit. Reduce Frostbite for all Slayers when a Behemoth part becomes Wounded or Broken.",
+   "rows": [
+    "ESC_BUFF_SPECIAL_WARDEN_SCOUT"
+   ],
+   "seasons": [],
+   "rarity": "Rare"
+  },
+  "subtle-destruction": {
+   "name": "Subtle Destruction",
+   "desc": "Your Avatar of Subtlety now deals 100% wound damage per hit, and increases your attack speed by 15%.",
+   "rows": [
+    "ESC_BUFF_SPECIAL_WARDEN_SCOUT_WAR_UPGRADE"
+   ],
+   "seasons": [
+    "Mint"
+   ],
+   "needs": "Avatar of Subtlety first",
+   "rarity": "Rare"
+  },
+  "subtle-unity": {
+   "name": "Subtle Unity",
+   "desc": "Your Avatar of Subtlety now also grants all Slayers 15% bonus movement and attack speed for 10 seconds after a part is wounded.",
+   "rows": [
+    "ESC_BUFF_SPECIAL_WARDEN_SCOUT_MEND_UPGRADE"
+   ],
+   "seasons": [
+    "Mint"
+   ],
+   "needs": "Avatar of Subtlety first",
+   "rarity": "Rare"
+  },
+  "subtle-control": {
+   "name": "Subtle Control",
+   "desc": "Your Avatar of Subtlety now also slows Behemoths who have been wounded for a short time. Cannot apply again until the slow has ended.",
+   "rows": [
+    "ESC_BUFF_SPECIAL_WARDEN_SCOUT_DEF_UPGRADE"
+   ],
+   "seasons": [
+    "Mint"
+   ],
+   "needs": "Avatar of Subtlety first",
+   "rarity": "Rare"
+  },
+  "critical": {
+   "name": "Critical",
+   "desc": "Gain 3% Critical Strike Chance. This can be taken any number of times.",
+   "rows": [
+    "ESC_BUFF_STANDARD_CRIT_BUFF"
+   ],
+   "seasons": [
+    "Mint"
+   ],
+   "rarity": "Common"
+  },
+  "hearty": {
+   "name": "Hearty",
+   "desc": "Gain 100 Max Health. This can be taken any number of times.",
+   "rows": [
+    "ESC_BUFF_STANDARD_MAXHEALTH_BUFF"
+   ],
+   "seasons": [
+    "Mint"
+   ],
+   "rarity": "Common"
+  },
+  "fleet": {
+   "name": "Fleet",
+   "desc": "Gain 5% Move Speed. This can be taken any number of times.",
+   "rows": [
+    "ESC_BUFF_STANDARD_MOVESPEED_BUFF"
+   ],
+   "seasons": [
+    "Mint"
+   ],
+   "rarity": "Common"
+  },
+  "force": {
+   "name": "Force",
+   "desc": "Grant 2% bonus attack damage to all slayers. This can be taken any number of times.",
+   "rows": [
+    "ESC_BUFF_STANDARD_TEAMDAMAGE_BUFF"
+   ],
+   "seasons": [
+    "Mint"
+   ],
+   "rarity": "Common"
+  }
+ }
+}
