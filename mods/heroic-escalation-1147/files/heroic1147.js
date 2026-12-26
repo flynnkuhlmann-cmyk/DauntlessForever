@@ -3,16 +3,15 @@
 // heroic1147.js - what runs inside the local backend. Called when the game asks for a hunt (one line in
 // recorder-1147.js, put there by picker.cjs):
 //   1. a queue for any Heroic Escalation goes to the heroic that was picked;
-//   2. a small pak with the picked amps and behemoths is put in the private home of the local hunt servers
-//      (srvhome2..8\...\Saved\Paks). The game folder, the player's own game and the city server never see it;
-//   3. a queue for another escalation or the Gauntlet takes that pak away again.
+//   2. a small pak with the picked amps and behemoths is put in the game's Paks folder, where the hunt server that
+//      starts next loads it;
+//   3. it goes away again after the hunt, and a queue for another escalation or the Gauntlet does not get it.
 // Settings: config.json beside this file, read again on every queue. Never in Forever / Infinite worlds.
 'use strict';
 const fs = require('fs'), path = require('path'), zlib = require('zlib'), crypto = require('crypto');
+const { spawn } = require('child_process');
 const HERE = __dirname;
 const CONFIG = path.join(HERE, 'config.json');
-const PAK = 'zzzzzzzzzzzzzzzz_HeroicEscalation1147_99_P.pak';
-const SLOTS = [2, 3, 4, 5, 6, 7, 8];           // hunt servers: UDP 8781-8787 = srvhome2-8 (server-1147.ps1)
 const MOUNT = '../../../Archon/Content/';
 const SPECS = 'Gameplay/escalation_mode_specs', BUFFS = 'gamemodes/escalation/base_blueprints/escalation_buffs';
 const ROUND_BEHEMOTHS = [1, 2, 1, 2, 1], ROUND_MODIFIERS = [1, 0, 2, 1, 0];   // what the game itself rolls per round
@@ -290,26 +289,62 @@ function build(cfg, h) {
   if (rolled.some(Boolean)) { const t = new Table(f[SPECS + '.uasset'], f[SPECS + '.uexp']); patchSpecs(t, h, rolled); const o = t.bytes(); files.push([SPECS + '.uasset', o.ua], [SPECS + '.uexp', o.ue]); }
   const a = cfg.amps;
   if (planOf(a).size || a.bans.length || a.bestRank) { const t = new Table(f[BUFFS + '.uasset'], f[BUFFS + '.uexp']); const p = patchBuffs(t, h, a), o = t.bytes(); files.push([BUFFS + '.uasset', o.ua], [BUFFS + '.uexp', o.ue], ...p.files); }
-  return { pak: files.length ? makePak(files) : null, rolled };
+  return { files, rolled };
 }
 
-// ---------------------------------------------------------------- into the hunt servers' private homes
-const pakFile = (root, slot) => path.join(root, 'srvhome' + slot, 'AppData', 'Local', 'Archon', 'Saved', 'Paks', PAK);
-let round = 0;
-// A slot whose old server is still closing holds its file open: keep trying for a minute (a newer call ends that).
-function place(root, pak) {
-  const mine = ++round, one = (slot) => {
-    const f = pakFile(root, slot);
-    try {
-      if (!pak) { fs.rmSync(f, { force: true }); return true; }
-      fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f + '.tmp', pak); fs.renameSync(f + '.tmp', f); return true;
-    } catch { return false; }
-  };
-  let busy = SLOTS.filter((s) => !one(s)); const until = Date.now() + 60000;
-  const again = () => { if (mine !== round || !busy.length) return; busy = busy.filter((s) => !one(s)); if (busy.length && Date.now() < until) setTimeout(again, 200).unref(); };
-  if (busy.length) setTimeout(again, 200).unref();
-  return busy;
+// ---------------------------------------------------------------- into the game's Paks folder
+// The hunt servers only load paks from there (a pak in their private Saved\Paks is ignored). A running server or game
+// keeps the paks it started with open, so a file is never changed: each one gets a higher number, and the highest
+// number wins. "Off" paks hold the game's own files and cover an older pak that is still open.
+const OURS = /^z{16}_HeroicEscalation(Off)?1147_(\d+)_P\.pak$/;
+const pakName = (n, off) => `zzzzzzzzzzzzzzzz_HeroicEscalation${off ? 'Off' : ''}1147_${n}_P.pak`;
+const TIDY = path.join(HERE, 'tidy.json');
+function paksDir(root) {
+  let g = ''; try { g = JSON.parse(fs.readFileSync(path.join(root, 'config.json'), 'utf8').replace(/^\uFEFF/, '')).GameDir; } catch { }
+  const d = g && path.join(g, 'Archon', 'Content', 'Paks'); if (!d || !fs.existsSync(d)) throw new Error('the game folder was not found (GameDir in config.json)');
+  return d;
 }
+const mine = (dir) => fs.readdirSync(dir).map((name) => ({ name, m: OURS.exec(name) })).filter((x) => x.m).map((x) => ({ name: x.name, off: !!x.m[1], n: Number(x.m[2]) })).sort((a, b) => a.n - b.n);
+// Takes our paks up to number max out; returns how many could not go yet because a game or server has them open.
+function sweep(root, max = Infinity) {
+  let left = 0; const dir = paksDir(root);
+  for (const x of mine(dir)) if (x.n <= max) try { fs.rmSync(path.join(dir, x.name), { force: true }); } catch { left++; }
+  return left;
+}
+const originals = () => Object.entries(tables());
+let last = 100, now = null;
+// files: what the next hunt server should load on top of the game, [] = nothing. key: the same queue again within a
+// minute (a party, a retry) keeps the file, because a server may be starting with it right now.
+function place(root, files, key = '') {
+  const dir = paksDir(root), old = mine(dir), top = old[old.length - 1];
+  if (key && now && now.key === key && Date.now() - now.at < 60000 && top && top.name === now.name) return now;
+  if (!files.length && (!top || top.off)) return null;
+  const all = new Map(old.length ? originals() : []); for (const [n, d] of files) all.set(n, d);
+  const n = last = Math.max(last, top ? top.n : 0) + 1, name = pakName(n, !files.length), f = path.join(dir, name);
+  try { fs.writeFileSync(f + '.tmp', makePak([...all])); fs.renameSync(f + '.tmp', f); } catch (e) { fs.rmSync(f + '.tmp', { force: true }); throw new Error('the game\'s Paks folder cannot be written: ' + e.code); }
+  now = { key, at: Date.now(), name, n }; tidyLater(root, n); return now;
+}
+// A small helper of its own takes the paks out again: two minutes after the last hunt, or once the game is closed. It
+// is started through a second process, so closing the game's processes does not take it along.
+function tidyLater(root, n) {
+  fs.writeFileSync(TIDY, String(n));
+  spawn(process.execPath, [__filename, '--tidy-start', root, String(n), String(process.pid)], { detached: true, stdio: 'ignore', windowsHide: true, env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' } }).on('error', () => { }).unref();
+}
+const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
+function tidy(root, n, pid, every = 3000, quiet = 120000) {
+  let since = Date.now();
+  const look = () => {
+    let newest = ''; try { newest = fs.readFileSync(TIDY, 'utf8'); } catch { }
+    if (newest && Number(newest) > n) return;                                 // a later hunt's helper does it all
+    const up = alive(pid);
+    if (up && ['wanted.json', 'server_hunt.json'].some((f) => fs.existsSync(path.join(root, 'data', f)))) since = Date.now();
+    if (!up || Date.now() - since >= quiet) { try { if (!sweep(root, n)) return; } catch { return; } }
+    setTimeout(look, every);
+  };
+  look();
+}
+// The backend starts before the game and its servers: whatever a crash left behind goes now.
+function start(root) { try { if (!forever()) sweep(root); } catch { } }
 
 // ---------------------------------------------------------------- what happened (last-hunts.json, shown on the page)
 const HISTORY = path.join(HERE, 'last-hunts.json');
@@ -325,8 +360,8 @@ function readLog(f, max = 4e6) {
   catch { return ''; } finally { if (h !== undefined) fs.closeSync(h); }
 }
 // What a hunt server's log says about our pak: 'yes', 'failed', 'no' (it names paks, not ours), '' (it says nothing yet)
-function pakVerdict(text) {
-  const all = text.split(/\r?\n/), ours = all.filter((l) => l.includes(PAK));
+function pakVerdict(text, pak) {
+  const all = text.split(/\r?\n/), ours = all.filter((l) => l.includes(pak));
   if (ours.some((l) => /fail|corrupt|unable|invalid|error/i.test(l))) return 'failed';
   if (ours.some((l) => /Mounting pak file|Mounted Pak file/i.test(l))) return 'yes';
   return all.some((l) => /Mounting pak file/i.test(l)) && all.length > 300 ? 'no' : '';
@@ -339,7 +374,7 @@ function follow(root, e, every = 3000, tries = 120) {
     if (mine !== following) return;
     for (const f of engineLogs(root)) {
       if (before.has(f)) { if (sizeOf(f) >= before.get(f)) continue; before.delete(f); }   // an older server's log
-      e.server = path.basename(f); const v = pakVerdict(readLog(f));
+      e.server = path.basename(f); const v = pakVerdict(readLog(f), e.pak);
       if (v) { e.loaded = v; note(e); console.log('Heroic Escalation mod: hunt server loaded the pak: ' + v); return; }
     }
     if (--tries > 0) setTimeout(look, every).unref(); else note(e);
@@ -357,16 +392,26 @@ function join(b, root) {
   if (!cfg.enabled || !asked) {
     // Only escalations and the Gauntlet read these tables. Everything else (a party member following along, say)
     // leaves the pak alone: a hunt server may be starting with it right now.
-    if (asked || /Escalation|Gauntlet/i.test(id + ' ' + b.gameType)) { following++; place(root, null); note({ at: new Date().toISOString(), asked: id.slice(0, 120), skipped: asked ? 'the mod is switched off' : 'not a Heroic Escalation' }); }
+    if (asked || /Escalation|Gauntlet/i.test(id + ' ' + b.gameType)) {
+      following++; const e = { at: new Date().toISOString(), asked: id.slice(0, 120), skipped: asked ? 'the mod is switched off' : 'not a Heroic Escalation' };
+      try { place(root, []); } catch (x) { e.error = x.message; } note(e);
+    }
     return null;
   }
   const h = heroicOf(cfg.heroic) || asked;
   if (h !== asked) { b.hunts = [h.hunt]; b.playerHuntId = h.player; if (b.gameArgs) b.gameArgs = ''; }
-  const r = build(cfg, h), busy = place(root, r.pak);
+  const key = h.id + JSON.stringify(cfg), again = now && now.key === key, r = build(cfg, h);
+  const e = { at: new Date().toISOString(), asked: asked.element, got: h.element, rounds: r.rolled.map((x) => (x ? x.behemoths : [])), amps: planOf(cfg.amps).size, loaded: '' };
+  let p = null; const before = now; try { p = place(root, r.files, key); } catch (x) { e.error = x.message; note(e); console.log('Heroic Escalation mod: ' + x.message); return h; }
+  if (again && p === before) return h;                                         // the same hunt, already on its way
+  e.pak = p ? p.name : ''; note(e); if (r.files.length) follow(root, e);
   const say = r.rolled.map((x, i) => x && `round ${i + 1}: ${x.behemoths.concat(x.modifiers).join(' + ')}`).filter(Boolean);
-  console.log(`Heroic Escalation mod: ${h.element} heroic${h !== asked ? ` (asked for ${asked.element})` : ''}; ${say.join('; ') || 'behemoths as rolled by the game'}; ${planOf(cfg.amps).size} planned amps, ${cfg.amps.bans.length} banned`);
-  const e = { at: new Date().toISOString(), asked: asked.element, got: h.element, rounds: r.rolled.map((x) => (x ? x.behemoths : [])), amps: planOf(cfg.amps).size, busy, loaded: '' };
-  note(e); follow(root, e);
+  console.log(`Heroic Escalation mod: ${h.element} heroic${h !== asked ? ` (asked for ${asked.element})` : ''}; ${say.join('; ') || 'behemoths as rolled by the game'}; ${e.amps} planned amps, ${cfg.amps.bans.length} banned`);
   return h;
 }
-module.exports = { join, history, follow, pakVerdict, readLog, engineLogs, load, save, clean, defaults, build, checkAmps, place, tables, Table, catalog, pakFile, PAK, SLOTS, ROUND_BEHEMOTHS, ROUND_MODIFIERS, CONFIG };
+if (require.main === module) {
+  const [mode, root, n, pid] = process.argv.slice(2);
+  if (mode === '--tidy-start') spawn(process.execPath, [__filename, '--tidy', root, n, pid], { detached: true, stdio: 'ignore', windowsHide: true, env: process.env }).unref();
+  else if (mode === '--tidy') tidy(root, Number(n), Number(pid));
+}
+module.exports = { join, history, follow, pakVerdict, readLog, engineLogs, load, save, clean, defaults, build, checkAmps, place, start, sweep, tidy, mine, paksDir, makePak, pakName, tables, Table, catalog, ROUND_BEHEMOTHS, ROUND_MODIFIERS, CONFIG };

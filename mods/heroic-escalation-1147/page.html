@@ -53,7 +53,7 @@ function notes(){const s=S.status,n=[],h=s.hunts?.at(-1);
  let t='No Heroic Escalation has reached the mod yet.';
  if(h){const when=new Date(h.at).toLocaleString();
   if(h.skipped)t=when+': the mod stayed out of that escalation ('+h.skipped+').';
-  else t=when+': '+h.got+' heroic'+(h.asked!==h.got?' (the game asked for '+h.asked+')':'')+'. '+({yes:'The hunt server loaded your behemoths and amps.',no:'The hunt server started WITHOUT your behemoths and amps. Please make a report.',failed:'The hunt server refused your behemoths and amps. Please make a report.'}[h.loaded]||'Not known yet whether the hunt server loaded your behemoths and amps.')}
+  else t=when+': '+h.got+' heroic'+(h.asked!==h.got?' (the game asked for '+h.asked+')':'')+'. '+({yes:'The hunt server loaded your behemoths and amps.',no:'The hunt server started WITHOUT your behemoths and amps. Please make a report.',failed:'The hunt server refused your behemoths and amps. Please make a report.'}[h.loaded]||(h.error?'It ran without your behemoths and amps: '+h.error+'.':'')||'Not known yet whether the hunt server loaded your behemoths and amps.')}
  $('last').textContent=t}
 function select(value,groups,label,set){const s=el('select',{ariaLabel:label});for(const[g,opts]of groups){const to=g?s.appendChild(el('optgroup',{label:g})):s;for(const[v,t]of opts)to.append(el('option',{value:v,textContent:t}))}s.value=value;s.onchange=()=>{set(s.value);dirty()};return s}
 const pic=k=>{const i=el('img',{className:'pic',src:'icons/'+cat.behemoths[k].icon+'.webp'+key,alt:'',loading:'lazy'});i.onerror=()=>i.remove();return i};
