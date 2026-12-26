@@ -4,12 +4,13 @@
 - **Pick the behemoths:** one in rounds 1 and 3, two in rounds 2 and 4 (as in the game), the modifiers they share, and the boss of the last round.
 - **Pick the amps:** set what the station after each round offers. Fill all three slots, or one and leave the rest random. Any season's amps; ban others; always the best rank.
 
-Not play-tested yet. It was checked against the game's files and the local backend, not inside a running game.
+Not confirmed in a running game yet. It was checked against the game's files and the local backend.
 
 ## Use
 
-1. In the launcher: Settings, turn on **Keep my server files**. Otherwise the launcher undoes the mod at its next start.
-2. Keep this whole folder together and double-click `HEROIC ESCALATION.bat`. A page opens in your browser.
+1. Keep this whole folder together and double-click `HEROIC ESCALATION.bat`. A page opens in your browser.
+2. If the page says "Keep my server files" is off, press **Turn it on**. It is the switch in the launcher's Settings.
+   While it is off, the launcher takes the mod out again every time it starts.
 3. Choose, press **Save**. The first time, close the game and press Play again.
 4. Queue for whichever Heroic Escalation the game offers.
 
@@ -17,6 +18,12 @@ Later changes count from the next heroic you queue for, without a restart. **Rem
 (close the game first), takes everything out again.
 Do that before running the launcher's set-up or repair for 1.14.7. Turn "Keep my server files" off when you want
 launcher updates again, then press Save here once more.
+
+## Did it work?
+
+Open the page again after a hunt. **Last hunt** says whether the hunt server loaded your behemoths and amps, and a
+yellow box says when the launcher took the mod out. **Make a report** writes `HEROIC REPORT.txt` into this folder
+(your Windows user name is cut out).
 
 ## Good to know
 

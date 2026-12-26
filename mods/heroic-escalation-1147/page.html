@@ -26,6 +26,7 @@ footer{position:fixed;left:0;right:0;bottom:0;background:#121a22;border-top:1px 
 @media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}.round{grid-template-columns:repeat(2,minmax(0,1fr))}.round>b{grid-column:span 2;grid-row:auto}.station{grid-template-columns:minmax(0,1fr)}footer>div{flex-wrap:wrap}#msg{flex-basis:100%}}
 </style></head><body><main>
 <h1>Heroic Escalation</h1><p>Dauntless 1.14.7, your own hunts only. Choices count from the next heroic you queue for.</p><div id="notes"></div>
+<h2>Last hunt</h2><p id="last"></p><button type="button" id="report">Make a report</button> <button type="button" id="again">Check again</button>
 <h2>Heroic</h2><p>Queue for whichever Heroic Escalation the game offers; you land in the one picked here.</p><div class="heroics" id="heroics"></div>
 <h2>Behemoths</h2><p>Rounds 2 and 4 have two behemoths, which share the round's modifiers. Leave a round on "Game's choice" and the game rolls it as usual. "Random" is rolled anew for every run.</p><div id="rounds"></div>
 <h2>Amps</h2><p>After each round a station offers three amps and you take one. Choose what each station offers: fill all three slots, or set just one and leave the rest random.</p><div id="plan"></div>
@@ -42,10 +43,18 @@ const say=(t,c='')=>{$('msg').textContent=t;$('msg').className=c};
 const api=async(p,b)=>{let r;try{r=await fetch(p+key,b===undefined?{}:{method:'POST',body:JSON.stringify(b)})}catch{throw Error('The black window was closed. Start the .bat file again.')}const j=await r.json();if(!r.ok)throw Error(j.error);return j};
 const dirty=()=>{say('Not saved yet');draw()};
 const heroic=()=>cat.heroics.find(h=>h.id===C.heroic);
-function notes(){const s=S.status,n=[];
- if(s.needRestart)n.push('Close the game and press Play again once: the mod was just added or updated while the game was running.');
- if(s.keeps===false)n.push('In the launcher, open Settings and turn on "Keep my server files". Without it the launcher undoes the mod at its next start; pressing Save here puts it back.');
- $('notes').replaceChildren(...n.map(x=>el('div',{className:'note',textContent:x})))}
+function notes(){const s=S.status,n=[],h=s.hunts?.at(-1);
+ const box=(t,label,run)=>n.push(el('div',{className:'note'},t,...(label?[el('div',{style:'margin-top:8px'},el('button',{type:'button',textContent:label,onclick:run}))]:[])));
+ if(s.undone)box('The mod is NOT active: the launcher replaced the server files and took it out. '+(s.keeps?'':'Turn on "Keep my server files" below first. ')+'Then press Save, close the game and press Play again.');
+ if(s.keeps===false)box('"Keep my server files" is off in the launcher. The launcher will take the mod out the next time it starts. While it is on, you get no new server files.','Turn it on',async()=>{try{S.status=(await api('/keep',{})).status;notes();say('"Keep my server files" is on.','ok')}catch(e){say(e.message,'bad')}});
+ if(s.keeps===null)box('In the launcher, open Settings and turn on "Keep my server files". Without it the launcher takes the mod out at its next start.');
+ if(s.needRestart)box('Close the game and press Play again once: the mod was just added or updated while the game was running.');
+ $('notes').replaceChildren(...n);
+ let t='No Heroic Escalation has reached the mod yet.';
+ if(h){const when=new Date(h.at).toLocaleString();
+  if(h.skipped)t=when+': the mod stayed out of that escalation ('+h.skipped+').';
+  else t=when+': '+h.got+' heroic'+(h.asked!==h.got?' (the game asked for '+h.asked+')':'')+'. '+({yes:'The hunt server loaded your behemoths and amps.',no:'The hunt server started WITHOUT your behemoths and amps. Please make a report.',failed:'The hunt server refused your behemoths and amps. Please make a report.'}[h.loaded]||'Not known yet whether the hunt server loaded your behemoths and amps.')}
+ $('last').textContent=t}
 function select(value,groups,label,set){const s=el('select',{ariaLabel:label});for(const[g,opts]of groups){const to=g?s.appendChild(el('optgroup',{label:g})):s;for(const[v,t]of opts)to.append(el('option',{value:v,textContent:t}))}s.value=value;s.onchange=()=>{set(s.value);dirty()};return s}
 const pic=k=>{const i=el('img',{className:'pic',src:'icons/'+cat.behemoths[k].icon+'.webp'+key,alt:'',loading:'lazy'});i.onerror=()=>i.remove();return i};
 const face=(v,t)=>{const b=cat.behemoths[v];return b?[pic(v),el('span',{},b.name,el('small',{textContent:b.element+(heroic()?.behemoths.includes(v)?' · usual in this heroic':'')}))]:[el('span',{textContent:t})]};
@@ -97,7 +106,9 @@ function amps(){const A=C.amps,q=$('find').value.trim().toLowerCase(),own=$('fro
  $('bans').replaceChildren(...(A.bans.length?A.bans.map(k=>row(k,btn('✕',()=>ban(k),'','Lift ban'))):[el('div',{className:'amp dim',textContent:'None.'})]))}
 $('seek').oninput=()=>shown();$('shut').onclick=()=>$('pick').close();$('find').oninput=amps;$('from').onchange=amps;$('on').onchange=e=>{C.enabled=e.target.checked;dirty()};$('best').onchange=e=>{C.amps.bestRank=e.target.checked;dirty()};
 $('reset').onclick=()=>{C=structuredClone(S.defaults);dirty()};
-$('save').onclick=async()=>{try{const r=await api('/apply',C);C=r.config;S.status=r.status;draw();say(C.enabled?'Saved. It counts from your next heroic.':'Saved. The mod is off.','ok')}catch(e){say(e.message,'bad')}};
+$('save').onclick=async()=>{try{const r=await api('/apply',C);C=r.config;S.status=r.status;draw();say(C.enabled?(!S.status.needRestart?'Saved. It counts from your next heroic.':'Saved. Close the game and press Play again first.'):'Saved. The mod is off.','ok')}catch(e){say(e.message,'bad')}};
+$('again').onclick=async()=>{try{S.status=(await api('/state')).status;notes();say('Checked.')}catch(e){say(e.message,'bad')}};
+$('report').onclick=async()=>{try{say('Saved: '+(await api('/report',{})).file,'ok')}catch(e){say(e.message,'bad')}};
 $('gone').onclick=async()=>{if(!confirm('Remove the mod and its settings?'))return;try{S.status=(await api('/remove',{})).status;C=structuredClone(S.defaults);draw();say('Removed. Saving here installs it again.','ok')}catch(e){say(e.message,'bad')}};
-api('/state').then(r=>{S=r;C=r.config;cat=r.catalog;draw();say(r.status.installed?'':'Not installed yet: Save installs it.')}).catch(e=>say(e.message,'bad'));
+api('/state').then(r=>{S=r;C=r.config;cat=r.catalog;draw();say(r.status.installed||r.status.undone?'':'Not installed yet: Save installs it.')}).catch(e=>say(e.message,'bad'));
 </script></body></html>

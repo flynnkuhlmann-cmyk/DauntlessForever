@@ -52,11 +52,36 @@ function backendRunning(root) {
   catch (e) { return e.code === 'EPERM'; }
 }
 // "Keep my server files" (launcher Settings, for modders): without it the launcher puts its own recorder back.
-function keepsFiles(root) { try { return !!JSON.parse(fs.readFileSync(path.join(root, '..', '..', 'launcher.json'), 'utf8').replace(/^\uFEFF/, '')).keepServerFiles; } catch { return null; } }
+function keepsFiles(root) { try { return !!JSON.parse(fs.readFileSync(launcherFile(root), 'utf8').replace(/^\uFEFF/, '')).keepServerFiles; } catch { return null; } }
+const launcherFile = (root) => path.join(root, '..', '..', 'launcher.json');
+function keepFiles(root) {   // the same switch as in the launcher's Settings; the launcher reads this file every time it needs it
+  const f = launcherFile(root), s = JSON.parse(fs.readFileSync(f, 'utf8').replace(/^\uFEFF/, '')); s.keepServerFiles = true; writeSafe(f, JSON.stringify(s, null, 2));
+}
+function lastHunts(root) { try { const l = JSON.parse(fs.readFileSync(path.join(modDir(root), 'last-hunts.json'), 'utf8')); return Array.isArray(l) ? l : []; } catch { return []; } }
+// One text file with everything needed to see why the mod had no effect. No names, no accounts: the Windows user name is cut out.
+function report(root) {
+  const out = [], add = (t) => out.push(t), st = status(root), stat = (f) => { try { const s = fs.statSync(f); return `${s.size} bytes, ${s.mtime.toISOString()}`; } catch { return 'missing'; } };
+  add('Heroic Escalation report ' + new Date().toISOString()); add(JSON.stringify({ ...st, root: undefined, hunts: undefined }));
+  let v = ''; try { v = fs.readFileSync(path.join(root, '.package-version'), 'utf8').trim(); } catch { } add('server files: ' + v + '; recorder ' + stat(recorderOf(root)));
+  for (const n of [...MOD_FILES, 'config.json']) add(`${n}: ${stat(path.join(modDir(root), n))}`);
+  add('config: ' + JSON.stringify(readConfig(root))); add('last hunts: ' + JSON.stringify(lastHunts(root), null, 1));
+  for (const s of HEROIC.SLOTS) add(`pak in slot ${s}: ${stat(HEROIC.pakFile(root, s))}`);
+  const pick = (f, re, max) => { const l = HEROIC.readLog(f, 3e7).split(/\r?\n/).filter((x) => re.test(x)); add(`\n== ${path.basename(path.dirname(f))}/${path.basename(f)} (${stat(f)}), ${l.length} matching lines`); l.slice(0, max).forEach((x) => add(x.slice(0, 400))); };
+  const logs = path.join(root, 'logs'), dirs = [logs]; try { dirs.push(...fs.readdirSync(logs).filter((n) => /^server_run_/.test(n)).sort().slice(-2).map((n) => path.join(logs, n))); } catch { }
+  pick(path.join(logs, 'recorder.out.log'), /Heroic Escalation|candidate\/join|Escalation_/i, 60);
+  pick(path.join(logs, 'recorder.err.log'), /./, 30);
+  for (const d of dirs) { let l = []; try { l = fs.readdirSync(d).filter((n) => /^place\d+_engine\.log$/.test(n)); } catch { } for (const n of l.slice(-3)) pick(path.join(d, n), /pak file|LogPak|HeroicEscalation|escalation|relic_conditions|LogStreaming: (Error|Warning)/i, 150); }
+  let ll = []; try { ll = fs.readdirSync(path.join(root, '..', '..')).filter((n) => /\.log$/.test(n)); } catch { }
+  for (const n of ll) pick(path.join(root, '..', '..', n), /1\.14\.7.*(server files|package)|\bkeep server files|package.*checked/i, 40);
+  let t = out.join('\r\n'); for (const n of [process.env.USERNAME, process.env.COMPUTERNAME]) if (n && n.length > 1) t = t.split(n).join('XXXX');
+  t = t.replace(/eyJ[\w-]+\.[\w-]+\.[\w-]*/g, 'TOKEN').replace(/([\\/]Users[\\/])[^\\/]+/gi, '$1XXXX');
+  const f = path.join(__dirname, 'HEROIC REPORT.txt'); fs.writeFileSync(f, t); return f;
+}
 let needRestart = false;
 function status(root) {
   const running = backendRunning(root); if (!running) needRestart = false;
-  return { root, installed: hooked(root) && fs.existsSync(configOf(root)), running, needRestart, keeps: keepsFiles(root) };
+  const hook = hooked(root), config = fs.existsSync(configOf(root));
+  return { root, installed: hook && config, undone: config && !hook, running, needRestart, keeps: keepsFiles(root), hunts: lastHunts(root) };
 }
 function apply(root, raw) {
   const cfg = HEROIC.clean(raw), bad = HEROIC.checkAmps(cfg); if (bad) throw new Error(bad);
@@ -82,6 +107,8 @@ function serve(root) {
         if (u.pathname === '/state') return json(200, { catalog, ROUND_BEHEMOTHS, ROUND_MODIFIERS, config: readConfig(root), defaults: HEROIC.defaults(), status: status(root) });
         if (q.method === 'POST' && u.pathname === '/apply') { const config = apply(root, JSON.parse(body)); return json(200, { config, status: status(root) }); }
         if (q.method === 'POST' && u.pathname === '/remove') { remove(root); return json(200, { status: status(root) }); }
+        if (q.method === 'POST' && u.pathname === '/keep') { keepFiles(root); return json(200, { status: status(root) }); }
+        if (q.method === 'POST' && u.pathname === '/report') return json(200, { file: report(root) });
         json(404, { error: 'not found' });
       } catch (e) { json(400, { error: e.message }); }
     };
@@ -99,4 +126,4 @@ if (require.main === module) {
   try { const root = findPackage(args.find((a) => !a.startsWith('--'))); if (rm) { remove(root); console.log('The Heroic Escalation mod was removed from ' + root); } else serve(root); }
   catch (e) { console.error(e.message); process.exitCode = 1; }
 }
-module.exports = { install, remove, apply, status, readConfig, findPackage, serve, MARK };
+module.exports = { keepFiles, report, install, remove, apply, status, readConfig, findPackage, serve, MARK };

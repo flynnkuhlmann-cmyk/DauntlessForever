@@ -311,6 +311,42 @@ function place(root, pak) {
   return busy;
 }
 
+// ---------------------------------------------------------------- what happened (last-hunts.json, shown on the page)
+const HISTORY = path.join(HERE, 'last-hunts.json');
+function history() { try { const l = JSON.parse(fs.readFileSync(HISTORY, 'utf8')); return Array.isArray(l) ? l : []; } catch { return []; } }
+function note(e) {
+  try { const l = history().filter((x) => x.at !== e.at); l.push(e); fs.writeFileSync(HISTORY + '.tmp', JSON.stringify(l.slice(-5), null, 1)); fs.renameSync(HISTORY + '.tmp', HISTORY); } catch { }
+}
+const engineLogs = (root) => { const d = path.join(root, 'logs'); try { return fs.readdirSync(d).filter((n) => /^place\d+_engine\.log$/.test(n)).map((n) => path.join(d, n)); } catch { return []; } };
+const sizeOf = (f) => { try { return fs.statSync(f).size; } catch { return 0; } };
+// The game writes its log as plain text or UTF-16, depending on how it is started. Paks are named at the very start.
+function readLog(f, max = 4e6) {
+  let h; try { h = fs.openSync(f, 'r'); const b = Buffer.alloc(max), n = fs.readSync(h, b, 0, max, 0), t = b.subarray(0, n); return t.toString(t.subarray(0, 400).includes(0) ? 'utf16le' : 'utf8'); }
+  catch { return ''; } finally { if (h !== undefined) fs.closeSync(h); }
+}
+// What a hunt server's log says about our pak: 'yes', 'failed', 'no' (it names paks, not ours), '' (it says nothing yet)
+function pakVerdict(text) {
+  const all = text.split(/\r?\n/), ours = all.filter((l) => l.includes(PAK));
+  if (ours.some((l) => /fail|corrupt|unable|invalid|error/i.test(l))) return 'failed';
+  if (ours.some((l) => /Mounting pak file|Mounted Pak file/i.test(l))) return 'yes';
+  return all.some((l) => /Mounting pak file/i.test(l)) && all.length > 300 ? 'no' : '';
+}
+// Follows the hunt server that starts for this queue and records whether it loaded the pak.
+let following = 0;
+function follow(root, e, every = 3000, tries = 120) {
+  const mine = ++following, before = new Map(engineLogs(root).map((f) => [f, sizeOf(f)]));
+  const look = () => {
+    if (mine !== following) return;
+    for (const f of engineLogs(root)) {
+      if (before.has(f)) { if (sizeOf(f) >= before.get(f)) continue; before.delete(f); }   // an older server's log
+      e.server = path.basename(f); const v = pakVerdict(readLog(f));
+      if (v) { e.loaded = v; note(e); console.log('Heroic Escalation mod: hunt server loaded the pak: ' + v); return; }
+    }
+    if (--tries > 0) setTimeout(look, every).unref(); else note(e);
+  };
+  setTimeout(look, every).unref();
+}
+
 const HEROIC = /^CR19_(?:Matchmaker|Player)Hunt_Escalation_([A-Za-z]+)_heroic$/i;
 const forever = () => process.env.DF_VER === 'forever' || /[\\/]versions[\\/]forever[\\/]/i.test(HERE);
 // b: the game's own request (POST /candidate/join); changed in place before the backend picks the map.
@@ -321,14 +357,16 @@ function join(b, root) {
   if (!cfg.enabled || !asked) {
     // Only escalations and the Gauntlet read these tables. Everything else (a party member following along, say)
     // leaves the pak alone: a hunt server may be starting with it right now.
-    if (asked || /Escalation|Gauntlet/i.test(id + ' ' + b.gameType)) place(root, null);
+    if (asked || /Escalation|Gauntlet/i.test(id + ' ' + b.gameType)) { following++; place(root, null); note({ at: new Date().toISOString(), asked: id.slice(0, 120), skipped: asked ? 'the mod is switched off' : 'not a Heroic Escalation' }); }
     return null;
   }
   const h = heroicOf(cfg.heroic) || asked;
   if (h !== asked) { b.hunts = [h.hunt]; b.playerHuntId = h.player; if (b.gameArgs) b.gameArgs = ''; }
-  const r = build(cfg, h); place(root, r.pak);
+  const r = build(cfg, h), busy = place(root, r.pak);
   const say = r.rolled.map((x, i) => x && `round ${i + 1}: ${x.behemoths.concat(x.modifiers).join(' + ')}`).filter(Boolean);
   console.log(`Heroic Escalation mod: ${h.element} heroic${h !== asked ? ` (asked for ${asked.element})` : ''}; ${say.join('; ') || 'behemoths as rolled by the game'}; ${planOf(cfg.amps).size} planned amps, ${cfg.amps.bans.length} banned`);
+  const e = { at: new Date().toISOString(), asked: asked.element, got: h.element, rounds: r.rolled.map((x) => (x ? x.behemoths : [])), amps: planOf(cfg.amps).size, busy, loaded: '' };
+  note(e); follow(root, e);
   return h;
 }
-module.exports = { join, load, save, clean, defaults, build, checkAmps, place, tables, Table, catalog, pakFile, PAK, SLOTS, ROUND_BEHEMOTHS, ROUND_MODIFIERS, CONFIG };
+module.exports = { join, history, follow, pakVerdict, readLog, engineLogs, load, save, clean, defaults, build, checkAmps, place, tables, Table, catalog, pakFile, PAK, SLOTS, ROUND_BEHEMOTHS, ROUND_MODIFIERS, CONFIG };
