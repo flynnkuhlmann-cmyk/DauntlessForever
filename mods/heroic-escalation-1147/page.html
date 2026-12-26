@@ -8,7 +8,7 @@ button,select,input{font:inherit;color:var(--text);background:var(--card);border
 button:hover,select:hover{border-color:var(--accent)}:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .heroics{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.heroics button{text-align:left;padding:12px;border-left:4px solid var(--c)}
 .heroics b{display:block}.heroics small,.dim{color:var(--dim);font-size:13px}.heroics [aria-pressed=true]{border-color:var(--c);background:#22303d}
-.round{display:grid;grid-template-columns:90px 1fr 1fr;gap:8px 12px;padding:12px 0;border-top:1px solid var(--line)}.round>b{grid-row:span 2}.round select{width:100%}
+.round{display:grid;grid-template-columns:90px repeat(2,minmax(0,1fr));gap:8px 12px;padding:12px 0;border-top:1px solid var(--line)}.round>b{grid-row:span 2}.round select{width:100%}
 .pic{width:68px;height:68px;margin:-8px -8px -8px -10px;object-fit:contain;flex:none}.beh{display:flex;align-items:center;gap:10px;width:100%;text-align:left;min-height:58px;padding:6px 10px}.beh span{flex:1;min-width:0}.beh:after{content:"▾";color:var(--dim)}.beh:disabled{opacity:.5;cursor:default}
 .beh small,.tile small{display:block;color:var(--dim);font-size:13px}.heroics button{display:flex;gap:8px;align-items:center}
 dialog{width:min(860px,94vw);height:min(720px,88vh);padding:0;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px}dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#000a}
@@ -22,7 +22,7 @@ dialog{width:min(860px,94vw);height:min(720px,88vh);padding:0;background:var(--b
 footer{position:fixed;left:0;right:0;bottom:0;background:#121a22;border-top:1px solid var(--line)}footer>div{max-width:1060px;margin:0 auto;padding:12px 20px;display:flex;gap:12px;align-items:center}
 #msg{flex:1;font-size:14px}#msg.bad{color:var(--bad)}#msg.ok{color:var(--ok)}#save{background:var(--accent);border-color:var(--accent);color:#06202e;font-weight:600}
 .note{border:1px solid #6b5a2a;background:#2a2416;border-radius:8px;padding:10px 14px;margin:14px 0;color:#eddcae}
-@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}.round{grid-template-columns:1fr 1fr}.round>b{grid-column:span 2;grid-row:auto}.station{grid-template-columns:minmax(0,1fr)}footer>div{flex-wrap:wrap}#msg{flex-basis:100%}}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}.round{grid-template-columns:repeat(2,minmax(0,1fr))}.round>b{grid-column:span 2;grid-row:auto}.station{grid-template-columns:minmax(0,1fr)}footer>div{flex-wrap:wrap}#msg{flex-basis:100%}}
 </style></head><body><main>
 <h1>Heroic Escalation</h1><p>Dauntless 1.14.7, your own hunts only. Choices count from the next heroic you queue for.</p><div id="notes"></div>
 <h2>Heroic</h2><p>Queue for whichever Heroic Escalation the game offers; you land in the one picked here.</p><div class="heroics" id="heroics"></div>
